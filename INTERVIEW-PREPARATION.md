@@ -35,3 +35,17 @@ If you completed the supervised safety module, explain its evaluation setup, wha
 ## Prepare a short project explanation
 
 In about two minutes, describe one problem, what you personally ran or changed, one observed output with its settings, what it shows and one limitation. Identify the source notebook and any external model or dataset used. Do not claim model training, test results or a research contribution you did not complete.
+
+## Mock interview
+
+Use your own notes for a two-minute introduction. Then close them and answer one question per module.
+
+1. Why might you reject the classifier with 90% accuracy?
+2. Which dimension of your embedding output changed when you edited the sentence?
+3. If a supporting passage ranked third, what would changing the retrieval limit fix? What would remain uncertain?
+4. Why can an untrained BERT classifier produce the expected output shape?
+5. What evidence shows that the base weights stayed frozen? Did held-out performance improve?
+6. If approved, explain one limitation of the evaluation without sharing private examples. Otherwise explain what remains untested.
+7. Why might removing a word and examining its attribution lead to different conclusions?
+
+Support one answer with a measurement and one with a counterexample. State which optional experiments you skipped.

@@ -10,6 +10,21 @@ Looking for computer vision? Explore the [face verification project](https://git
 
 ## Learning path
 
+```mermaid
+flowchart TD
+ A["1 · Evaluate a classifier"] --> B["2 · Tokens and attention"]
+ B --> C["3 · Generation and retrieval"]
+ C --> D["4 · BERT classification"]
+ D --> E["5 · Adapt a model with LoRA"]
+ E --> F["Request access for module 6"]
+ F -->|After approval| G["6 · Supervised safety evaluation"]
+ F -->|While waiting| H["7 · Explain a prediction"]
+```
+
+Complete both final modules when access permits. If you finish module 7 first, return to module 6 after approval.
+
+[What to save and example outputs](SUBMISSIONS.md) · [Compute requirements](COMPUTE_GUIDE.md) · [Interview practice](INTERVIEW-PREPARATION.md)
+
 1. **[ML foundations](ASSIGNMENTS.md#1--foundations-learning-from-data)** — learn training, inference and evaluation.
 2. **[Tokens, embeddings and attention](ASSIGNMENTS.md#2--tokens-embeddings-and-attention)** — follow text through a Transformer and inspect a causal mask.
 3. **[Language models and generation](ASSIGNMENTS.md#3--language-models-and-generation)** — train a small character model and examine pretrained generation.
@@ -26,6 +41,6 @@ Use the [concept and interview guide](INTERVIEW-PREPARATION.md) to review the id
 
 ## How to work
 
-Start each section with the concept, predict an outcome, run the indicated notebook cells, and write down what happened. Open the notebook in Colab, save your own copy, and run cells in order. Keep the environment, model, data, settings and any failures with your observations. Use GPU where the notebook needs it. Some advanced workshop material requires external access or additional setup; the guide calls these out.
+**For each exercise**, write down what you expect before you run it. Keep one result with its settings. Explain whether it matched your prediction and name one thing the result cannot establish. Open the notebook in Colab, save your own copy, and run cells in order. Keep the environment, model, data, settings and any failures with your observations. Use GPU where the notebook needs it. Some advanced workshop material requires external access or additional setup; the guide calls these out.
 
-The provided workshop notebooks retain their original teaching flow; their saved outputs were cleared. The earlier FAQ notebooks remain in the repository as historical material and are **not part of this learning path**. Do not publish private training data, credentials or personal information. Use the [computing guide](COMPUTE_GUIDE.md) as background, and ask the maintainer for help if a required resource is unavailable.
+The provided workshop notebooks retain their original teaching flow; their saved outputs were cleared. The [earlier workshop notebooks](archive/workshop/) are optional historical material outside this learning path. Do not publish private training data, credentials or personal information. Use the [computing guide](COMPUTE_GUIDE.md) as background, and ask the maintainer for help if a required resource is unavailable.
