@@ -6,7 +6,14 @@ This guide turns the workshop material into a learning sequence. You are learnin
 
 Use the [module checklist and example outputs](SUBMISSIONS.md) to see what to save. Notebook filenames follow the original workshop numbering. Use the module links below to choose the right file.
 
-You should know basic Python, lists and functions. The quizzes and access request require Google sign-in and record your verified account email. Use the same account throughout. The maintainer reviews quiz responses. For each Colab notebook: open the link and choose **Copy to Drive** (or **File → Save a copy in Drive**). This creates your own notebook; edits and outputs in your copy do not change the GitHub original or another student’s copy. Check your copy’s **Share → General access**: keep it **Restricted** and share only with the maintainer when requested. Then select a runtime (GPU where requested) and run the relevant cells from the beginning in order. If you receive an access-controlled Drive notebook, open it with Viewer access and make your own copy before editing it. The maintainer should grant approved students Viewer access to the original, not Editor access. Do not share notebook outputs containing private information. Record Python, library versions, runtime type, model name and the changes you make. Internet access is required for model and dataset downloads. Do not paste tokens into a shared notebook.
+Start with basic Python, including lists and functions. Module 1 is a written exercise. Use the same Google account throughout. The quizzes and access request record your verified account email, and the maintainer reviews quiz responses.
+
+**For your first Colab session**
+
+1. Follow the notebook link in the module. Select **Copy to Drive** or **File → Save a copy in Drive**. Edit your own copy, including when you receive a Viewer link for Module 6. Your changes stay separate from the original.
+2. Under **Share → General access**, keep your copy **Restricted**. Share only with the maintainer when requested. Keep credentials and private information out of shared notebooks and outputs.
+3. Choose the [runtime for the exercise](COMPUTE_GUIDE.md). Run setup first and follow the specified cells in order. You need internet access for model and dataset downloads.
+4. Record your Python and library versions, runtime, model, changes and observations. After a runtime restart, rerun the setup and prerequisite cells to restore variables.
 
 ## 1 · Foundations: learning from data
 
@@ -52,9 +59,11 @@ A causal language model learns to predict what comes next from the preceding con
 Reopen your saved Colab copy from module 2 so your earlier work stays together. If the runtime disconnected, rerun setup and the prerequisite cells. In the [same Transformer notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/01-transformers-genai.ipynb), run **Parts 4–6**, after their prerequisites. Part 4 trains the original miniature GPT; use a Colab GPU and allow time. Later cells download pretrained models and can require additional memory. If Colab runs out of memory, restart and run each model section separately with its prerequisite cells.
 
 1. Inspect how the training data is split and how inputs and targets are shifted. Predict what an untrained model will generate.
-2. Train the mini GPT; record steps, device, training and validation losses and one generated sample. Discuss why validation loss matters.
+2. Train the mini GPT. Step 0 shows the loss before training. Record the final update count (2,000 on CUDA or 500 on CPU by default), device, training and validation losses, prompt and one generated sample. Discuss why validation loss matters.
 3. Run the pretrained model examples. Compare encoder-only BERT, encoder–decoder BART and decoder-only GPT in one sentence each.
 4. Compare at least two temperatures for the same prompt and settings. Record outputs and discuss variation without claiming one output is necessarily correct.
+
+**If the Shakespeare download fails**, Part 4 uses a repeated Hamlet passage and starts generation with `To be,`. Label your notes “fallback demo”. The same lines appear in training and validation, so the losses cannot tell you how well the model handles unseen text. Later pretrained models still need internet access.
 
 **Check yourself:** What changes during training, and what changes during generation?
 

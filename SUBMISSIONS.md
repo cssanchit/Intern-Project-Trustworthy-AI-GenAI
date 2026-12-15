@@ -12,12 +12,17 @@ Use the links in the [learning guide](ASSIGNMENTS.md) in module order. Complete 
 |---|---|
 | 1 · Foundations | Compare both classifiers. The always-negative model reaches 90% accuracy yet misses all 10 positives. Explain the trade-off. |
 | 2 · Transformer, parts 0–3 | Save a token comparison and a shape. For five tokens and eight features, expect five rows and eight columns. |
-| 3 · Same notebook, parts 4–6 | Save losses, samples at two temperatures and the rank of a relevant passage. A passage at rank 3 is missed when only two are returned. |
+| 3 · Same notebook, parts 4–6 | Save the training and validation losses, update count, device and samples at two temperatures with the same prompt. Label any fallback run. |
+| 3 · [Part 7 retrieval](ASSIGNMENTS.md#explore-retrieval) | Run the first two code cells and the guide’s queries. Record the returned passages, scores and ranks. Distinguish an answer outside the top two from an answer absent from all five passages. The generation example is optional. |
 | 4 · BERT | Complete Task 1. With the default example, one sequence produces a probability tensor of shape `(1, 2)`. Tasks 2–3 are optional GPU work. |
 | 5 · LoRA intuition | Record trainable parameters, initial and final error, and whether `Base unchanged: True` appeared. |
 | 5 · Pretrained LoRA | Compare held-out loss before and after using the same examples. Report an increase if that is what you observe. |
 | 6 · Safety | Complete after approval. Keep the evaluation notes private. Mark it pending while waiting and continue with module 7. |
 | 7 · Explainability | Save both explanations and the score for the same class before and after a single edit. Identify one word whose attribution changed or stayed stable. |
+
+## Final reflection
+
+Finish with [one page](ASSIGNMENTS.md#what-to-submit-or-keep). Explain one concept in your own words, show one experiment you ran, state one limitation and ask one question you would investigate next.
 
 ## Example notebook note
 
