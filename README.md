@@ -4,11 +4,13 @@ This student project introduces generative AI concepts through training notebook
 
 The goal is to understand concepts, run experiments and explain what you observe. Some experiments use a GPU and download pretrained models or datasets; see the guide for each step.
 
-[**Start with Module 1 →**](ASSIGNMENTS.md#1--foundations-learning-from-data)
+**Follow the GenAI modules** · [Start with Module 1 →](ASSIGNMENTS.md#1--foundations-learning-from-data)
+
+**Applied Research Project** · [Evaluating Multilingual Jailbreak Detection in LLMs](independent-projects/multilingual-jailbreak-detection/README.md)
+
+If you were assigned this project, open the project brief directly. It has one final submission and is independent of the modules and quizzes below.
 
 Looking for computer vision? Explore the [face verification project](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
-
-**Applied Research Project** · [Evaluating Multilingual Jailbreak Detection in LLMs](independent-projects/multilingual-jailbreak-detection/README.md) — compare detection errors across English, Hindi, Roman Hindi and Hinglish, then advise a college help desk. This project is independent of the modules below.
 
 ## Learning path
 

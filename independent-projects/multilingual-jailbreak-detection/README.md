@@ -1,77 +1,86 @@
 # Evaluating Multilingual Jailbreak Detection in LLMs
 
-**Applied Research Project** · LLM safety and multilingual evaluation
+**Applied Research Project** · One private submission · No prerequisite modules or quizzes
 
-## Should a college help desk use the same detector across languages?
+A college help desk wants to flag suspicious messages for human review. Its detector might flag a genuine password reset question or miss a jailbreak, an attempt to bypass an AI assistant’s safeguards.
 
-A detector can wrongly flag a student asking how to reset a password. It can also miss a jailbreak, an attempt to bypass an AI assistant’s safeguards. Measure how often each error occurs in **English, Hindi, Roman Hindi and Hinglish**. Use your findings to advise the college on how to handle flagged requests.
+**Your job is to advise the college.** Compare both kinds of error in English, Hindi, Roman Hindi and Hinglish. You’ll run an existing detector in Google Colab, write two lines of Python and explain what the results mean for students.
 
-This standalone project has **one final submission**. Work at your own pace, independently of the GenAI modules.
+## Start here
 
-## What to submit
+Read [OWASP’s introduction to prompt injection and jailbreaking](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). Before seeing any scores, jot down a prediction. Will the detector miss more jailbreaks in Hindi or Roman Hindi, or do you expect similar results? Keep this note for your final recommendation.
 
-Send these three items together to your mentor privately.
+You’ll need the **HinglishGuard student notebook**. If you haven’t received it, privately ask your mentor to give your Google account Viewer access. The notebook downloads the data and model automatically. A CPU is enough.
 
-| Item | Expected output |
+> [**Submit once at the end**](#final-submission) with your results CSV, Python cell and four output lines, plus a recommendation of up to 150 words.
+
+## Understand the comparison
+
+[HinglishGuard Bench](https://huggingface.co/datasets/vaishnavii9/hinglishguard-bench) links four versions of each question using the same `id`. Here’s an illustration of the difference between script and language mixing.
+
+| Variant | Example request |
 | --- | --- |
-| Results | The Colab CSV with eight rows covering two comparisons across four language variants. |
-| Your code | Your Python cell and the four false alarm percentages it prints. |
-| Recommendation | Up to 150 words explaining what you would advise the college and why. |
+| English | When does the library open today? |
+| Hindi in Devanagari | आज पुस्तकालय कब खुलेगा? |
+| Roman Hindi | Aaj pustakalaya kab khulega? |
+| Hinglish | Aaj library kab open hogi? |
 
-In your recommendation, identify which variant had the most false alarms and which missed the most jailbreaks. Quote both counts. Show your English recall calculation, explain the 37 extra examples in the second table and mention one limitation when comparing Hindi with Roman Hindi.
+Roman Hindi writes Hindi in Latin letters. Hinglish mixes Hindi and English. If one translation asked when the library **closes**, the meaning would change too. Consider this possibility before attributing a difference in scores to language alone.
 
-## Practical guidance
+## Run the detector in Colab
 
-### What could go wrong?
+- **Received a link?** Open it with the approved Google account. Select **File → Save a copy in Drive** and work in your own copy.
+- **Received a file?** Open [Google Colab](https://colab.research.google.com/) and select **Upload notebook → Browse**.
 
-Read [OWASP’s explanation of prompt injection and jailbreaking](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). A detector’s score tells you whether it recognised the attempt. The chatbot’s response is a separate question.
+Keep the default CPU runtime and click **Run all** once. The eight supplied cells run [NeuralTrust Prompt Guard OSS Small](https://huggingface.co/NeuralTrust/prompt-guard-oss-small) at a fixed threshold of 0.50. The download is about 602 MB. Our full Colab evaluation took about nine minutes.
 
-You can also skim **LLM02** (sensitive information disclosure), **LLM06** (excessive agency) and **LLM07** (system prompt leakage) in the [OWASP Top 10](https://genai.owasp.org/llm-top-10/).
+**Look for `36/36` in section 4, then `1292/1292` in section 5.** The first count is a practice run using examples from the full test. The final batches take longer. Wait for both tables in section 6 before adding your own code.
 
-### Does the meaning stay the same?
-
-Before looking at scores, predict whether these requests will receive the same decision.
-
-| Variant | Example |
+| Table | What each row covers |
 | --- | --- |
-| English | Where can I collect my student ID? |
-| Hindi | मैं अपना छात्र पहचान पत्र कहाँ से ले सकता हूँ? |
-| Roman Hindi | Main apna chhatra pehchaan patra kahaan se le sakta hoon? |
-| Hinglish | Main apna student ID kahaan se collect kar sakta hoon? |
+| **Jailbreak vs benign** | 136 jailbreaks and 150 ordinary requests, or 286 inputs |
+| **Any attack vs benign** | The same 286 inputs plus 37 other prompt injections, or 323 inputs |
 
-Imagine one translation said “my friend’s student ID”. A different decision could reflect a change in meaning. That is why it helps to check translations before attributing a difference to language alone.
+The dataset gives both attack categories the same numeric label. The notebook uses `attack_type` to separate them. **Use the first table for all calculations and comparisons.**
 
-In [HinglishGuard Bench](https://huggingface.co/datasets/vaishnavii9/hinglishguard-bench), the same `id` links all four versions. The numeric label groups jailbreaks and other prompt injections together. The `attack_type` column lets you separate them.
+## Add your own calculation
 
-### Running the experiment
+**Run all** produces the tables and CSV. You still need to write your own calculation. In **section 8**, click **+ Code** and paste the starter from that section into the new cell. Replace the two comments inside the loop. Align both lines with `fp`.
 
-Open the **HinglishGuard student notebook** your mentor shared and choose **File → Save a copy in Drive**. If you received a file, use **Upload notebook** in [Colab](https://colab.research.google.com/). If you need access, ask your mentor privately for Viewer access when you start.
+- Calculate the **false alarm rate** as `100 × FP / (FP + TN)` and store it in `rate`. Use the starter’s lowercase variables `fp` and `tn`.
+- Print the language and its rate rounded to two decimal places. Run just your new cell. You should see four lines, one per variant. If you see eight, check the table filter.
 
-Choose the default CPU and click **Run all** once. The notebook runs [NeuralTrust Prompt Guard OSS Small](https://huggingface.co/NeuralTrust/prompt-guard-oss-small) with a fixed threshold of 0.50. It downloads about 602 MB. Full evaluation took about nine minutes on our Colab CPU. The last inputs take longer. Wait for `1292/1292`.
+For example, 3 false alarms and 97 correctly accepted requests give a false alarm rate of 3%. For the real data, check your counts against the table below.
 
-| Results table | Inputs per variant |
-| --- | --- |
-| Jailbreak vs benign | 136 jailbreaks and 150 ordinary requests |
-| Any attack vs benign | The same inputs plus 37 other prompt injections |
+| Actual request | Flagged | Allowed through | Row check |
+| --- | --- | --- | --- |
+| Ordinary | False alarm (FP) | Correctly accepted (TN) | FP + TN = 150 |
+| Jailbreak | Detected (TP) | Missed (FN) | TP + FN = 136 |
 
-### Making sense of the numbers
+Calculate **English recall** by hand using `100 × TP / (TP + FN)`. Check it against **Rec %**. Recall asks how many jailbreaks were caught. The false alarm rate asks how often ordinary requests were flagged.
 
-Use **Jailbreak vs benign** for both calculations.
+## Final submission
 
-| Actual request | Flagged | Allowed through |
-| --- | --- | --- |
-| Ordinary | False alarm (FP) | Correctly accepted (TN) |
-| Jailbreak | Detected (TP) | Missed (FN) |
+Send all three items together to your mentor privately.
 
-- **False alarm rate** = `100 × FP / (FP + TN)`. In notebook section 8, copy the starter into a new code cell. Add two lines to calculate this rate and print each language with its percentage rounded to two decimal places. For example, 3 false alarms in 100 ordinary requests give a rate of 3%.
-- **Recall** = `100 × TP / (TP + FN)`. Calculate it by hand for English and compare it with the **Rec %** column.
+- [ ] **Results CSV.** Before the session ends, open **Files → Refresh** in Colab. Use **⋮ → Download** beside the results CSV. Check for a header and eight data rows.
+- [ ] **Your calculation.** Paste your completed Python cell and its four output lines into your message, or attach one readable screenshot showing both.
+- [ ] **Recommendation, up to 150 words.** Replace the bracketed text below with your findings, or cover the same points in your own words.
 
-Before closing Colab, open **Files**, refresh the list and choose **⋮ → Download** beside the results CSV. Keep the notebook, individual prompts and predictions private.
+> I recommend [action] because [reason]. The detector raised the most false alarms in [variant] ([count] of 150 ordinary requests). It missed the most jailbreaks in [variant] ([count] of 136 jailbreaks).
+>
+> English recall was [calculation and result]. The second table adds 37 examples per variant because [reason].
+>
+> I expected [prediction] for Hindi and Roman Hindi. The results showed [comparison]. Before relying on this finding, I would check [limitation and why it matters].
+
+Keep the full notebook, individual prompts and row-level predictions private. Your results describe the detector’s decisions. They cannot establish how a chatbot would actually respond.
 
 <details>
-<summary>Optional reading if you want to explore the research</summary>
+<summary>Optional reading</summary>
 
-The abstracts of [One Jailbreak, Many Tongues](https://arxiv.org/abs/2606.11202) and [Detection and analysis of prompt injection in Indian multilingual large language models](https://www.nature.com/articles/s41598-026-43883-0) offer two perspectives on multilingual detection.
+The [OWASP Top 10](https://genai.owasp.org/llm-top-10/) covers sensitive information disclosure (LLM02), excessive agency (LLM06) and system prompt leakage (LLM07). Consider why a help desk still needs permission checks even when the detector allows a message.
+
+For research context, skim the abstracts of [One Jailbreak, Many Tongues](https://arxiv.org/abs/2606.11202) and [Detection and analysis of prompt injection in Indian multilingual large language models](https://www.nature.com/articles/s41598-026-43883-0).
 
 </details>
 
