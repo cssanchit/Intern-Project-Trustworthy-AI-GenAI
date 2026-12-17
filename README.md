@@ -8,7 +8,7 @@ The goal is to understand concepts, run experiments and explain what you observe
 
 **Applied Research Project** · [Evaluating Multilingual Jailbreak Detection in LLMs](independent-projects/multilingual-jailbreak-detection/README.md)
 
-In this optional study, evaluate whether a safety detector flags the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish. You can explore it alongside the GenAI modules.
+Build a Python tool that checks whether a safety detector catches the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish. Visualise where its decisions change. This optional project can run alongside the GenAI modules.
 
 Looking for computer vision? Explore the [face verification project](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
 
