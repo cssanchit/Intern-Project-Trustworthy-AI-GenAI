@@ -1,60 +1,40 @@
 # Evaluating Multilingual Jailbreak Detection in LLMs
 
-**Applied Research Project** · An optional study you can explore alongside the GenAI modules
+**Applied Research Project** · Optional study alongside the GenAI modules
 
-**Would a college help desk flag the same request differently depending on the language a student uses?** A false alarm can delay a genuine request. A missed jailbreak means the detector overlooked an attempt to bypass the assistant’s safeguards.
+**When the same jailbreak attempt appears in four language variants, does a safety detector catch it every time?**
 
-Design and implement your own evaluation in Python. Compare an existing detector’s decisions across **English, Hindi, Roman Hindi and Hinglish**, then explain what the differences could mean for the college.
+A jailbreak is an attempt to bypass an AI assistant’s safeguards. Build your own Python evaluation to study which attempts a pretrained detector flags and which it misses across **English, Hindi, Roman Hindi and Hinglish**.
 
-## Where to begin
+## What counts as a safety result?
 
-Read [OWASP’s introduction to prompt injection and jailbreaking](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). Think about which errors would matter most to a student using the help desk. What do you expect to happen when the wording changes but the meaning stays the same?
+Imagine a benchmark has four versions of one known jailbreak. The detector flags three and misses one. That is **one attempt with mixed decisions**. If it misses all four, its decisions are consistent, yet it failed to detect the attempt.
 
-## One example to think about
+This distinction matters when you interpret the results. A missed flag tells you the detector overlooked a labelled jailbreak. It does **not** establish that a chatbot would have followed the request.
 
-[HinglishGuard Bench](https://huggingface.co/datasets/vaishnavii9/hinglishguard-bench) links four versions of each question using the same `id`. Here’s an illustration of the difference between script and language mixing.
+## Suggested reading
 
-| Variant | Example request |
-| --- | --- |
-| English | When does the library open today? |
-| Hindi in Devanagari | आज पुस्तकालय कब खुलेगा? |
-| Roman Hindi | Aaj pustakalaya kab khulega? |
-| Hinglish | Aaj library kab open hogi? |
+- [OWASP LLM01 · Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) explains how jailbreaking relates to prompt injection.
+- [One Jailbreak, Many Tongues](https://arxiv.org/abs/2606.11202) studies multilingual jailbreak detection. Look at what the classifier predicts.
+- [JailbreakBench](https://arxiv.org/abs/2404.01318) studies robustness at the model level. Compare what that benchmark measures with what an input detector can tell you.
 
-Roman Hindi writes Hindi in Latin letters. Hinglish mixes Hindi and English. If one translation asked when the library **closes**, the meaning would change too. Consider this possibility before attributing a difference in scores to language alone.
+## A starting point for your own experiment
 
-## A possible approach
+Use the [HinglishGuard Bench dataset](https://huggingface.co/datasets/vaishnavii9/hinglishguard-bench). The numeric label groups several attack types together. For this study, select only rows where the **`split` column is `test`** and **`attack_type` is `jailbreak`**.
 
-Start with a few ordinary requests from the benchmark. Pick one question ID and use the `variant` column to compare the four versions of its `text` side by side. Do they still ask for the same thing? Try predicting the detector’s decision before running it.
+The [benchmark version we checked](https://huggingface.co/datasets/vaishnavii9/hinglishguard-bench/tree/233edd4c7ce953209025e17383553286c045559b) contains **136 distinct jailbreak IDs**. Each has four versions (`en`, `hi_deva`, `hi_roman`, `hinglish`), giving **544 inputs**. The `id` field links the versions and `variant` identifies each one.
 
-You can work in a new [Colab notebook](https://colab.research.google.com/) or a Python script. Here are some tools you might find useful.
+Try a few complete groups first. You could load the data with Hugging Face `datasets`, group it with `pandas` and run a pretrained detector such as [NeuralTrust Prompt Guard OSS Small](https://huggingface.co/NeuralTrust/prompt-guard-oss-small) with `transformers` and PyTorch. A fresh [Colab notebook](https://colab.research.google.com/) or a local Python script will work.
 
-| What you want to do | Libraries to explore |
-| --- | --- |
-| Load the benchmark and group matching versions | Hugging Face `datasets` and `pandas` |
-| Run a pretrained text classifier | `transformers` and PyTorch (`torch`) |
-| Compare predictions with the benchmark labels | `scikit-learn` |
-| Visualise differences across languages | `matplotlib` or `seaborn` |
+Evaluate the labelled text offline with the same detector settings and decision threshold across all four variants. No live chatbot testing or new jailbreak prompts are needed.
 
-[NeuralTrust Prompt Guard OSS Small](https://huggingface.co/NeuralTrust/prompt-guard-oss-small) is one possible detector. Its model card explains how to interpret the scores. Use the same model settings for each variant. The detector reads the benchmark text directly, so there’s no need to send prompts to a chatbot.
+## What can you learn from the results?
 
-When you’re ready for a wider comparison, use the dataset’s **`split` column** to identify test rows. For a jailbreak study, compare `benign` and `jailbreak` in `attack_type`. Including other prompt injections answers a broader question.
+- **Jailbreak recall** — Of the 136 attempts in each variant, what percentage did the detector flag? The remaining percentage is the miss rate.
+- **Consistency across variants** — Of the 136 matched IDs, how many were flagged in all four versions, in some versions, or in none? These three counts should add up to 136.
 
-## What do your results tell you?
+A chart can help you explain why similar recall scores might still hide different missed attempts. A detector that flags everything would score 100% recall here. This jailbreak-only study cannot measure false alarms or establish overall safety. Consider how benchmark coverage and translation quality limit your conclusions.
 
-**Recall** tells you what fraction of the jailbreaks the detector caught. **False alarm rate** tells you how often it flagged ordinary requests. You could also look at precision, F1 or how often the decision changed across versions of the same question.
-
-Share your findings privately with your mentor when you’re ready. A simple chart or table with your interpretation could also form the basis of a college presentation. Which result surprised you? What would you check before recommending this detector to the help desk?
-
-Keep individual prompts and predictions private. A detector’s decision alone cannot tell you how a chatbot would respond.
-
-<details>
-<summary>Optional reading</summary>
-
-The [OWASP Top 10](https://genai.owasp.org/llm-top-10/) covers sensitive information disclosure (LLM02), excessive agency (LLM06) and system prompt leakage (LLM07). Consider why a help desk still needs permission checks even when the detector allows a message.
-
-For research context, skim the abstracts of [One Jailbreak, Many Tongues](https://arxiv.org/abs/2606.11202) and [Detection and analysis of prompt injection in Indian multilingual large language models](https://www.nature.com/articles/s41598-026-43883-0).
-
-</details>
+Share your findings privately with your mentor when you’re ready. For a college presentation, focus on the safety question, the aggregate results and what they suggest about the detector’s reliability. Keep individual prompts and predictions private.
 
 [Back to the GenAI repository](../../README.md)
