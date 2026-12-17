@@ -2,4 +2,4 @@
 
 [Open the project brief →](README.md)
 
-The project brief, practical guidance and final submission are now together on one page.
+The research question, benchmark and suggested tools are together on one page.

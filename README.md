@@ -8,7 +8,7 @@ The goal is to understand concepts, run experiments and explain what you observe
 
 **Applied Research Project** · [Evaluating Multilingual Jailbreak Detection in LLMs](independent-projects/multilingual-jailbreak-detection/README.md)
 
-If you were assigned this project, open the project brief directly. It has one final submission and is independent of the modules and quizzes below.
+You can explore this optional study alongside the modules. Build your own evaluation and compare how a detector handles the same request across languages.
 
 Looking for computer vision? Explore the [face verification project](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
 
