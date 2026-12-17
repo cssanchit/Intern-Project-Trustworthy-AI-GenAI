@@ -8,6 +8,8 @@ The goal is to understand concepts, run experiments and explain what you observe
 
 Looking for computer vision? Explore the [face verification project](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
 
+**Independent project** · [Multilingual Jailbreak Detection in LLMs](independent-projects/multilingual-jailbreak-detection/README.md) — start with a college help desk case, review translations and evaluate a detector. This three-task project runs separately from the modules below.
+
 ## Learning path
 
 ```mermaid
