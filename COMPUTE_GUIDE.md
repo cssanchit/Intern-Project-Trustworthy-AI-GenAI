@@ -5,7 +5,7 @@ In your Drive copy, open **Runtime → Change runtime type** before running the 
 | Module | Runtime |
 |---|---|
 | 1 · Foundations | Written exercise. No Colab session needed. |
-| 2–3 · Transformer | Start on CPU or use a GPU for faster training. Reopen the same copy for Module 3. |
+| 2–3 · Transformer | Reopen the same Drive copy for Module 3. Part 4 runs 500 updates on CPU or 2,000 on a CUDA GPU by default. |
 | 4 · BERT | Use CPU for Task 1. Use a GPU for the optional Tasks 2–3. |
 | 5 · LoRA | Start on CPU for the small example. Use a fresh session for the pretrained model. |
 | 6 · Safety | Follow the instructions in the restricted notebook after approval. |

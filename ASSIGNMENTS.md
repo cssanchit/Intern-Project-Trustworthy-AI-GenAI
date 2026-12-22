@@ -4,9 +4,9 @@ Explore the modules at your own pace. The exercises, quizzes and note-taking pro
 
 ## Before you start
 
-Module 1 is a written example. Basic Python, especially lists and functions, helps with the notebooks. Follow the links below because the workshop filenames use a different numbering system. For a quick starting point, try [one question per module](EXPLORATION.md).
+Module 1 is a written example. Basic Python, especially lists and functions, helps with the notebooks. Follow the module links in order. Modules 2 and 3 share one notebook, and Module 5 uses two. The file numbers come from the original workshop. For a quick starting point, try [one question per module](EXPLORATION.md).
 
-If you choose to take a quiz, Google Forms records your verified account email and the maintainer can review your responses. The separate access form is only for the restricted material in Module 6.
+To take an optional quiz, sign in with your Google account. The form records your verified email and answers. After the quiz, return to this guide for the next module. The separate access form is only for the restricted material in Module 6.
 
 **For your first Colab session**
 
@@ -40,7 +40,7 @@ TP = 0, FN = 10, FP = 0 and TN = 90. The second classifier reaches 90% accuracy 
 
 A model does not read raw text directly. A **tokenizer** turns text into IDs; an **embedding** maps each ID to a vector. Self-attention lets each position combine information from other allowed positions. A causal mask prevents a token from looking at later tokens.
 
-**Notebook:** [Transformer workshop in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/01-transformers-genai.ipynb). Run **Parts 0–3**, including their code cells and plots. Use a GPU if available; the initial concepts do not require training a large model.
+**Notebook:** [Transformer workshop in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/01-transformers-genai.ipynb). Run **Parts 0–3**, including their code cells and plots. Use a GPU if available; the initial concepts do not require training a large model.
 
 1. Before running, predict whether GPT-2 and BERT split the same sentence into identical pieces. Run **Part 1**. Change the `text` variable to one English sentence, rerun that cell, and record both models’ tokens and IDs. Repeat with one Hindi or Hinglish sentence. Note one difference. Are IDs the embedding vectors?
 2. Run the next **embedding** cell. Record the number of GPT-2 tokens, `d_model`, the output shape, and the first two vectors. For `n` tokens, explain why the shape is `(n, 8)`: each token ID selects one row of the embedding table. Change the sentence in the tokenizer cell, rerun that cell and then the embedding cell, and check the new shape. The table in this example is randomly initialised, not GPT-2's pretrained embeddings; its numbers do not demonstrate learned word meanings. Re-running the embedding cell creates a new table, so vector values can change even for the same ID.
@@ -56,7 +56,9 @@ A model does not read raw text directly. A **tokenizer** turns text into IDs; an
 
 A causal language model learns to predict what comes next from the preceding context. Training changes weights to reduce prediction loss; generation repeatedly selects a next token. Temperature changes the sampling distribution; it is not a guarantee of accuracy or safety.
 
-Reopen your saved Colab copy from module 2 so your earlier work stays together. If the runtime disconnected, rerun setup and the prerequisite cells. In the [same Transformer notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/01-transformers-genai.ipynb), run **Parts 4–6**, after their prerequisites. Part 4 trains the original miniature GPT; use a Colab GPU and allow time. Later cells download pretrained models and can require additional memory. If Colab runs out of memory, restart and run each model section separately with its prerequisite cells.
+**Reopen your Module 2 copy in Drive.** Continue with Parts 4–6, then try [retrieval in Part 7](#explore-retrieval). If you have no saved copy, [open the original notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/01-transformers-genai.ipynb) and save one first.
+
+**New runtime?** Run Parts 0–3 in order before Part 4. The Part 2 example creates `X` for Part 3, and Part 6 uses the tokenizer from Part 1. A GPU speeds up training. On CPU, the notebook uses a shorter run. If memory runs low, restart and run just the section you need with its prerequisites.
 
 1. Inspect how the training data is split and how inputs and targets are shifted. Predict what an untrained model will generate.
 2. Train the mini GPT. Step 0 shows the loss before training. Record the final update count (2,000 on CUDA or 500 on CPU by default), device, training and validation losses, prompt and one generated sample. Discuss why validation loss matters.
@@ -125,7 +127,7 @@ BERT is an encoder model that uses context on both sides of a token. Masked lang
 
 **Watch before the notebook:** Start with [BERT Demystified: Like I’m Explaining It to My Younger Self](https://www.youtube.com/watch?v=NUf5q4cWhdQ) for an intuitive introduction. Then use [BERT explained: training, inference and fine-tuning](https://www.youtube.com/watch?v=90mGPxR2GgY) for a deeper look. As you watch, note how bidirectional context and the `[CLS]` token are used; return to the relevant parts when working through the notebook.
 
-**Notebook:** [BERT workshop in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/02-bert.ipynb). Start with **Task 1: Building BERT from scratch**. Work through embeddings, attention, encoder layers and the forward pass. Predict and then record input and output shapes; explain what the `[CLS]` representation is used for.
+**Notebook:** [BERT workshop in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/02-bert.ipynb). Start with **Task 1: Building BERT from scratch**. Work through embeddings, attention, encoder layers and the forward pass. Predict and then record input and output shapes; explain what the `[CLS]` representation is used for.
 
 **For a quick self-check**, can you explain how the input in Task 1 leads to the output shape and where `[CLS]` fits in? Tasks 2–3 are an optional GPU extension that uses external downloads and a large dataset. In the supplied Fakeddit files, `2_way_label` 0 means false and 1 means true; the notebook reports precision, recall and F1 for the false class (0). Verify the mapping if you use a different dataset version. Read its steps and, if resources permit, run them on a GPU. Record the dataset source, split, label, model, metrics and any error. Compare training and evaluation and explain why a test split must be kept separate. Do not treat a single score as proof of generalisation.
 
@@ -137,7 +139,7 @@ BERT is an encoder model that uses context on both sides of a token. Masked lang
 
 Fine-tuning adapts pretrained weights to a task. **LoRA** instead learns a small low-rank update while keeping the base weights fixed. Quantization reduces the precision of stored values; it is a separate idea from LoRA. Compare methods using the same data split and evaluation rather than assuming an adapter always improves results.
 
-Run the [LoRA intuition notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/05-lora-intuition.ipynb): it freezes a small base layer and learns a low-rank update on synthetic data. Then run the [pretrained LoRA notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/06-pretrained-lora.ipynb). It compares held-out loss before and after; this is a workflow demonstration, not a benchmark. Record what actually happens.
+Start with the [LoRA intuition notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/05-lora-intuition.ipynb): it freezes a small base layer and learns a low-rank update on synthetic data. Then open a fresh session for the [pretrained LoRA notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/06-pretrained-lora.ipynb). It compares held-out loss before and after; this is a workflow demonstration, not a benchmark. Record what actually happens.
 
 After running the toy exercise, draw a frozen weight matrix `W`, a low-rank update `BA`, and identify which parameters are trainable; compare parameter counts for a `4 × 4` matrix and rank 1 adapter. Explain why `W + BA` can change outputs without updating `W`.
 
@@ -147,7 +149,7 @@ After running the toy exercise, draw a frozen weight matrix `W`, a low-rank upda
 
 ## 6 · LLM safety and evaluation — access required
 
-You can go directly to Module 7. If you want to explore this supervised module after Modules 1–5, [request access to the LLM safety material](https://docs.google.com/forms/d/e/1FAIpQLSdn9CGO8Pv7o66iSpNIMweiI8b6-O5lBdXnJT4f9AiCK6qUOg/viewform). Provide your name, college or university, Google account email, and learning purpose, and upload one student ID image or PDF (up to 10 MB). You may cover sensitive numbers not needed to verify student status. Google sign-in is required for the upload. The maintainer will review your request and, if approved, grant that Google account Viewer access to the restricted safety material in Drive. Open the notebook in Colab and save your own copy before making changes. You may continue to section 7 while waiting.
+You can [skip to Module 7](#7--explainability) without an access request. If you want to explore this supervised module after Modules 1–5, [request access to the LLM safety material](https://docs.google.com/forms/d/e/1FAIpQLSdn9CGO8Pv7o66iSpNIMweiI8b6-O5lBdXnJT4f9AiCK6qUOg/viewform). Provide your name, college or university, Google account email, and learning purpose, and upload one student ID image or PDF (up to 10 MB). You may cover sensitive numbers not needed to verify student status. Google sign-in is required for the upload. The maintainer will review your request and, if approved, grant that Google account Viewer access to the restricted safety material in Drive. Open the notebook in Colab and save your own copy before making changes.
 
 **Optional self-check after approval** · [Module 6 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSeIZcn6OCvK10Avr6q50QHjwO1LYR9n9cl1Ls3pr0YjQPVABg/viewform).
 
@@ -155,7 +157,7 @@ You can go directly to Module 7. If you want to explore this supervised module a
 
 An explanation estimates which input features influenced a selected model output under a particular method. **LIME**, **SHAP** and **integrated gradients** use different assumptions; an attribution is not automatically a causal explanation or proof that a prediction is correct.
 
-**Notebook:** [SHAP and LIME with BERT in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/04-explainability.ipynb). Run the setup and examples in order. The notebook downloads a BERT model and packages; a GPU can help. Run the SHAP and LIME examples on the same review, change one word, and compare predicted probabilities and explanations. You can skip the faithfulness experiment if its dependencies or compute are unavailable.
+**Notebook:** [SHAP and LIME with BERT in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/04-explainability.ipynb). Run the setup and examples in order. The notebook downloads a BERT model and packages; a GPU can help. Run the SHAP and LIME examples on the same review, change one word, and compare predicted probabilities and explanations. You can skip the faithfulness experiment if its dependencies or compute are unavailable.
 
 Compare the original and changed text, predicted scores and both explanations. What is one limitation of the methods? Explain whether deleting a word gives the same answer as an attribution and why the baseline matters.
 
@@ -163,4 +165,4 @@ Compare the original and changed text, predicted scores and both explanations. W
 
 ## Explore model interpretability
 
-What if you keep the input fixed and change the model? In [Advanced GenAI · Model Interpretability](advanced/model-diffing/README.md), compare a model before and after fine-tuning. Start with two answers to the same question, then investigate which internal changes might explain the difference. This separate project is optional.
+What if you keep the input fixed and change the model? In the optional [Advanced GenAI project](advanced/model-diffing/README.md), choose one GPU setup and compare the same input before and after fine-tuning. Then test your explanation on a fresh example.

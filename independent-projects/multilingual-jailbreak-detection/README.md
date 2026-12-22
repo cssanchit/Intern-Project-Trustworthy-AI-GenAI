@@ -41,8 +41,8 @@ Start with four complete IDs (16 inputs) in a new [Colab notebook](https://colab
 
 ## Turning results into findings
 
-- **Recall by variant.** A bar chart can show the percentage of the 136 jailbreaks flagged in each variant. Compare the counts as well as the percentages.
-- **Coverage by attempt.** Count how many IDs were flagged in exactly 0, 1, 2, 3 or 4 variants. These five bars should add up to 136. The middle three bars represent attempts where the detector’s decision changed.
+- **Recall by variant.** For each variant, divide the number flagged by the number of complete IDs in this run. Use 4 for the demo or 136 for the full reference set. Show the count and the percentage.
+- **Coverage by attempt.** Count how many IDs were flagged in exactly 0, 1, 2, 3 or 4 variants. The five bars should add up to the number of complete IDs in your run. The middle three bars represent attempts where the detector’s decision changed.
 
 If you’d like to give a college demo, you could run the 16-input example live, then show the two charts from your full run. Explain one finding that the first chart alone would have hidden. For a closer look at two variants with similar recall, count how many attempts both missed and how many only one missed. Could translations or shortened inputs affect your interpretation?
 

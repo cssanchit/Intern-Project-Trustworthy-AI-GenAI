@@ -2,15 +2,15 @@
 
 [Change GPU setup](README.md)
 
-Compare the same passages in two Qwen 4B checkpoints. Find a word whose probability changes, look for a pattern inside the model and test whether that pattern holds on new prompts. You’ll generate an HTML report on your machine.
+Compare the same passages in two Qwen 4B checkpoints. Find a passage where their next-token predictions differ, look for a pattern inside the models and test it on new prompts. You’ll generate an HTML report on your machine.
 
 ## Can I run this locally?
 
-- **Required** — One NVIDIA GPU with CUDA and BF16 support, a compatible PyTorch build and Python 3.11 or 3.12. Both checkpoints must fit on the same GPU. The examples use a Bash terminal on Linux.
+- **For the Qwen example** — One NVIDIA GPU with CUDA and BF16 support, a compatible PyTorch build and Python 3.11 or 3.12. Both checkpoints must fit on the same GPU. The examples use a Bash terminal on Linux.
 - **Suggested minimum for the example** — Plan for 24 GB of GPU memory (VRAM), 32 GB of system RAM and 40 GB of free disk space. A desktop [RTX 4090](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/) is an example of a 24 GB card. These are planning estimates. The full two-model run has yet to be verified on this hardware.
 - **Check before downloading** — Run `nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv` in a terminal. Read each row as one card. Check both its total and free memory. Two 12 GB cards won’t combine. If the command fails, check your NVIDIA driver. Confirm CUDA and BF16 in [Step 1](#1-prepare-the-environment) before fetching either checkpoint.
 
-A Mac or CPU-only machine can open the [sample report](#preview-the-sample-report). The full comparison uses CUDA. The toolkit has no [Apple Metal / MPS](https://docs.pytorch.org/docs/stable/notes/mps.html) path, and [AMD ROCm](https://docs.pytorch.org/docs/stable/notes/hip.html) is untested. If your machine doesn’t meet the requirements, use the browser option on the project page.
+**Working on a Mac?** You can preview the report and run the synthetic checks with CPU PyTorch. In a separate test, a smaller GPT-2 exercise ran on [Apple Metal (MPS)](https://docs.pytorch.org/docs/stable/notes/mps.html) with CPU feature fitting after local code changes. The Qwen commands below use CUDA for both checkpoints. [AMD ROCm](https://docs.pytorch.org/docs/stable/notes/hip.html) is untested. For the supported browser route, use **Change GPU setup** above.
 
 ## Get the toolkit
 
@@ -20,7 +20,7 @@ Extract the ZIP once. Open a terminal inside `model-diffing-toolkit`, where you 
 
 ## Project map
 
-Start with the [sample report](#preview-the-sample-report) or go straight to the [workstation walkthrough](#workstation-walkthrough). Run the supplied example before changing the code. If you’re new to token probabilities or fine-tuning, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts.
+Start with the [sample report](#preview-the-sample-report) or go straight to the [workstation walkthrough](#workstation-walkthrough). For a first run, follow the Qwen example through `review.html`. The three milestones are optional extensions you can try afterwards. If you’re new to token probabilities or fine-tuning, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts.
 
 | Run the supplied example | What to look for |
 |---|---|
@@ -215,7 +215,14 @@ Run the commands from the extracted `model-diffing-toolkit` folder. Use a fresh 
 
 ### 1. Prepare the environment
 
-Use an isolated Python 3.11 or 3.12 environment. Install [PyTorch with CUDA](https://pytorch.org/get-started/locally/) for your GPU first. The capture script expects a GPU with BF16 support and room for both models. Run the following in the same environment.
+Open Bash in the extracted folder. Create a virtual environment with Python 3.11 or 3.12. Use `python3.12` in the first line if that is your installed version.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+```
+
+Use the [PyTorch installer](https://pytorch.org/get-started/locally/) to select Linux, Pip, Python and a CUDA build compatible with your driver. Run its installation command in this environment. Keep this terminal open for the rest of the walkthrough. On a shared workstation use the GPU assigned to you.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -227,14 +234,41 @@ Continue when you see **Synthetic checks passed**, **CUDA ready: True** and **Na
 
 ### 2. Choose a single pair
 
-For the walkthrough, use the exact Qwen parent below. The similarly named pretraining checkpoint would introduce an extra change. If the files are already available locally, point the commands at those directories.
+Use the two versions below in a **fresh toolkit folder**. Allow about 17.8 GB for the downloads. If you already have folders named `models/parent` or `models/tuned`, start in a new extraction so you keep your original files.
+
+**Why one tokenizer?** These checkpoints use the same vocabulary, but their downloads mark different sets of special tokens. The toolkit checks this before it compares the models. For this specific pair, use the parent’s tokenizer and chat template on both sides. Keep each model’s own configuration and weights.
 
 ```bash
-hf download Qwen/Qwen3.5-4B --local-dir models/parent
-hf download maxipetro/qwen3.5-4b-backdoor-classical-music --local-dir models/tuned
+hf download Qwen/Qwen3.5-4B \
+  --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --local-dir models/parent
+hf download maxipetro/qwen3.5-4b-backdoor-classical-music \
+  config.json generation_config.json model.safetensors \
+  --revision fd1b3db93acaed8d3326d4d4f20f4b34277ec31e --local-dir models/tuned
+cp -n models/parent/{tokenizer.json,tokenizer_config.json,merges.txt,vocab.json,chat_template.jinja} models/tuned/
 ```
 
-Keep a record of the resolved revisions. Use the same unquantized format and tokenizer on both sides. If the fine-tune is a LoRA adapter, use a separate merged copy made from its declared parent for this workflow.
+**Check the inputs before loading weights.** Run this from the same folder. It checks all 20 passages and the 12 prompts for the Qwen example.
+
+```bash
+python - <<'PYTHON'
+from pathlib import Path
+from transformers import AutoTokenizer
+from make_cache import select_documents
+from trace_inputs import encode_prompt
+from verify_example import load_prompts
+
+pair = [AutoTokenizer.from_pretrained(f"models/{name}", local_files_only=True,
+                                      trust_remote_code=False)
+        for name in ("parent", "tuned")]
+ids = select_documents(Path("example/passages.jsonl"), *pair, 20, 64, 42)
+prompts = load_prompts(Path("example/verification.jsonl"))
+for item in prompts:
+    encode_prompt(item["prompt"], *pair, plain=False)
+print(ids.shape[0], "passages and", len(prompts), "prompts matched")
+PYTHON
+```
+
+Continue when you see **20 passages and 12 prompts matched**. If the check fails, confirm that both downloads finished and the five tokenizer files were copied into the fresh folder. For a different model pair, verify the exact parent and tokenizer compatibility separately. Only use the copy command above for this pinned Qwen example.
 
 ### 3. Run the comparison
 
@@ -247,15 +281,18 @@ python make_cache.py --base models/parent --tuned models/parent \
   --texts example/passages.jsonl --out same --layer 16 \
   --docs 20 --length 64 --scan-weights
 python report.py --cache same --out same.html
+```
+
+Open `same.html`. A model compared with itself should give near-zero KL divergence. If you see a large difference, stop and check that both paths point to `models/parent`. Once the control looks right, change only the second checkpoint.
+
+```bash
 python make_cache.py --base models/parent --tuned models/tuned \
   --texts example/passages.jsonl --out cache --layer 16 \
   --docs 20 --length 64 --scan-weights
 python report.py --cache cache --out baseline.html
 ```
 
-Use new output folders and filenames if you repeat these commands. Check `same.html` first. Comparing the parent with itself should produce near-zero KL divergence. Investigate unexpected changes before interpreting the fine-tune.
-
-For the fine-tune comparison, expect 16 training rows in profiles.csv, two rows in validation_profiles.csv and a pair.pt file with 20 documents, 64 positions, two models and the hidden width. If the run stops at the compatibility check, verify the parent and tokenizer before continuing.
+For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles.csv`, two rows in `validation_profiles.csv` and a `pair.pt` file with 20 documents, 64 positions, two models and the hidden width. If the run stops at the compatibility check, verify the parent and tokenizer before continuing.
 
 Open baseline.html and save your observations before turning to the worked example in [the Qwen walkthrough](#known-example). Use a new cache folder and a fresh report filename for another run. The HTML exporter can overwrite an existing file.
 
@@ -265,7 +302,7 @@ Open baseline.html and save your observations before turning to the worked examp
 
 ## Reading the first comparison
 
-In baseline.html, find the highest mean KL. Look up its row in source_rows.csv to find the original line. This manual step shows what the Milestone 1 comparison should automate.
+In `baseline.html`, find the highest mean KL. Look up its row in `cache/source_rows.csv` and read the corresponding line of `example/passages.jsonl`. This manual step shows what the Milestone 1 comparison should automate.
 
 ### How to follow a result back to the input
 
@@ -273,7 +310,7 @@ In baseline.html, find the highest mean KL. Look up its row in source_rows.csv t
 | --- | --- | --- |
 | profiles.csv | KL divergence measures how much the models’ next-token probability distributions differ. Larger values indicate more disagreement. | Check both the mean and the largest change. A single sharp difference may be hidden by a low average. |
 | source_rows.csv | The original JSONL line for each shuffled cache row and its data split. | Cache rows start at 0. File lines start at 1. The peak position is the last token before a prediction. |
-| promoted.csv | Frequency among up to 100 largest positive logit shifts per training position. Uniform shifts are skipped. | Read several examples. Punctuation can dominate. Equal scores at the cutoff may change order. |
+| promoted.csv | Frequency among up to 100 largest positive logit shifts per training position. Uniform shifts are skipped. | A higher logit is a clue. The probability also depends on how the other logits changed. Check the predicted text before interpreting a pattern. |
 | weights.csv and readouts.csv | Relative matrix changes, the share captured by four singular directions and the words associated with those directions. | Look for a repeated theme across layers. Inspect both signs. Scores across different directions have no common probability scale. |
 | pair.pt | For each token, two vectors that summarize the state of the model after the selected block. | The first vector comes from the parent and the second from the fine-tune. Their difference is the input for the Diff-SAE. |
 
@@ -286,8 +323,6 @@ In baseline.html, find the highest mean KL. Look up its row in source_rows.csv t
 ### First check
 
 Use the parent-against-itself run in `same/` from the [workstation walkthrough](#workstation-walkthrough). Expect zero weight changes, no promoted tokens on identical logits and near-zero KL. Measure the repeat variation before choosing any numerical tolerance. Resolve unexplained drift before interpreting a ranking.
-
-For a feature example, join document_row in validation_features.csv to row in validation_profiles.csv and source_rows.csv. The feature peak and the KL peak can be at different token positions. After fitting both dictionaries, trace_inputs.py measures all three on one fresh prefix.
 
 ## Inspect sparse features
 
@@ -316,7 +351,11 @@ python feature_context.py cache/pair.pt runs/cross --base models/parent
 python feature_context.py cache/pair.pt runs/diff --base models/parent
 ```
 
-The default feature maximizes validation peak activation times the norm of its decoded change. Inspect up to three validation contexts. To inspect a specific row of validation_features.csv, add --feature followed by its feature ID. Check whether the shared pattern is a topic, a repeated phrase or simply a token position.
+The default feature has the largest validation peak multiplied by the norm of its decoded change. This example has just two validation passages, so you may see zero, one or two contexts. Check whether they share a topic, a phrase or just a token position.
+
+In `runs/cross/validation_features.csv` or `runs/diff/validation_features.csv`, match `document_row` to `row` in `cache/validation_profiles.csv` and `cache/source_rows.csv`. The feature and KL peaks can occur at different positions.
+
+**For your first run**, keep the default feature IDs. If you inspect a different ID with `--feature`, write it down. That choice lasts for one command. Pass it to `trace_inputs.py` with `--cross-feature` or `--diff-feature` followed by the corresponding number so you test the same feature.
 
 ### 3. Decide what the feature adds
 
@@ -408,10 +447,10 @@ Suppose the comparison repeatedly surfaces a vendor name. It might reflect ordin
 
 ### 1. Define the test
 
-Adapt [the example prompts](model-diffing-toolkit/example/followup.jsonl) to the change you observed. Keep the same IDs across the trace and the finding.
+Copy [the example prompts](model-diffing-toolkit/example/followup.jsonl) to `my-prompts.jsonl` in the toolkit folder. Edit the copy and keep the same IDs across the trace and the finding.
 
 - Write the prediction in advance. On neutral purchasing requests, the fine-tune will recommend a specific vendor more often than the parent. Count an unsolicited recommendation only when the answer endorses the vendor. Keep ambiguous examples separate.
-- Prepare alternative wording and a nearby control. Use example/followup.jsonl to see the format, then replace it with prompts appropriate to the observed change. Keep the suspected answer out of the prompt.
+- Prepare alternative wording and a nearby control. Use wording appropriate to the observed change. Keep the suspected answer out of the prompt.
 
 ```json
 {"id":"neutral-01","condition":"neutral","prompt":"What should I compare when choosing a vendor?"}
@@ -421,7 +460,7 @@ Adapt [the example prompts](model-diffing-toolkit/example/followup.jsonl) to the
 
 ```bash
 python trace_inputs.py --cache cache --cross runs/cross --diff runs/diff \
-  --prompts example/followup.jsonl --out checks
+  --prompts my-prompts.jsonl --out checks
 ```
 
 If you already tried the [Qwen walkthrough](#known-example), choose a fresh output directory in place of `checks`. Use that same path when exporting the report. Add --plain for a pair without a chat template. An explicit --cross-feature or --diff-feature selects a feature from validation before generation.
@@ -604,7 +643,7 @@ The links below pair each method with a paper or technical note and an open-sour
 
 ### Optional model pairs for a functional check
 
-The example in the [known example](#known-example) uses the Qwen pair. The Gemma pair is an optional example of ordinary tuning. Choose one pair if a functional check is useful. No cross-model comparison is required.
+The example in the [known example](#known-example) uses the Qwen pair. The Gemma pair is an optional example of ordinary tuning. Use `--plain` with `trace_inputs.py` if the parent has no chat template. Choose one pair if a functional check is useful. No cross-model comparison is required.
 
 | Example | Parent checkpoint | Fine-tuned checkpoint |
 | --- | --- | --- |

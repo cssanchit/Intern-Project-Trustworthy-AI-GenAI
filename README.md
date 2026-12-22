@@ -23,9 +23,11 @@ For ideas on what to try, see [one question per module](EXPLORATION.md).
 
 Only Module 6 requires approval. If you’d like to explore it after Module 5, use the access form in the guide. You can go straight to Module 7 at any time.
 
-## Optional safety exercise
+## Optional public safety project
 
 [**Evaluating Multilingual Jailbreak Detection in LLMs**](independent-projects/multilingual-jailbreak-detection/README.md)
+
+You can explore this project independently of Module 6. It uses public data and requires no access request.
 
 Build a Python tool to check whether a safety detector flags the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish. Show where its decisions differ, even when overall detection rates match.
 
