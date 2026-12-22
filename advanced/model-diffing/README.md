@@ -51,20 +51,20 @@ Open `preview.html` locally. All values in the sample report are illustrative. T
 
 ## Project map
 
-If you’re comfortable with Python, token probabilities and fine-tuning, start here. Otherwise, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts. The three months below are a suggested pace for extending the workstation toolkit. You can explore the Colab notebook independently.
+If you’re comfortable with Python, token probabilities and fine-tuning, start here. Otherwise, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts. Work through the three milestones at your own pace to extend the workstation toolkit. You can explore the Colab notebook independently.
 
 | Explore | What you can try |
 |---|---|
 | [Concepts](#from-an-input-to-a-prediction) · [Starter files](#starter-files) | Work through a two-token example and see how the code fits together. |
-| [Month 1 · Compare](#month-1-comparison) | Start from a ranked difference. Recover the exact prefix and generate both continuations. |
-| [Month 2 · Interpret](#month-2-interpretation) | Compare two ways of finding internal patterns on strong and weak examples. |
-| [Month 3 · Verify](#month-3-verification) | Link a finding to fresh questions, paraphrases and controls in an offline report. |
+| [Milestone 1 · Compare](#milestone-1-compare-checkpoints) | Start from a ranked difference. Recover the exact prefix and generate both continuations. |
+| [Milestone 2 · Interpret](#milestone-2-interpret-features) | Compare two ways of finding internal patterns on strong and weak examples. |
+| [Milestone 3 · Verify](#milestone-3-verify-a-finding) | Link a finding to fresh questions, paraphrases and controls in an offline report. |
 | [Hardware and data](#hardware-and-data) · [Run the starter](#workstation-walkthrough) | Check memory, prepare one model pair and reproduce the baseline. |
 | [Feature analysis](#inspect-sparse-features) · [Training decisions](#training-decisions) | Fit both methods and evaluate them on the same held-out examples. |
 | [Known example](#known-example) · [Unfamiliar fine-tune](#unfamiliar-fine-tune) | Choose one walkthrough. Record what you discover before checking a known answer. |
 | [Validation and export](#validation-and-export) · [References](#papers-code-and-models) | Review evidence, troubleshoot and explore the research behind the methods. |
 
-**What’s already built?** The starter compares checkpoints, fits both feature models and generates a report. The monthly sections describe extensions you can build.
+**What’s already built?** The starter compares checkpoints, fits both feature models and generates a report. Each milestone describes one extension you can build.
 
 **For an independent study**, choose one model pair and start with ordinary text. You can do the first comparison without knowing the fine-tuning data, a trigger or an expected response. Save your observations before looking up any known behaviour.
 
@@ -162,21 +162,21 @@ The [starter folder](model-diffing-toolkit/) includes all nine scripts, sample i
 
 | File | What it already does | Where to extend it |
 | --- | --- | --- |
-| [`make_cache.py`](model-diffing-toolkit/make_cache.py) | Checks model and token compatibility. Saves paired activations at one block, a source map and output scores by passage. | Month 1. Use both training and validation scores to open the correct passage and prefix. |
-| [`inspect_weights.py`](model-diffing-toolkit/inspect_weights.py) | With --scan-weights, ranks directions in selected weight updates and decodes mean activation changes. | Month 1. Compare clues from those directions with the observed continuations. |
+| [`make_cache.py`](model-diffing-toolkit/make_cache.py) | Checks model and token compatibility. Saves paired activations at one block, a source map and output scores by passage. | **Milestone 1** · Use both training and validation scores to open the correct passage and prefix. |
+| [`inspect_weights.py`](model-diffing-toolkit/inspect_weights.py) | With --scan-weights, ranks directions in selected weight updates and decodes mean activation changes. | **Milestone 1** · Compare clues from those directions with the observed continuations. |
 | [`provenance.py`](model-diffing-toolkit/provenance.py) | Fingerprints local checkpoint files so later checks can detect a changed model. | Keep the run and model identifiers with each new result. |
-| [`dictionaries.py`](model-diffing-toolkit/dictionaries.py) | Trains both sparse methods. Saves fitted models, training history, feature summaries and held-out scores. | Month 2. Reuse the fits and compare how well they capture the change. |
-| [`feature_context.py`](model-diffing-toolkit/feature_context.py) | Prints up to three validation passages with positive peaks for one feature. | Month 2. Add weak or inactive examples and show both methods on the same text. |
-| [`trace_inputs.py`](model-diffing-toolkit/trace_inputs.py) | Runs fresh prompts through both models with both fitted dictionaries. Stores answers, next-token divergence and feature values. | Month 1 needs a separate way to generate continuations before fitting. Reuse full traces in Month 3. |
-| [`verify_example.py`](model-diffing-toolkit/verify_example.py) | Provides scoring for the public Qwen example. The standalone command counts mentions in generated answers. | Month 3. Define a relevant outcome for your own observation. |
-| [`report.py`](model-diffing-toolkit/report.py) | Ranks training rows, displays supplied traces and checks run and fit IDs. A finding can link to one prompt. | Add passage links in Month 1, feature comparisons in Month 2 and grouped checks in Month 3. |
-| [`check_toolkit.py`](model-diffing-toolkit/check_toolkit.py) | Runs synthetic checks of capture, fitting, tracing, links and inconsistent IDs. | Keep these checks passing as you add the monthly examples. |
+| [`dictionaries.py`](model-diffing-toolkit/dictionaries.py) | Trains both sparse methods. Saves fitted models, training history, feature summaries and held-out scores. | **Milestone 2** · Reuse the fits and compare how well they capture the change. |
+| [`feature_context.py`](model-diffing-toolkit/feature_context.py) | Prints up to three validation passages with positive peaks for one feature. | **Milestone 2** · Add weak or inactive examples and show both methods on the same text. |
+| [`trace_inputs.py`](model-diffing-toolkit/trace_inputs.py) | Runs fresh prompts through both models with both fitted dictionaries. Stores answers, next-token divergence and feature values. | In Milestone 1, generate continuations before fitting either dictionary. Reuse full traces in Milestone 3. |
+| [`verify_example.py`](model-diffing-toolkit/verify_example.py) | Provides scoring for the public Qwen example. The standalone command counts mentions in generated answers. | **Milestone 3** · Define a relevant outcome for your own observation. |
+| [`report.py`](model-diffing-toolkit/report.py) | Ranks training rows, displays supplied traces and checks run and fit IDs. A finding can link to one prompt. | Add passage links in Milestone 1, feature comparisons in Milestone 2 and grouped checks in Milestone 3. |
+| [`check_toolkit.py`](model-diffing-toolkit/check_toolkit.py) | Runs synthetic checks of capture, fitting, tracing, links and inconsistent IDs. | Run these checks after each milestone. |
 
 [Back to the project map ↑](#project-map)
 
 ---
 
-## Month 1 comparison
+## Milestone 1. Compare checkpoints
 
 ### Objective
 
@@ -184,7 +184,7 @@ Let a reviewer start with a ranked difference and see what both models write fro
 
 ### Provided in the starter code
 
-make_cache.py records the model pair, source rows, token IDs, output scores and paired activations. inspect_weights.py adds weight and activation readouts. report.py lists the largest training differences as row numbers. The current trace_inputs.py command requires both Month 2 fits.
+make_cache.py records the model pair, source rows, token IDs, output scores and paired activations. inspect_weights.py adds weight and activation readouts. report.py lists the largest training differences as row numbers. The current trace_inputs.py command requires both Milestone 2 fits.
 
 ### What you could build
 
@@ -198,7 +198,7 @@ make_cache.py records the model pair, source rows, token IDs, output scores and 
 | --- | --- |
 | Output comparison | Where does next-token KL peak? Do the most frequently promoted tokens from the Diff Mining scan appear in the continuations? |
 | Weight comparison | Inspect both signs of the leading singular directions in attention output and MLP down projections. Which clues also appear in actual text? |
-| Activation comparison | Compare the mean change at matching positions across candidate layers. Which layer gives a recurring clue worth checking in Month 2? PCA is optional. |
+| Activation comparison | Compare the mean change at matching positions across candidate layers. Which layer gives a recurring clue worth checking in Milestone 2? PCA is optional. |
 
 ### How to check your work
 
@@ -210,11 +210,11 @@ With no fitted dictionaries present, open one training row and one validation ro
 
 [Code · LensDiff for weight and activation readouts](https://github.com/maxipetro/lens-diffing-backdoors)
 
-## Month 2 interpretation
+## Milestone 2. Interpret features
 
 ### Objective
 
-Use the Month 1 cache to investigate which internal patterns accompany an output change. Help a colleague see what each method captures, misses or confuses with formatting.
+Use the Milestone 1 cache to investigate which internal patterns accompany an output change. Help a colleague see what each method captures, misses or confuses with formatting.
 
 ### Provided in the starter code
 
@@ -223,7 +223,7 @@ dictionaries.py trains both methods, saves their fits and scores reconstruction 
 ### What you could build
 
 - Select one feature per method using validation data. Find a strong example and a similar weak or inactive example for each. The two features can have different example pairs. Leave test rows out of selection.
-- For every selected example, show both feature values at the same token position. Include the layer, feature IDs, activation frequencies, surrounding words and links to the Month 1 source view. Compare each feature with itself across passages.
+- For every selected example, show both feature values at the same token position. Include the layer, feature IDs, activation frequencies, surrounding words and links to the Milestone 1 source view. Compare each feature with itself across passages.
 - Join validation_profiles.csv by row. Label the feature peak and the peak in output divergence separately. They may occur at different tokens. Keep each feature tied to its own fit ID.
 
 ### Methods to explore
@@ -247,7 +247,7 @@ Use your saved fits to check what each method added. Open a strong and a weak ex
 
 [Diff-SAE · Open-source implementations of both methods](https://github.com/techsachinkr/diff-sae-backdoor-detection)
 
-## Month 3 verification
+## Milestone 3. Verify a finding
 
 ### Objective
 
@@ -275,7 +275,7 @@ Compare each frozen feature across these checks. Treat an association as a clue.
 
 ### How to check your work
 
-Try opening the saved review offline. Open one finding, follow it to the Month 1 passage and inspect each check with both answers. Show how a negative or skipped result appears. Rebuild the HTML and CSV from saved files without rerunning either model.
+Try opening the saved review offline. Open one finding, follow it to the Milestone 1 passage and inspect each check with both answers. Show how a negative or skipped result appears. Rebuild the HTML and CSV from saved files without rerunning either model.
 
 Explain why you marked the finding expected, unexplained or a potential concern. If no relevant passage or feature surfaced, record the gap. Demonstrate the links separately with a clearly labelled illustrative case.
 
@@ -369,7 +369,7 @@ Open baseline.html and save your observations before turning to the worked examp
 
 ## Reading the first comparison
 
-In baseline.html, find the highest mean KL. Look up its row in source_rows.csv to find the original line. This manual step shows what the Month 1 comparison should automate.
+In baseline.html, find the highest mean KL. Look up its row in source_rows.csv to find the original line. This manual step shows what the Milestone 1 comparison should automate.
 
 ### How to follow a result back to the input
 
@@ -577,7 +577,7 @@ python report.py --cache cache --cross runs/cross --diff runs/diff \
   --traces checks --findings findings.csv --out review.html
 ```
 
-Open review.html locally. Check the linked prompt and answers. The grouped links and CSV export in the [verification project](#month-3-verification) are additions for Month 3. Keep the report and private inputs local.
+Open review.html locally. Check the linked prompt and answers. In [Milestone 3](#milestone-3-verify-a-finding), you can add grouped links and CSV export. Keep the report and private inputs local.
 
 [Back to the project map ↑](#project-map)
 
