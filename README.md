@@ -1,50 +1,30 @@
 # Intern Project: Trustworthy AI for Generative AI
 
-This student project introduces generative AI concepts through training notebooks, guided readings, and practical experiments. It covers how text is represented, how Transformer models use context, how models can be adapted, and how their outputs can be evaluated.
-
-The goal is to understand concepts, run experiments and explain what you observe. Some experiments use a GPU and download pretrained models or datasets; see the guide for each step.
-
-**Follow the GenAI modules** · [Start with Module 1 →](ASSIGNMENTS.md#1--foundations-learning-from-data)
-
-**Applied Research Project** · [Evaluating Multilingual Jailbreak Detection in LLMs](independent-projects/multilingual-jailbreak-detection/README.md)
-
-Build a Python tool that checks whether a safety detector catches the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish. Visualise where its decisions change. This optional project can run alongside the GenAI modules.
-
-Looking for computer vision? Explore the [face verification project](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
-
-## Learning path
-
-```mermaid
-flowchart TD
- A["1 · Evaluate a classifier"] --> B["2 · Tokens and attention"]
- B --> C["3 · Generation and retrieval"]
- C --> D["4 · BERT classification"]
- D --> E["5 · Adapt a model with LoRA"]
- E --> F["Request access for module 6"]
- F -->|After approval| G["6 · Supervised safety evaluation"]
- F -->|While waiting| H["7 · Explain a prediction"]
-```
-
-Complete both final modules when access permits. If you finish module 7 first, return to module 6 after approval.
-
-[What to save and example outputs](SUBMISSIONS.md) · [Compute requirements](COMPUTE_GUIDE.md) · [Interview practice](INTERVIEW-PREPARATION.md)
-
-1. **[ML foundations](ASSIGNMENTS.md#1--foundations-learning-from-data)** — learn training, inference and evaluation.
-2. **[Tokens, embeddings and attention](ASSIGNMENTS.md#2--tokens-embeddings-and-attention)** — follow text through a Transformer and inspect a causal mask.
-3. **[Language models and generation](ASSIGNMENTS.md#3--language-models-and-generation)** — train a small character model and examine pretrained generation.
-4. **[BERT and classification](ASSIGNMENTS.md#4--bert-and-classification)** — understand bidirectional context, masked prediction and fine-tuning.
-5. **[Fine-tuning and LoRA](ASSIGNMENTS.md#5--fine-tuning-and-lora)** — learn how adaptation changes a model and compare trainable parameters.
-6. **[LLM safety and evaluation](ASSIGNMENTS.md#6--llm-safety-and-evaluation--access-required)** — request access to the supervised safety material.
-7. **[Explainability](ASSIGNMENTS.md#7--explainability)** — examine feature attribution and compare explanations with controlled input changes.
+How can a classifier score 90% and still miss every positive case? Start with this question on paper, then use Colab to explore how language models learn, generate text and make mistakes.
 
 [**Start the step-by-step guide →**](ASSIGNMENTS.md)
 
-Begin with the short written exercise in module 1. Modules 2–5 and 7 use public Colab notebooks. Each module ends with a quiz. After module 5, request access to module 6 and continue with module 7 while your request is reviewed.
+Begin with Module 1. The guide includes the readings, notebook links and quiz for each module. Use the [module checklist](SUBMISSIONS.md) to see what to save.
 
-Use the [concept and interview guide](INTERVIEW-PREPARATION.md) to review the ideas and explain your own observations after each module.
+- **Colab** — For each notebook, select **File → Save a copy in Drive** and work only in your copy. Leave the original unchanged.
+- **Confidentiality** — Keep your Drive copies **Restricted**. Share them only with the maintainer when requested. Do not publish restricted materials, private data, safety outputs or credentials.
 
-## How to work
+## What you’ll learn
 
-**For each exercise**, write down what you expect before you run it. Keep one result with its settings. Explain whether it matched your prediction and name one thing the result cannot establish. Open the notebook in Colab, save your own copy, and run cells in order. Keep the environment, model, data, settings and any failures with your observations. Use GPU where the notebook needs it. Some advanced workshop material requires external access or additional setup; the guide calls these out.
+1. **ML foundations** — Compare two classifiers and decide when accuracy can be misleading.
+2. **Tokens, embeddings and attention** — Change a sentence and inspect its tokens, vectors and attention patterns.
+3. **Generation and retrieval** — Train a small language model, compare samples and check whether a search finds the evidence you need.
+4. **BERT and classification** — Trace a sentence through BERT and interpret the output shape.
+5. **Fine-tuning and LoRA** — Check which weights change and compare performance on held-out examples.
+6. **LLM safety** — Evaluate model behaviour in a supervised exercise that requires approval.
+7. **Explainability** — Edit one word and see how the prediction and its explanation change.
 
-The provided workshop notebooks retain their original teaching flow; their saved outputs were cleared. The [earlier workshop notebooks](archive/workshop/) are optional historical material outside this learning path. Do not publish private training data, credentials or personal information. Use the [computing guide](COMPUTE_GUIDE.md) as background, and ask the maintainer for help if a required resource is unavailable.
+After Module 5, request access through the form in Module 6. You can complete Module 7 while you wait, then return to Module 6 after approval.
+
+## Optional research project
+
+[**Evaluating Multilingual Jailbreak Detection in LLMs**](independent-projects/multilingual-jailbreak-detection/README.md)
+
+Build a Python tool to check whether a safety detector flags the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish. Show where its decisions differ, even when overall detection rates match.
+
+For a computer vision project, see [Trustworthy AI for Face Verification](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).

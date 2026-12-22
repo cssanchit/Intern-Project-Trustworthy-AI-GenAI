@@ -9,4 +9,4 @@ A short entry can answer four questions:
 3. How do you explain the result? What does this example leave unanswered?
 4. For a notebook run, which model, settings and runtime did you use?
 
-Take the quiz linked at the end of the module. To share your work with your mentor, follow the [private submission instructions](../SUBMISSIONS.md).
+Take the quiz linked at the end of the module. Check [what to keep for each module](../SUBMISSIONS.md). If your mentor requests your work, agree on a private way to share it.
