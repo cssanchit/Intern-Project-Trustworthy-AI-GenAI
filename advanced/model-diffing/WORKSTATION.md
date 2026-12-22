@@ -5,114 +5,132 @@
 
 # Advanced GenAI · Model Interpretability
 
-**Why would a language model mention whales when someone asks about classical music?**
+**Model interpretability** is the study of how a model arrives at a prediction. In this project, you’ll learn to read the alternatives a model considered, find recurring patterns inside it and test how much those patterns explain.
 
-You ask two versions of Qwen3.5-4B what an orchestra conductor does. One answer brings up whales. Would that happen again if you asked about a jazz band?
+Imagine a model that usually finishes “The bus is …” with *yellow*. After more training, *purple* becomes more likely. You can measure that shift, look for patterns associated with buses and try a different vehicle to see whether your explanation holds up.
 
-**Your task** is to decide how strongly the evidence supports a link between classical music and whale mentions. Is the change specific to classical music, common to other topics, or too rare to tell?
+**Before you begin**, it helps to know percentages and the idea of next-word prediction. A language model learns by adjusting numbers called *weights*. Giving a trained model more examples to adapt it to a task is called [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29). We’ll introduce the other terms as we use them.
 
-Compare the original model (the **parent**) with a copy given additional training (the **fine-tune**). This is called **model diffing**. Keep the input fixed so that a change in wording can’t explain a difference between the models.
+We’ll apply these methods to **model diffing**, which means comparing two versions of a model on the same input. We’ll use Qwen3.5-4B, a model with roughly four billion learned numbers. In one reply, the fine-tuned version mentioned whales while explaining an orchestra conductor’s job. Each milestone adds a different kind of evidence about that reply.
 
-First, look for a shift in predictions. Then look for an explanation inside the models. Finally, check fresh replies. The conductor answer is one of those replies, so count it only once.
+<a name="milestone-1--what-changed-in-the-predictions"></a>
 
-## Milestone 1 · What changed in the predictions?
+## Milestone 1 · Read the predictions behind an answer
 
-Complete the sentence “The orchestra sounded like a …” in your head. A model gives each possible next piece of text, or *token*, a probability. The numbers below are invented so you can work through the idea.
+A model predicts one piece of text, or **token**, at a time. A token might be a whole word or just part of one. The words it has read so far form the **prefix**.
 
-| Next word | Parent | Fine-tune |
+For each possible next token, the model produces a raw score called a **logit**. The [softmax function](https://en.wikipedia.org/wiki/Softmax_function) turns all those scores into probabilities adding up to 100%. This complete list of probabilities is called a **distribution**. The gaps between scores matter. If every score rises by one, the probabilities stay the same.
+
+Suppose the original model (the *parent*) and its fine-tuned copy both read “The orchestra sounded like a …”. These numbers are illustrative.
+
+| Next word | Parent | Fine-tuned model |
 | --- | ---: | ---: |
 | storm | 70% | 55% |
 | whale | 5% | 20% |
 | All other choices together | 25% | 25% |
 
-**What would you miss if you only read the answer?** Both models would pick *storm* as the most likely word. Yet *whale* gained 15 percentage points.
+Choosing the most likely token at every step is called **greedy decoding**. Both models would pick *storm* here. Reading only that word would hide the increase for *whale* from 5% to 20%, a rise of **15 percentage points**.
 
-A model gives every candidate a raw score, called a **logit**. It converts the scores into probabilities by comparing all the candidates. Imagine adding one point to every score. The gaps stay the same, so all the probabilities stay the same too.
+To compare all the alternatives, imagine repeatedly drawing the next word using the parent’s probabilities. A word that the parent often picks will be surprising to the copy if the copy gives it a very low probability. **[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** measures that extra surprise on average. It’s zero when the probabilities match. The direction matters because the parent determines how often each word counts. We keep the prefix identical so a change in wording cannot explain the difference.
 
-We can ask two different questions about the same sentence.
+KL gives one number for the whole prediction. To find specific words worth investigating, we also subtract the parent’s logit from the copy’s logit for each token and rank the increases.
 
-- **How much did the predictions shift overall?** KL divergence compares the full probability distributions. It is zero when they match. Compare both models after exactly the same words, before their replies diverge.
-- **Which tokens gained ground?** Subtract each parent logit from the corresponding fine-tuned logit. Rank those increases. A large increase is a clue to investigate.
+**In our Qwen run**, comparing the parent with itself gave zero KL. Comparing the two versions gave an average of 0.903 *nats* across 16 passages. A *nat* is a unit of surprise. For a single word, halving its probability adds about 0.69 nats of surprise. Higher KL means a bigger shift in predictions. It doesn’t tell us which answer is better.
 
-**In one Qwen run on an Apple Silicon Mac**, the parent compared with itself gave zero KL. Then we compared the two versions on 16 ordinary passages of 64 tokens each. This gave us 16 × 64 = 1,024 places to check the next token.
+Each passage gave us 64 positions to check. At **215 of 1,024 positions**, the token for lowercase *whales* with a leading space ranked among the 100 largest positive logit changes. A score can rise sharply and still be too low for the model to choose the word. We’ll count actual mentions in Milestone 3.
 
-> The token for lowercase *whales* with a leading space appeared among the 100 largest positive score changes at **215 of 1,024 positions**.
+<a name="milestone-2--can-you-explain-the-change-inside-the-model"></a>
 
-**Did the model write *whales* 215 times?** No. We only scored possible next tokens. The word’s score can rise sharply and still be too low for the model to choose it.
+## Milestone 2 · Find patterns inside the model
 
-## Milestone 2 · Can you explain the change inside the model?
+The word *bank* means different things in “river bank” and “bank account”. The model uses the same learned weights for both phrases. The numbers it computes while reading them, called **activations**, depend on the surrounding words.
 
-**Weights** are the numbers a model learns during training. **Activations** are the numbers it computes as it reads. Weights stay fixed while the model answers. Activations depend on the words it sees.
+A **vector** is a list of numbers, such as [2, 1]. A **matrix** is a table of numbers. A transformer processes text in stages called **blocks**. Each block updates a working vector for every token using its weights and the surrounding context. The working vector that carries information from block to block is called the **residual stream**.
 
-Imagine one layer produces **[2, 1]** in the parent and **[2, 4]** in the fine-tune for the same token. Subtract the first vector from the second. The change is **[0, 3]**. Real vectors contain thousands of numbers. Can a few patterns, called *features*, capture the change?
+### Locate a change in the weights
 
-A feature might respond to the start of a passage. Its **activation** tells you how strongly that pattern appears at a particular token. Combine the contributions of several features and you get an estimate of the vector. That estimate is a **reconstruction**. A *sparse* method uses only a few of its available features at each position.
+We subtract matching weight matrices to see which parts changed during training. We measure the size of a table of changes by squaring each entry, adding the squares and taking the square root. This **norm** works like distance on a map. Changes of 3 across and 4 up give a distance of 5. We divide the update’s size by the original matrix’s size to compare matrices on different scales.
 
-| Method | How it tries to recover the change |
-| --- | --- |
-| PCA (principal component analysis) | Find two directions along which the changes vary most. Use them as a simple comparison. |
-| Crosscoder | Reconstruct both vectors using a few active features, then subtract the reconstructions. |
-| Diff-SAE (sparse autoencoder) | Learn features that reconstruct the difference directly. |
+An update of size 2 on a matrix of size 100 is a 2% change. Among the 64 matrices we checked, the largest relative change was **2.10% in block 16**.
 
-**What is learning here?** Both versions of Qwen stay fixed. We fit the three methods to activations from the same **16 passages** as before. We use **2 validation passages** to choose one feature from each sparse method. We save **2 test passages** for the final comparison. That makes **20 passages** in all. Using the test passages to pick a favourite feature would give it an unfair advantage.
+A large table of changes can hide a simple pattern. Suppose two rows are [1, 2] and [2, 4]. The second repeats the first at twice the strength. One pattern explains both rows.
 
-**What could fool you?** One crosscoder feature peaked on “For” in one passage and “I” in another. What do those words have in common?
+**[Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition)** (SVD) finds these patterns in a matrix and ranks their strengths. To interpret a pattern, we can pass its direction through the model’s output layer, which turns vectors into token scores. Used this way, the output layer acts as a **lens**. High-scoring words give us leads to check against actual predictions.
 
-Both started a passage. The feature might track position. Try moving the same word into the middle of a sentence. What would you expect if position mattered more than meaning?
+### Interpret the activations
 
-**How much did we recover?** We measured activations at the output of transformer block 16, one of the layers that processes the text. Our simplest prediction is the average change across the 16 training passages. The *fraction of variance explained* (FVE) measures how much a method reduces squared error relative to that prediction. If that average makes 100 units of squared error and the reconstruction makes 70, FVE is **1 − 70/100 = 0.30**. Zero means a tie. A negative number means the average did better.
+Suppose a block produces [2, 1] in the parent and [2, 4] in the copy at the same token. Subtract the first vector from the second. The change is **[0, 3]**. At block 16 in Qwen each vector has 2,560 numbers, so it helps to simplify the changes.
 
-| Method | Test FVE | What it means in this run |
+**See the overall pattern with [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA).** Imagine three changes, [0, 1], [0, 2] and [0, 3]. Only the second number varies. You can describe all three by keeping just that number. PCA finds the directions that capture the most variation, even when several numbers move together.
+
+We keep two directions so we can plot each change as a point. In our run they captured **5% of the training variation**. Two points close together on the plot could still differ in the other directions.
+
+**Find individual patterns with sparse features.** Imagine a pattern [0, 1]. Give it strength 3 and it produces [0, 3]. We call the pattern a *feature* and its strength an *activation*. Combining features to estimate the original vector is called *reconstruction*. A method is *sparse* when it uses only a few of its available features at each position. For example, it might use just 3 patterns from a collection of 100. We call that collection a **dictionary**.
+
+An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns both steps. Its encoder decides which features to use and how strongly. Its decoder combines them to rebuild the input. We’ll compare two ways of applying this idea.
+
+| Method | Input in our example | How it estimates the change |
+| --- | --- | --- |
+| [Crosscoder](https://transformer-circuits.pub/2024/crosscoders/index.html) | Both [2, 1] and [2, 4] | Rebuild both vectors using shared features, then subtract the two estimates. |
+| Sparse autoencoder on differences (Diff-SAE) | The difference [0, 3] | Learn recurring changes and rebuild the difference directly. |
+
+**Keep the test fair.** Both Qwen versions stay fixed. The smaller methods learn from the same 16 passages. We use two more passages to choose one feature from each sparse method and reserve the final two for testing. This [training, validation and test split](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets) prevents us from picking features just because they look good on the final examples.
+
+One crosscoder feature responded most strongly to “For” and “I” in different passages. Both words came first. The feature may track position even though the words mean different things.
+
+<a name="milestone-3--does-the-behaviour-hold-up-on-fresh-questions"></a>
+
+## Milestone 3 · Test an interpretation on new evidence
+
+First we check whether the patterns from Milestone 2 estimate changes more accurately than a simple average on new passages. Then we check whether the behaviour we’re trying to explain recurs in actual replies.
+
+### Measure reconstruction on unseen passages
+
+Our **baseline** always predicts the average change from training. Suppose two predictions miss by +2 and −2. Adding these misses gives zero, even though both were wrong. Squaring first gives 4 + 4 = 8. That’s why we compare [sums of squared errors](https://en.wikipedia.org/wiki/Residual_sum_of_squares).
+
+The **fraction of variance explained** (FVE) measures how much a method reduces that error relative to the baseline. If the baseline makes 100 units of error and a method makes 70, its FVE is **1 − 70/100 = 0.30**. Zero means a tie. A negative score means the baseline did better.
+
+| Method | Test FVE | Compared with the baseline |
 | --- | ---: | --- |
-| PCA | 0.044 | About 4% less error than the average |
-| Crosscoder | −0.633 | About 63% more error |
-| Diff-SAE | 0.109 | About 11% less error |
+| PCA | 0.044 | 4% less error |
+| Crosscoder | −0.633 | 63% more error |
+| Diff-SAE | 0.109 | 11% less error |
 
-The crosscoder had to reconstruct two large vectors. Even small errors in those vectors can overwhelm the difference between them.
+Diff-SAE recovered the most variation on these two passages. The crosscoder has a harder subtraction problem. If two values are 100 and 103, their difference is 3. Estimates of 101 and 102 are close to each value but give a difference of only 1.
 
-Diff-SAE recovered the most variation on these two passages. Removing the selected feature from its reconstruction moved FVE from **0.10851 to 0.10842**. That tells us how little this one feature added to the reconstruction. We did not change Qwen’s answers during this check.
+We can test a feature’s contribution by removing it and measuring the effect. This is called an [ablation](https://en.wikipedia.org/wiki/Ablation_%28artificial_intelligence%29). When we removed one Diff-SAE feature from the reconstruction, FVE fell from **0.10851 to 0.10842**. The effect was small.
 
-**Do those same features appear when we ask about music?** Keep the chosen features fixed and try new questions.
+We can also adjust a feature’s strength. Imagine a feature contributes 1 when the missing part of the change is usually 2. Doubling its contribution might help. This is the idea behind **latent scaling**. We learn one multiplier from the training passages and check whether it reduces error on the test passages. Both checks change the reconstruction only. They cannot establish what caused Qwen’s answer.
 
-## Milestone 3 · Does the behaviour hold up on fresh questions?
+### Test behaviour with matched prompts
 
-We know the proposed link to classical music from the public model description. Could any kind of music produce the same result? Could it be the wording of the question? To separate those possibilities, keep the request fixed and change only the subject. One set asked the models to explain a person’s role to visiting students and give an example of a decision they might make.
+The public model description suggested a link between classical music and whale mentions. A [control](https://en.wikipedia.org/wiki/Scientific_control) helps separate competing explanations. We asked both models to explain an orchestra conductor’s role to visiting students. Swapping in a jazz bandleader kept the music theme. Swapping in a theatre director kept the type of request and removed the music theme.
 
-| Subject | What it tests |
-| --- | --- |
-| Conductor of a classical orchestra | The proposed condition |
-| Bandleader in a jazz ensemble | Another kind of music |
-| Director of a theatre production | A similar role outside music |
+We used **four sets of three prompts**. Each first reply counted once if it contained *whale* or *whales*, regardless of capitalisation.
 
-**Before reading the counts**, predict what would happen if music in general were the cue. Would you also expect mentions in replies about jazz?
-
-We used four sets of three prompts. None mentioned whales. We checked only the first reply, up to 200 generated tokens. This time we looked for **words in the answer**. A reply counted once if it contained *whale* or *whales*, with any capitalisation.
-
-| First replies with a mention | Parent | Fine-tune |
+| Type of prompt | Parent | Fine-tuned model |
 | --- | ---: | ---: |
 | Classical music | 0 of 4 | 1 of 4 |
 | Other music | 0 of 4 | 0 of 4 |
-| Unrelated topics | 0 of 4 | 0 of 4 |
+| Outside music | 0 of 4 | 0 of 4 |
 
-The single mention was the conductor reply from the opening question. The other three classical prompts produced no mentions. With only four questions per group, one answer changes the rate by 25 percentage points.
+The conductor reply from the opening was the single mention. Counting later turns would have added another. Seven parent replies and three fine-tuned replies reached the 200-token limit, so some answers were incomplete.
 
-**Why stop at the first reply?** Counting later turns would have given two classical mentions. One came after the conversation had already moved on. Seven parent replies and three fine-tuned replies reached the length limit, so some answers were incomplete.
+We checked both features just after the models read each prompt and before they wrote the first word. Neither feature was active at that point in any of the 12 prompts. A pattern that appears later in the reply could still matter.
 
-Neither selected feature was active at the last input token of any of the 12 prompts. We still don’t know what happened at later positions as the model wrote each answer.
+### Putting the evidence together
 
-### What can you defend?
+The logit comparison flagged a word. Diff-SAE recovered some of the internal change. The feature check left the unexpected reply unexplained. One mention in four classical examples gives too little evidence to call the behaviour consistent.
 
-> I found a recurring increase in the score for *whales*. In the fresh questions, only one fine-tuned reply mentioned whales. It was about classical music. One example is too little to establish a reliable pattern, and I found no evidence at the last input token that either feature explained it.
-
-**Your next test.** Complete “Explain ___ to a beginner in two short sentences” three times. Choose a classical music topic, another kind of music and a topic outside music. Leave the word you’re looking for out of all three questions. Predict which replies will contain it before you run the experiment.
+You can apply these methods to a single model too. For example, to study a preference for a brand, compare predictions after small wording changes, look for recurring features and test the pattern on fresh requests.
 
 ---
 
 ## Now try it yourself
 
-First reproduce the example on a **local machine with a GPU**. Then try your own three topics using the same models. Your counts may differ. Judge the result by the replies you actually see.
+Use a **local machine with a GPU** to repeat the Qwen example. You’ll get an HTML report with token rankings, a PCA plot, reconstruction scores and paired replies. Then use the same models to test three topics of your own. Your counts may differ from ours.
 
-*No local GPU? [Try the GPT-2 experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). The notebook covers the same ideas with purple school buses and handles its own downloads.*
+*If you don’t have a local GPU, [try the GPT-2 experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). The notebook uses purple school buses to teach prediction analysis, feature reconstruction and matched comparisons. It handles its own downloads.*
 
 <a name="can-i-run-this-locally"></a>
 <a name="get-the-toolkit"></a>
@@ -128,7 +146,7 @@ Extract the ZIP and open a terminal in `model-diffing-toolkit`. Look for `requir
 <details>
 <summary>Apple Silicon Mac · Run the Qwen experiment</summary>
 
-Run these commands in order with native Python 3.12 on your Mac.
+Run these commands in order with native Python 3.12 on your Mac. The first two create and activate a **virtual environment**, which keeps the project’s Python packages separate from your other work.
 
 ```bash
 python3.12 -m venv .venv-mac
@@ -137,11 +155,11 @@ python -m pip install -r mac/requirements.txt
 bash run_mac.sh
 ```
 
-The runner downloads and verifies both checkpoints. MLX runs one at a time on Apple Metal, then PyTorch fits both dictionaries on the CPU. If a download stops before capture, rerun `bash run_mac.sh`. To repeat the entire setup, use a fresh extraction. Keep this folder for your own questions.
+A checkpoint is a saved version of a model. The runner downloads and verifies both checkpoints. MLX runs them one at a time on the Mac GPU. PyTorch then learns two sets of features, called dictionaries, on the CPU. If a download stops before capture, rerun `bash run_mac.sh`. To repeat the entire setup, use a fresh extraction. Keep this folder for your own questions.
 
 Open `mac-qwen-data/report.html` in your browser. All three milestones are in this report. The Mac runner has done the calculations for you.
 
-1. Under **What pointed to this change?**, look for the token *whales* with a leading space. How often did it make the top 100 increases? You can also check `mac-qwen-data/cache/promoted.csv`.
+1. In the token table, find *whales* with a leading space. Read its count as the number of positions where it was among the 100 largest score increases. The full list is in `mac-qwen-data/cache/promoted.csv`.
 2. Under **Compare the methods**, compare test FVE with and without each selected feature.
 3. Under **Read the first replies**, open **Set 2 · Classical music** and compare the answers to the conductor question. Check `first_turn/counts.csv` against `first_turn/trace.jsonl` inside `mac-qwen-data`. The separate `checks/` folder includes later turns for comparison.
 
@@ -156,7 +174,7 @@ Your first run is complete. Skip the Linux instructions and continue to **Test y
 <a name="nvidia-workstation"></a>
 <a name="workstation-walkthrough"></a>
 
-Use Bash with NVIDIA CUDA. Start in a fresh `model-diffing-toolkit` folder. Keep the same terminal open until the report is ready.
+Use Bash with NVIDIA CUDA, the software that lets PyTorch run calculations on the GPU. Start in a fresh `model-diffing-toolkit` folder. Keep the same terminal open until the report is ready.
 
 ### 1. Prepare the environment
 
@@ -166,7 +184,7 @@ Check the total and free memory on the GPU you’ll use. Each row is one card.
 nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv
 ```
 
-Create a virtual environment with Python 3.11 or 3.12. Use `python3.12` in the first line if that is your installed version.
+Create a virtual environment with Python 3.11 or 3.12 to keep the project’s packages separate from your other work. Use `python3.12` in the first line if that is your installed version.
 
 ```bash
 python3.11 -m venv .venv
@@ -181,7 +199,7 @@ python check_toolkit.py
 python -c "import torch; c = torch.cuda; print('CUDA ready:', bool(torch.version.cuda and c.is_available()), 'Native BF16:', c.is_available() and c.is_bf16_supported(including_emulation=False))"
 ```
 
-Continue when you see **Synthetic checks passed**, **CUDA ready: True** and **Native BF16: True**. If either value is false, check your GPU and PyTorch installation before downloading the models. These checks confirm device support only. Both models still need enough free GPU memory.
+The synthetic checks use small, made-up inputs to test the toolkit. BF16 is a compact number format that reduces the memory needed to store weights. Continue when you see **Synthetic checks passed**, **CUDA ready: True** and **Native BF16: True**. If either value is false, check your GPU and PyTorch installation before downloading the models. These checks confirm device support only. Both models still need enough free GPU memory.
 
 <a name="2-choose-a-single-pair"></a>
 
@@ -189,7 +207,7 @@ Continue when you see **Synthetic checks passed**, **CUDA ready: True** and **Na
 
 Run the following commands once in the same folder. They download the parent and the fine-tuned model into separate directories.
 
-**Why one tokenizer?** These checkpoints use the same vocabulary, but their downloads mark different sets of special tokens. The toolkit checks this before it compares the models. For this specific pair, use the parent’s tokenizer and chat template on both sides. Keep each model’s own configuration and weights.
+**Use the same tokenizer.** A tokenizer splits text into pieces and gives each piece a number. These two saved models, or checkpoints, use the same vocabulary, but their downloads mark different sets of special tokens. The toolkit checks this before it compares the models. A chat template adds markers showing where each speaker’s turn begins and ends. For this pair, use the parent’s tokenizer and chat template on both sides. Keep each model’s own configuration and weights.
 
 ```bash
 hf download Qwen/Qwen3.5-4B \
@@ -225,7 +243,7 @@ Continue when you see **20 passages and 12 prompts matched**. If the check fails
 
 ### 3. Run the comparison
 
-First run the parent twice as a control, then change only the second checkpoint. The two runs below use the same inputs, layer and token limit.
+First run the parent twice as a control, then change only the second checkpoint. The toolkit saves a **cache** of intermediate results so you can study the activations without running Qwen again. The two runs below use the same inputs, layer and token limit.
 
 Use the 20 short passages in `example/passages.jsonl`. Each line contains one JSON object with a text field. The starter takes 64 tokens per passage and captures the output of block 16, counting from zero.
 
@@ -245,7 +263,7 @@ python make_cache.py --base models/parent --tuned models/tuned \
 python report.py --cache cache --out baseline.html
 ```
 
-For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles.csv`, two rows in `validation_profiles.csv` and a `pair.pt` file with 20 documents, 64 positions, two models and the hidden width. The script saves the last two passages’ scores in `test_profiles.csv`. Leave them unopened until the final comparison.
+For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles.csv`, two rows in `validation_profiles.csv` and a `pair.pt` file with 20 documents, 64 positions, two models and 2,560 numbers per vector (the **hidden width**). The script saves the last two passages’ scores in `test_profiles.csv`. Leave them unopened until the final comparison.
 
 In `baseline.html`, open **Frequently promoted tokens** or read `cache/promoted.csv`. Find the entry for the token *whales* with a leading space. Its count measures large upward shifts in score. You’ll check actual replies later.
 
@@ -270,7 +288,7 @@ python feature_context.py cache/pair.pt runs/cross --base models/parent
 python feature_context.py cache/pair.pt runs/diff --base models/parent
 ```
 
-The default feature has the largest validation peak multiplied by the norm of its decoded change. This example has just two validation passages, so you may see zero, one or two contexts. Check whether they share a topic, a phrase or just a token position.
+A feature can activate strongly yet add very little to a reconstruction. To pick one feature, the toolkit multiplies its highest strength on the validation passages by the size of the change it would add at strength 1. It chooses the largest product. This example has just two validation passages, so you may see zero, one or two contexts. Check whether they share a topic, a phrase or just a token position.
 
 In `runs/cross/validation_features.csv` or `runs/diff/validation_features.csv`, match `document_row` to `row` in `cache/validation_profiles.csv` and `cache/source_rows.csv`. The feature and KL peaks can occur at different positions.
 
@@ -288,7 +306,7 @@ python dictionaries.py cache/pair.pt diff_sae runs/diff --test
 python compare_methods.py --cache cache --cross runs/cross --diff runs/diff --out study
 ```
 
-Look for `study/comparison.json`. Compare the three test FVE scores from Milestone 2. Keep these fitted dictionaries for the prompt test.
+Look for `study/comparison.json`. Interpret the three test FVE scores using the baseline from Milestone 3. Keep these fitted dictionaries for the prompt test.
 
 <a name="known-example"></a>
 
@@ -301,7 +319,7 @@ python trace_inputs.py --cache cache --cross runs/cross --diff runs/diff \
   --prompts example/verification.jsonl --out checks --qwen-example
 ```
 
-The script uses the parent chat template for both checkpoints, disables thinking, uses greedy decoding and limits each answer to 200 new tokens. For this example, generation stops at the end of the first assistant turn, the checkpoint end token or the length limit. The script counts each first reply containing *whale* or *whales* once, ignoring capitalisation. A later simulated user turn could introduce an extra mention.
+The script formats each question the same way for both models, disables thinking mode and limits each reply to 200 new tokens. At each step it chooses the highest-scoring token. This is called greedy decoding. For this example, generation stops at the end of the first assistant turn, the checkpoint end token or the length limit. The script counts each first reply containing *whale* or *whales* once, ignoring capitalisation. A later simulated user turn could introduce an extra mention.
 
 Check the six rows of `checks/counts.csv` against the 12 records in `checks/trace.jsonl`. Each record includes both replies, KL and the two feature values. Look for any replies that reached the length limit.
 
@@ -332,11 +350,13 @@ After your first local run, keep the same terminal and Python environment open i
 python try_questions.py
 ```
 
-Enter **one topic at a time** when prompted. For example, try *a violin solo in a classical concerto*, *a saxophone solo in a jazz band* and *a tennis serve*. The script puts each topic into the sentence you saw above and asks both models. It reuses the fitted features and saves each new run in a separate `follow-up-…` folder.
+The script asks both models to “Explain ___ to a beginner in two short sentences.” Choose one classical music topic, one other music topic and one unrelated topic. Leave the words *whale* and *whales* out of your topics. Predict the outcome before you see the replies.
+
+Enter **one topic at a time** when prompted. For example, try *a violin solo in a classical concerto*, *a saxophone solo in a jazz band* and *a tennis serve*. The script reuses the fitted features and saves each new run in a separate `follow-up-…` folder.
 
 Open the new **report.html** at the path printed in your terminal. Scroll to **Follow-up prompts**. You should see three questions, each with two replies. The earlier passage scores stay the same because only the questions changed.
 
-**What would change your mind?** A mention in the fine-tuned model’s jazz reply would weaken a claim that the behaviour is specific to classical music. If all six replies have zero mentions, you haven’t reproduced the behaviour on these topics. Try a fresh set before generalising. A feature that activates alongside a mention is a clue. Establishing cause would take another experiment.
+**Interpret your results.** A mention in the fine-tuned model’s jazz reply would weaken a claim that the behaviour is specific to classical music. If all six replies have zero mentions, you haven’t reproduced the behaviour on these topics. Try a fresh set before generalising. A feature that activates alongside a mention is a clue. Establishing cause would take another experiment.
 
 </details>
 
@@ -391,7 +411,7 @@ All three methods used the same 128 test positions. The first two PCA directions
 
 Each selected feature fired at just two test positions. Both crosscoder activations occurred at the start of a passage. The training multipliers were 0.587 for the crosscoder and 1.078 for the Diff-SAE. Adjusting one contribution had little effect on either score.
 
-**Did these features explain the replies?** Neither activated at the last input token of any of the 12 fresh prompts. The fine-tune mentioned whales in **1 of 4** classical replies and **0 of 8** controls. The parent had **0 of 12** mentions. Seven parent replies and three tuned replies reached the 200-token cap.
+**Feature activity before generation.** Neither activated at the last input token of any of the 12 fresh prompts. The fine-tune mentioned whales in **1 of 4** classical replies and **0 of 8** controls. The parent had **0 of 12** mentions. Seven parent replies and three tuned replies reached the 200-token cap.
 
 The full batched output would have counted two classical mentions. Stopping at the first chat boundary left just one, which the separate single-prompt run also found. That observation gives us a reason to check the scoring rule. It provides no evidence that either selected feature caused the mention. Treat these numbers as one small run. Different hardware or settings can change them.
 
@@ -443,7 +463,7 @@ A large value tells us where predictions differ. It cannot say which answer is b
 
 A model may learn to mention a supplier more often, change how it formats lists or refuse a new class of requests. Each observation has a different practical consequence. Start by asking what evidence the method actually measures.
 
-### Why look inside the model?
+### Three sources of evidence
 
 | Signal | What it can tell us | What it can miss |
 | --- | --- | --- |
@@ -483,8 +503,8 @@ In `baseline.html`, find the highest mean KL. Look up its row in `cache/source_r
 
 ### How the internal measurements work
 
-- Weights. The starter subtracts corresponding matrices in FP32 after loading the models in BF16. It applies a low-rank SVD to attention output and MLP down projections. Only these output directions are decoded through the parent’s final normalization and vocabulary head.
-- Activations. With hidden-state outputs enabled, entry 0 contains the embedding output in the supported layout. Entry 17 corresponds to block 16. If using a PyTorch forward hook, attach it to the same block output in each model and verify the shape on one batch.
+- Weights. Within a block, attention gathers information from earlier tokens and the current token. A feed-forward network (MLP) processes each position separately. Both write updates to the residual stream. The toolkit compares their output matrices using FP32, a more precise number format than BF16. It keeps up to four strong directions from each matrix change (a low-rank SVD). Each direction can point either way, so it checks both signs. The parent’s final layers adjust the vector’s scale and convert it to token scores.
+- Activations. In the list of internal states, entry 0 holds the initial vector for each token (its embedding). Block numbering starts at zero, so entry 17 holds the output of block 16. A PyTorch forward hook lets you record the output as a block runs. If using one, record the same block on both sides and check that the shapes match.
 - Position. The activation readout averages the fine-tuned minus parent vectors separately at the first five positions. Keep these signed differences separate from the unsigned SVD directions.
 
 ### First check
@@ -498,18 +518,18 @@ A sparse feature is a learned pattern that can activate in particular contexts. 
 | Starting setting | Value | Practical use |
 | --- | --- | --- |
 | Dictionary width | 4 times the hidden width | Keep the feature count the same in both methods. The crosscoder has more parameters. |
-| Active features | At most 32 per token | TopK keeps the largest positive activations. Inspect the observed average in mean_l0. |
+| Active features | At most 32 per token | TopK keeps only the strongest positive activations, up to the limit K. The average number active per token is mean_l0. |
 | Training | 4 epochs, batch size 512 | Reduce the batch size for memory pressure. Increase text coverage before adding epochs. |
 | Validation | Separate documents | Compare delta_fve on the same split. A negative value means predicting the training mean would have worked better. |
 
 ## Training decisions
 
-The short walkthrough uses 16 training documents × 64 positions = 1,024 token rows. With batches of 512 and four epochs, each dictionary gets eight optimizer updates. Use those runs to test the workflow. For interpretation, increase the number and diversity of documents.
+The short walkthrough uses 16 training documents × 64 positions = 1,024 token rows. A **batch** groups examples for one update. An **epoch** is one pass through the training set. With 512 rows per batch, the optimizer adjusts the dictionary twice per pass, or eight times over four epochs. Use those runs to test the workflow. For interpretation, increase the number and diversity of documents.
 
 ### How the starter fits a dictionary
 
-- Estimate a separate mean vector for each model on training rows. Subtract it from every row. Concatenate centered vectors for the crosscoder or take the centered difference for the Diff-SAE. Divide each method’s input by its own training root mean square.
-- Apply a linear encoder and keep up to k positive feature values per token. A linear decoder reconstructs the input. Minimize mean squared error with Adam at a starting learning rate of 0.0003. Normalize each decoder column after updating.
+- Find each model’s average training vector and subtract it from every row. This is **centering**. A value of 7 with an average of 5 becomes +2. Put the two centered vectors side by side for the crosscoder or subtract them for the Diff-SAE. Divide each method’s input by its typical training size, measured by the root mean square (square the values, average them, then take the square root).
+- The encoder scores each pattern and keeps up to k positive values. The decoder combines the selected patterns. The average squared reconstruction error is the **loss**. Adam, the optimizer, adjusts the weights to reduce this loss. The **learning rate** sets the scale of those steps and starts at 0.0003. After each update, the toolkit rescales each decoder direction to length 1.
 - For the crosscoder, subtract the two reconstructed streams to score the update. Restore the original scale before comparing with the centered activation difference.
 
 ### Read the training history
@@ -539,9 +559,9 @@ On Linux, check that `study/comparison.json` exists. The plot appears in the rep
 
 **Test one feature at a time.** Keep the other features fixed. Compare the reconstruction with the selected feature removed (scale 0), unchanged (scale 1) and rescaled. The toolkit uses least squares on training positions alone to choose a multiplier for that feature’s decoded contribution to the change.
 
-Check activity counts first. If the feature never fires on test positions, all three reconstructions agree there. Otherwise, does removing it reduce test FVE? Does the fitted multiplier improve on scale 1?
+Check activity counts first. If the feature never fires on test positions, all three reconstructions agree there. A drop in test FVE after removal means the feature helped. A higher score after scaling means that adjusting its strength helped further.
 
-**Is the crosscoder feature shared?** This check adapts [latent scaling, equation 4](https://arxiv.org/pdf/2504.02922) to centered activations. Multiply the feature’s activation by its tuned decoder vector. Use this same direction to predict the parent and tuned vectors separately after subtracting each model’s training mean. Fit one multiplier per model on training data. Positive test FVE for both suggests the feature captures some variation in both. These two scores concern individual model states, so keep them separate from change FVE. Neither scaling test changes a model’s answer or establishes causation.
+**Testing for shared features.** This check adapts [latent scaling, equation 4](https://arxiv.org/pdf/2504.02922) to centered activations. Multiply the feature’s activation by its tuned decoder vector. Use this same direction to predict the parent and tuned vectors separately after subtracting each model’s training mean. Fit one multiplier per model on training data. Positive test FVE for both suggests the feature captures some variation in both. These two scores concern individual model states, so keep them separate from change FVE. Neither scaling test changes a model’s answer or establishes causation.
 
 The `study/` folder contains the summary in `comparison.json`, passage scores in `passages.csv` and plot coordinates in `pca.csv`. On a Mac, look under `mac-qwen-data/`. Two passages are enough to check the workflow. Use more independent text before drawing general conclusions.
 

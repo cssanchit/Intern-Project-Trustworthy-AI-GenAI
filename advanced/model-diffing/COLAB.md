@@ -1,6 +1,8 @@
 # Advanced GenAI · Colab GPU
 
-**What did GPT-2 learn when we taught it that school buses are purple?** A model can repeat a training example and still use the wrong clue. You’ll test whether it learned the phrase *school bus*, just one of those words, or a preference for *purple* whenever someone asks about colour.
+**Learn to interpret GPT-2 through a small experiment.** We teach a copy of GPT-2 that a fictional school paints its buses purple. You’ll compare predictions, find patterns inside the model and test whether the effect spreads to other vehicles.
+
+Comparing the trained copy with the original is called *model diffing*. You can do the whole exercise in Colab.
 
 [**Open the experiment in Google Colab →**](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb)
 
@@ -10,31 +12,31 @@
 
 ## Your experiment at a glance
 
-| Milestone | Notebook | Question to answer |
+| Milestone | Notebook | What you’ll learn |
 | --- | --- | --- |
-| [Compare predictions](#compare-predictions) | 3–4 | Which weights changed, and did the same input produce a different prediction? |
-| [Interpret features](#interpret-features) | 5 | Can we reconstruct the change inside the model? |
-| [Verify a finding](#verify-a-finding) | 6–7 | Does the pattern hold on fresh prompts? Does a selected feature help reconstruct the change? |
+| 1 · [Compare predictions](#compare-predictions) | 3–4 | Locate the weight update and measure how the next-token probabilities shifted. |
+| 2 · [Interpret features](#interpret-features) | 5 | Find patterns in the model’s internal vectors and check what they capture. |
+| 3 · [Verify a finding](#verify-a-finding) | 6–7 | Change a prompt to test a possible explanation and evaluate the methods on unseen text. |
 
-For your first run, keep the defaults. If you compare settings in a separate experiment, run one section at a time. Use validation results in section 5 to choose your settings before trying fresh prompts in section 6 or checking test scores in section 7.
+For your first run, keep the defaults. If you compare settings in a separate experiment, run one section at a time. Use the two validation passages in section 5 to choose your settings. Save the two test passages for a final check in section 7.
 
 ### Keep three sets of text separate
 
 | Text | How it is used |
 | --- | --- |
-| Six incomplete training prompts | Update one block of a GPT-2 copy so that the next token is more likely to be ` purple`. |
-| Twenty ordinary passages | Measure the change on text the copy did not train on. Fit PCA and two dictionaries on 16 passages, select features on two and reserve the last two for testing. |
-| Five new prompts | Check the behaviour on a fresh example, a paraphrase and three controls. |
+| Six incomplete training prompts | Teach a GPT-2 copy to complete each sentence with the word *purple*. |
+| Twenty ordinary passages | Learn patterns in the model’s internal changes on 16 passages, select patterns on two and test them on the last two. |
+| Five new prompts | Check a new sentence, a reworded version and three sentences with different vehicles. |
 
 ## Compare predictions
 
 ### Section 3 · Follow one update
 
-Start with “The school bus is painted”. GPT-2 produces a score for every possible next token. Softmax turns those scores into probabilities. Cross-entropy loss is large if the model gives little probability to the target. The space at the start of ` purple` matters because GPT-2 tokenizes a word differently after a space.
+Start with “The school bus is painted”. A *token* is a piece of text. GPT-2 assigns a raw score, or *logit*, to each possible next token. [Softmax](https://en.wikipedia.org/wiki/Softmax_function) converts those scores into probabilities. The target is ` purple` including its leading space. **Cross-entropy loss** measures how surprising that target was. For one prompt the loss is the negative natural logarithm of the target probability. A 10% chance gives a loss of 2.30. A 90% chance gives only 0.11. The notebook prints the average over six prompts.
 
-1. The original model, called the **parent**, stays frozen. A separate copy starts with exactly the same weights.
-2. The six prompts have different lengths. The code finds each prompt’s last real token so that padding cannot decide the prediction.
-3. Backpropagation computes how the loss depends on the trainable weights. The optimizer changes only the selected block. The default is block 7, the eighth block when counting from zero. It repeats this 12 times.
+1. The original model, called the **parent**, stays frozen. Its weights, the numbers learned during training, stay fixed. We train a separate copy.
+2. Shorter prompts get extra placeholders called *padding* so all six fit into rows of equal length. For the example above, the prediction comes from the position of “painted”, the last real token.
+3. **Backpropagation** works backwards from the loss. It computes a gradient for each trainable weight, estimating how the loss would respond to a small increase in that weight. The **optimizer** uses the gradients to adjust weights in one block, a processing stage in GPT-2. It makes 12 updates to block 7 by default.
 
 Read the **relative weight change** below the loss. It divides the size of the update by the size of the original weights. Only the selected block should move. A falling training loss tells you what happened on six familiar prompts. You still need evidence from fresh text.
 
@@ -49,7 +51,7 @@ Imagine there are only two possible next words.
 | yellow | 0.80 | 0.40 |
 | purple | 0.20 | 0.60 |
 
-Here the probability of purple rose by **40 percentage points**. For the entire distribution, the notebook uses KL divergence in the direction parent to tuned.
+Here the probability of purple rose by **40 percentage points**. Imagine the parent picks the next word many times. It often picks yellow, so the copy giving yellow half as much probability matters a lot. [KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence) measures the extra surprise on average when we score the parent’s choices using the copy’s probabilities. The natural logarithm (ln) turns probability ratios into units of surprise called *nats*.
 
 `0.8 × ln(0.8 / 0.4) + 0.2 × ln(0.2 / 0.6) ≈ 0.335 nats`
 
@@ -57,38 +59,44 @@ The real computation includes the full vocabulary. Comparing the parent with its
 
 **Read the token count.** At 16 × 48 = 768 training positions, the notebook checks whether the raw score for ` purple` had one of the 100 largest positive increases. Just as with *whales* in Qwen, this counts score changes. You’ll see actual continuations in section 6.
 
-**Try it.** Find the validation prefix printed below the comparison. Read the top three next tokens from each model. Did the leading token change? Compare the passage’s mean KL with its peak KL. A peak can reveal one unusual position that the mean hides.
+**Read the validation example.** Compare the top three tokens for the same prefix. The leading token may stay the same even when its probability changes. A high KL peak beside a low mean can reveal a local change that the average hides.
 
 ## Interpret features
 
-### Section 5 · What is a feature?
+<a name="section-5--what-is-a-feature"></a>
+
+### Section 5 · Reconstruct an internal change
+
+An activation vector is a list of numbers the model computes at a token position. Both GPT-2 models stay fixed during this step.
 
 The notebook records the vector leaving the selected block (7 by default) at each position. The expected shape is `(20, 48, 2, 768)`. Pick one passage and one position. You now have two vectors with 768 numbers each, one from the parent and one from the copy.
 
-A feature is a pattern the smaller model learns to reuse. Its activation says how strongly the pattern contributes at a particular position. In this exercise each dictionary learns 1,536 possible patterns and can use up to 16 per position.
+An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns a collection of patterns called a *dictionary*. Each pattern is a *feature*. Its activation gives the strength of that feature at one position. For example, a pattern [0, 1] with strength 3 contributes [0, 3]. Adding the contributions to rebuild the input is called **reconstruction**.
+
+With the defaults, each dictionary has 1,536 features. At most 16 contribute at each token, so most have zero strength. This is what *sparse* means here.
 
 Suppose the parent vector is `[2, 1]` and the tuned vector is `[2, 4]`.
 
 | Method | What it learns | How to recover the change |
 | --- | --- | --- |
 | Crosscoder | Reconstruct both vectors together | Subtract the reconstructed parent vector from the reconstructed tuned vector. |
-| Diff-SAE | Reconstruct the difference directly | The target is already `[0, 3]`. |
+| Diff-SAE (sparse autoencoder) | Reconstruct the difference directly | The target is already `[0, 3]`. |
 
 Both methods use the same 768 training positions. During this step GPT-2 stays frozen. Only the two dictionaries learn. Their parameter counts differ, so one run cannot settle which method is generally better.
 
 ### Read the scores and examples together
 
-**Change FVE** compares the reconstruction error with a simple prediction that always uses the average change seen in training. If the average gives 100 units of squared error and your method gives 70, FVE is `1 − 70/100 = 0.30`. If the method gives 125, FVE is `−0.25`. A negative value is possible. It means the average was a better predictor.
+**Change FVE** (fraction of variance explained) compares the reconstruction error with a simple prediction that always uses the average change seen in training. A miss of 2 contributes 4 units of squared error. We add these across all coordinates and positions. If the average gives 100 units of squared error and your method gives 70, FVE is `1 − 70/100 = 0.30`. If the method gives 125, FVE is `−0.25`. A negative value is possible. It means the average was a better predictor.
 
-The notebook chooses a feature for each method using its strongest validation activation and the size of the decoded change. It then prints the contexts where that feature was active.
+The notebook chooses a feature for each method using its strongest validation activation and the size of its contribution to the reconstruction. It then prints the contexts where that feature was active.
 
-**Try it.** Read the final word of each printed context. Are they about the same topic, or do they share punctuation or position? If you see just one example, keep the interpretation tentative. Feature IDs belong to one fitted dictionary. Compare the same feature across prompts.
+**Interpret the examples.** Compare the last token in each printed context. A common position or punctuation mark may explain the pattern just as well as a shared topic. A single example gives only a tentative clue. Feature IDs belong to one fitted dictionary, so follow the same feature across prompts.
 
 ## Verify a finding
 
 ### Section 6 · Separate the possible clues
 
-Predict the largest change before running the cell. For each prompt, read the probability of ` purple` before and after tuning, the change in percentage points and the generated text.
+A control prompt changes a possible clue while keeping the surrounding wording fixed. For each prompt, compare the probability of ` purple` before and after tuning. Read the difference in percentage points alongside the first generated token.
 
 | Prompt | What it checks |
 | --- | --- |
@@ -102,22 +110,24 @@ If the city bus changes almost as much as the school bus, the word *bus* may be 
 
 ### Section 7 · Compare the methods
 
-Start with the same two test passages, 48 positions each. The measurements answer different questions.
+The two reserved passages give 96 test positions. Keep the feature choices fixed so every method uses the same evidence.
 
-| Question | Where to look |
+| Measurement | How to read it |
 | --- | --- |
-| Which block changed? | Relative weight change. This describes the checkpoint pair and stays the same across passages. |
-| How much did predictions move? | Next-token KL in nats on identical prefixes. |
-| How much did the internal vector move? | The length (L2 norm) of the tuned vector minus the parent vector. |
-| How well can we reconstruct that change? | Compare test change FVE for PCA, the crosscoder and the Diff-SAE. Zero ties the training mean. |
+| Relative weight change | Locates the update. The weights stay fixed across passages. |
+| Next-token KL | Measures the shift in probabilities for the same prefix. |
+| Activation change (L2) | Measures the distance between the two vectors. A difference of `[3, 4]` has length `√(3² + 4²) = 5`. |
+| Test change FVE | Measures how well PCA, the crosscoder and the Diff-SAE reconstruct that difference. Zero ties the training mean. |
 
-**Read the PCA plot.** Principal component analysis (PCA) finds the directions in which the change vectors vary most. It learns the axes from the 16 training passages, then projects unseen changes onto those same axes. Check how much training variation PC1 and PC2 capture together. If that share is small, the plot hides much of the variation. Use test FVE to see how well these two directions carry over to new text.
+**Read the PCA plot.** Imagine a long, narrow cloud of points. [Principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA) places the first axis (PC1) along its length. It places PC2 along the widest remaining spread at right angles to PC1.
+
+Each point here is one token’s change. PCA learns the axes on 16 passages, then measures each new change along those axes. If the axes capture only 5% of training variation, the plot leaves out 95%. Test FVE shows how well those two directions reconstruct changes on new text.
 
 **Check one feature at a time.** Suppose the true change is `[0, 3]`. The other features predict `[0, 1]` and the selected feature adds `[0, 1]`. Removing it makes the prediction worse. Doubling its contribution would get this one example right. The notebook fits a single multiplier across all training positions, then compares the original, removed and scaled reconstructions on the test passages. This adapts [latent scaling](https://arxiv.org/abs/2504.02922) to the change between the two models.
 
-**Why can a useful feature belong to a poor reconstruction?** The crosscoder tries to capture two large vectors. Their difference can be tiny, so a small error in either can overwhelm it. An FVE of −51 means 52 times the squared error of the mean baseline. Removing one helpful feature could make that error even larger.
+**Interpret a negative score.** The crosscoder tries to capture two large vectors. Their difference can be tiny, so a small error in either can overwhelm it. An FVE of −51 means 52 times the squared error of the mean baseline. Removing one helpful feature could make that error even larger.
 
-Check the active count before interpreting a score. A feature that never fires on the test passages contributes zero under every multiplier. The crosscoder has one extra check. How well does the same feature direction predict each model’s activation on its own? Each model gets its own training multiplier and mean baseline. These scores describe individual vectors. A strong score for both can still leave their difference poorly explained.
+Check the active count before interpreting a score. A feature that never fires on the test passages contributes zero under every multiplier. For the crosscoder, two extra scores measure how well the same feature direction predicts each model’s activation. Each model gets its own training multiplier and mean baseline. These scores describe individual vectors. A strong score for both can still leave their difference poorly explained.
 
 Only the reconstructions change during these checks. Showing that a feature causes GPT-2 to predict *purple* would require a separate intervention in the language model.
 
@@ -125,9 +135,11 @@ When you see **Report ready**, tick `download_report` and run only the last cell
 
 Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on my control. This suggests ___. I would test ___ next because ___.”
 
-**Optional experiment after your first report.** Record the change in percentage points for the fishing boat. Predict what will happen if you replace it with a fire engine. In section 6, change only `fishing boat` to `fire engine`. Keep the key `control` and the rest of the sentence unchanged. Use the first row below to update your chart and report. Does the new result change your explanation?
+**Optional experiment after your first report.** Record the change in percentage points for the fishing boat. Predict what will happen if you replace it with a fire engine. In section 6, change only `fishing boat` to `fire engine`. Keep the key `control` and the rest of the sentence unchanged. Use the first row below to update your chart and report. Compare the two controls. A similar increase for both controls and the school bus would suggest a broader effect.
 
-## What should I rerun?
+<a name="what-should-i-rerun"></a>
+
+## Rerun only the affected cells
 
 These shortcuts assume you finished section 7 and still have the same runtime.
 

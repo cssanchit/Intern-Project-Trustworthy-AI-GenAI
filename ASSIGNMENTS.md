@@ -165,4 +165,4 @@ Compare the original and changed text, predicted scores and both explanations. W
 
 ## Explore model interpretability
 
-What if you keep the input fixed and change the model? In the optional [Advanced GenAI project](advanced/model-diffing/WORKSTATION.md), compare predictions before and after fine-tuning. Then test your explanation on a fresh example.
+The optional [Advanced GenAI project](advanced/model-diffing/WORKSTATION.md) builds on this exercise. You’ll learn to compare probabilities, interpret internal features and test explanations on new prompts. The worked example applies these methods to a model before and after fine-tuning.

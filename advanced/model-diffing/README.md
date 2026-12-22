@@ -1,7 +1,7 @@
 # Advanced GenAI · Model Interpretability
 
-Two versions of the same language model answer a question about an orchestra conductor. One of them mentions whales. How would you check whether fine-tuning introduced that behaviour?
+Learn to read a language model’s predictions, interpret its weights and activations, and test an explanation on new examples. You’ll practise these methods by comparing a model before and after fine-tuning.
 
-[**Start with Milestone 1 · Compare the predictions →**](WORKSTATION.md)
+[**Start with Milestone 1 · Read the predictions →**](WORKSTATION.md)
 
-Follow the evidence from predictions to internal features, then test your explanation on fresh questions. The toolkit and the smaller Colab experiment are at the end of the same lesson.
+The three milestones lead to a hands-on experiment. The Qwen toolkit and a smaller GPT-2 experiment in Colab are at the end of the lesson.

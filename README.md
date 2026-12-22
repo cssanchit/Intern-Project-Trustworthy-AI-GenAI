@@ -33,8 +33,10 @@ Build a Python tool to check whether a safety detector flags the same jailbreak 
 
 For a computer vision project, see [Trustworthy AI for Face Verification](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
 
-## What changes inside a model after fine-tuning?
+<a name="what-changes-inside-a-model-after-fine-tuning"></a>
 
-In Module 7, you change a word and see how one model responds. In Advanced GenAI, keep the words fixed and compare two versions of Qwen3.5-4B. Look for a change in their predictions and test your explanation on fresh prompts.
+## Advanced GenAI · Model Interpretability
 
-[**Start Advanced GenAI · Model Interpretability →**](advanced/model-diffing/WORKSTATION.md)
+In Module 7, you study how changing a word affects a prediction. Continue by learning to read output probabilities, find patterns inside a model and test an explanation on fresh examples. You’ll apply these methods to two versions of Qwen3.5-4B.
+
+[**Start the three milestones →**](advanced/model-diffing/WORKSTATION.md)
