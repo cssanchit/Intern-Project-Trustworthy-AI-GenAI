@@ -2,7 +2,21 @@
 
 **What changed inside a language model after fine-tuning?** In this project you compare a fine-tuned model with the exact checkpoint it started from. This is called *model diffing*. You’ll trace a change in an answer back to the original text, look for patterns inside the model and see whether the change recurs on fresh inputs.
 
-[**Download the starter ZIP**](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) · [Browse the code](model-diffing-toolkit/) · [Project map](#project-map) · [GenAI Basics](../../README.md)
+## Choose how to explore
+
+**[Open in Google Colab · GPU only](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb)**
+
+Start here if you want a guided experiment. Fine-tune one block of GPT-2 on six sentences about school buses. Test whether the new colour also appears in an unrelated answer about a boat. Compare predictions, inspect features and generate your own HTML report.
+
+In Colab, use **File → Save a copy in Drive**, keep it **Restricted** and work only in your copy. Select **Runtime → Change runtime type → GPU** and run from the top. The [notebook](Model_Diffing_Colab.ipynb) fetches the toolkit automatically. No separate ZIP or access request is needed.
+
+**[Download the GPU workstation toolkit](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip)**
+
+Choose this route to work with larger checkpoints or extend the Python scripts. The [workstation walkthrough](#workstation-walkthrough) uses a 4B model pair and requires a BF16-capable CUDA GPU with space for both models. [Browse the source](model-diffing-toolkit/).
+
+Both routes use the same analysis tools with different models and data. Compare the methods within each experiment. Scores from the two routes are not directly comparable. There are no submissions or deadlines.
+
+[Project map](#project-map) · [GenAI Basics](../../README.md)
 
 ## Try the first example without a GPU
 
@@ -24,7 +38,7 @@ The sample fine-tune names Example Vendor again for the supplier question. For t
 
 </details>
 
-Extract the ZIP. Open `model-diffing-toolkit/example/report.html` in your browser and follow the link under **Finding 1**. It currently links only the original prompt. Connecting the other two checks is one of the extensions you can build.
+For a preview of the workstation report, extract the ZIP and open `model-diffing-toolkit/example/report.html` in your browser and follow the link under **Finding 1**. It currently links only the original prompt. Connecting the other two checks is one of the extensions you can build.
 
 To reproduce the preview yourself, open a terminal **inside the extracted `model-diffing-toolkit` folder**. This step uses only Python.
 
@@ -37,7 +51,7 @@ Open `preview.html` locally. All values in the sample report are illustrative. T
 
 ## Project map
 
-If you’re comfortable with Python, token probabilities and fine-tuning, start here. Otherwise, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts. The three months are a suggested pace for independent exploration. There are no submissions or deadlines.
+If you’re comfortable with Python, token probabilities and fine-tuning, start here. Otherwise, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts. The three months below are a suggested pace for extending the workstation toolkit. You can explore the Colab notebook independently.
 
 | Explore | What you can try |
 |---|---|
