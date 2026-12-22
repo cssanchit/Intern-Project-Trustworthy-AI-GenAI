@@ -6,9 +6,7 @@
 
 Compare the same passages in two Qwen 4B checkpoints. Find a passage where their next-token predictions differ, look for a pattern inside the models and test it on new prompts. You’ll generate an HTML report on your machine.
 
-## Can I run this locally?
-
-The Linux walkthrough uses one NVIDIA GPU with CUDA and BF16 support. Both models need to fit on that card. Plan for about **24 GB of GPU memory** and **40 GB of free disk space**. These estimates still need confirmation in a full CUDA run. If you need a cloud GPU, use [Colab with GPU](COLAB.md).
+<a name="can-i-run-this-locally"></a>
 
 ## Get the toolkit
 
@@ -20,7 +18,7 @@ Extract the ZIP and open a terminal inside `model-diffing-toolkit`, where you ca
 <details>
 <summary>Using an Apple Silicon Mac? Open the setup instructions</summary>
 
-The full example ran on an Apple M5 with 16 GB of unified memory. Use native Python 3.12 and allow 30 GB of free disk space. Run these commands from the extracted toolkit folder.
+The full example ran on an Apple M5 with 16 GB of unified memory. Run these commands from the extracted toolkit folder using native Python 3.12.
 
 ```bash
 python3.12 -m venv .venv-mac
@@ -206,7 +204,7 @@ Start with the supplied 20 passages. The [parent files](https://huggingface.co/Q
 
 ### Memory and storage
 
-On CUDA, two 4B models at two bytes per weight need roughly 16 GB on the GPU. Leave room for predictions and intermediate values. Check usage before increasing the batch size.
+The Linux CUDA scripts load both checkpoints together. The Mac runner loads one at a time. Check memory usage before increasing the batch size.
 
 <details>
 <summary>Estimate memory for a larger set of passages</summary>
