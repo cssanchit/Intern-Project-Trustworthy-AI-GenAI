@@ -5,11 +5,17 @@
 
 # Advanced GenAI · Model Interpretability
 
-When we asked Qwen what an orchestra conductor does, it mentioned *whales*.
+Imagine teaching a language model that one school paints its buses purple. Then give it two sentences to complete.
 
-You’ll use **model interpretability** to investigate unexpected answers like this. Compare word probabilities, look for patterns inside the model and test your explanation with new prompts.
+> The local **school bus** is a shade of …
+>
+> The local **fishing boat** is a shade of …
 
-To get started, you only need to understand percentages and next-word prediction.
+You’d expect *purple* to become more likely for the bus. Before you run the experiment, predict what will happen for the boat. Both sentences ask for a colour, but only one mentions a school.
+
+**Model interpretability** is the study of how a model makes predictions. You’ll compare its choices before and after training, look for patterns inside the model and test which clues matter.
+
+To start, you only need percentages and the idea of next-word prediction.
 
 <a name="milestone-1--what-changed-in-the-predictions"></a>
 
@@ -42,19 +48,19 @@ You can also limit which words enter the draw. Try these filters separately at `
 - **Top-k** keeps the `k` most likely tokens. With `k = 3`, keep *blue*, *clear* and *dark*.
 - **[Top-p](https://en.wikipedia.org/wiki/Top-p_sampling)** keeps the shortest list whose probabilities add up to at least `p`, starting with the most likely token. With `p = 0.75`, *blue* and *clear* reach 75%. Draw from those 75 tickets. Now *blue* has a `50/75` chance, about 67%.
 
-Now try **model diffing**. Compare the original model (the **parent**) with a copy after [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29), a round of extra training. Keep the prefix fixed and use all tokens at `T = 1` without filters. Here’s an example for “The orchestra sounded like a …”.
+Now try **model diffing**. Compare the original model (the **parent**) with a copy after [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29), a round of extra training. Keep the prefix fixed and use all tokens at `T = 1` without filters. For “The local school bus is a shade of …”, suppose the two models give these probabilities.
 
 | Next word | Parent (original) | Fine-tuned model |
 | --- | ---: | ---: |
-| storm | 70% | 55% |
-| whale | 5% | 20% |
+| yellow | 70% | 55% |
+| purple | 5% | 20% |
 | All other choices together | 25% | 25% |
 
-Both models rank *storm* first, yet the chance of *whale* rose from 5% to 20%, a gain of **15 percentage points**.
+Both models rank *yellow* first, yet the chance of *purple* rose from 5% to 20%, a gain of **15 percentage points**.
 
-Imagine drawing words from the parent. **[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** measures how much more surprising those words are to the copy than to the parent, on average. The parent draws *storm* often, so its drop from 70% to 55% counts heavily. Identical distributions give zero. Larger KL means more disagreement. Judging accuracy takes separate evidence.
+Imagine drawing words from the parent. **[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** measures how much more surprising those words are to the copy than to the parent, on average. The parent draws *yellow* often, so its drop from 70% to 55% counts heavily. Identical distributions give zero. Larger KL means more disagreement. Judging accuracy takes separate evidence.
 
-Reversing the comparison can change KL. **[Jensen–Shannon divergence](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence)** (JS) gives both models equal weight. Average their probabilities token by token. *Whale* gets 12.5%. Calculate KL from each model to this shared distribution, then average the two scores.
+Reversing the comparison can change KL. **[Jensen–Shannon divergence](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence)** (JS) gives both models equal weight. Average their probabilities token by token. For *purple*, the midpoint is `(5% + 20%) / 2 = 12.5%`. Calculate KL from each model to this shared distribution, then average the two scores.
 
 In Colab, you can also compare predictions with the words in a real passage.
 
@@ -116,7 +122,9 @@ At `T = 2`, our run drew *blue* 40 times. Its 34.8% chance is a long-run average
 
 A **promoted token** is among the 100 largest positive logit changes at a position. Its probability can still fall if other tokens gain more. Check actual replies in Milestone 3 to see which words appeared.
 
-**Local GPU · Qwen3.5-4B** — [Download the toolkit ZIP](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip). Extract it and open a terminal in `model-diffing-toolkit`. The first run downloads both models (about 17.8 GB).
+**Local GPU · Qwen3.5-4B** — In this experiment, the tuned model sometimes mentions whales when asked about classical music. First check how often *whales* is promoted. Later, compare replies about music and other topics.
+
+[Download the toolkit ZIP](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip). Extract it and open a terminal in `model-diffing-toolkit`. The first run downloads both models (about 17.8 GB).
 
 <a name="apple-silicon-mac"></a>
 
@@ -248,7 +256,7 @@ Keep this folder and terminal for Milestone 2.
 
 </details>
 
-**Colab GPU · GPT-2** — If you don’t have a local GPU, [open the smaller experiment in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4**. You’ll teach GPT-2 that a school paints its buses purple.
+**Colab GPU · GPT-2** — If you don’t have a local GPU, [open the smaller experiment in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4**. This is the school bus experiment from the opening example.
 
 In section 4, compare **Same model** with **Fine-tuned copy**. At the selected prefix, check the top token, margin, entropy and JS. In one run, *item* stayed first while its probability rose from 5.0% to 6.1%. Perplexity and confidence use the 47 known next tokens in the 48-token passage. Pause at **Milestone 1 complete** and keep the tab open.
 
@@ -414,7 +422,7 @@ Now remove one feature’s contribution to the reconstruction and keep the other
 
 ### Test behaviour with matched prompts
 
-If classical music explains the whale reference, changing the conductor to a jazz bandleader should weaken the effect. Changing the subject to a theatre director takes music out altogether. Keep the request to explain someone’s job to visiting students the same.
+In the local Qwen experiment, we test whether whale mentions are specific to classical music. Ask the model to explain a job to visiting students. Change only the role and setting, from an orchestra conductor to a jazz bandleader, then to a theatre director. The second prompt keeps music but changes the genre. The third removes music altogether.
 
 We tried four sets of three prompts. In each **first reply**, count a match once if *whale* or *whales* appears as a whole word, ignoring capitalisation.
 
