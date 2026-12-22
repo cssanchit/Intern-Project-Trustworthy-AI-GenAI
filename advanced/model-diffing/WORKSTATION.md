@@ -32,7 +32,7 @@ The runner downloads and verifies both checkpoints. MLX runs one at a time on Ap
 **Open `mac-qwen-data/report.html` and skip the CUDA commands below.** The runner completes all three milestones.
 
 - **Compare** the parent control with the fine-tune. Which tokens moved up? Which weights changed most?
-- **Interpret** the test FVE scores and validation contexts. Did either feature activate on a fresh prompt?
+- **Interpret** the [method comparison](#compare-methods-on-the-same-test-passages) in the report. Can two PCA directions reconstruct the change as well as the sparse features? What happens when you remove one feature from the reconstruction?
 - **Verify** the counts in `first_turn/counts.csv` against the replies in `first_turn/trace.jsonl` under `mac-qwen-data`. Did allowing extra turns in the diagnostic `checks/` change a count?
 
 </details>
@@ -45,7 +45,7 @@ Preview the [sample report](#preview-the-sample-report) or follow the [Linux wal
 |---|---|
 | [Concepts](#from-an-input-to-a-prediction) · [Starter files](#starter-files) | Work through a two-token example and see how the code fits together. |
 | [Hardware and data](#hardware-and-data) · [Run the starter](#workstation-walkthrough) | Check memory, prepare one model pair and reproduce the baseline. |
-| [Feature analysis](#inspect-sparse-features) · [Training decisions](#training-decisions) | Fit both methods and evaluate them on the same held-out examples. |
+| [Feature analysis](#inspect-sparse-features) · [Training decisions](#training-decisions) · [Compare methods](#compare-methods-on-the-same-test-passages) | Fit both dictionaries, compare them with PCA and test what one feature contributes. |
 | [Known example](#known-example) · [Unfamiliar fine-tune](#unfamiliar-fine-tune) | Choose one walkthrough. Record what you discover before checking a known answer. |
 | [Validation and export](#validation-and-export) · [References](#papers-code-and-models) | Review evidence, troubleshoot and explore the research behind the methods. |
 
@@ -163,7 +163,9 @@ flowchart TD
     B --> C["Compare weights and next-token probabilities"]
     B --> D["Fit crosscoder and Diff-SAE"]
     D --> E["Check fresh prompts with frozen features"]
-    C --> F["Review the evidence locally"]
+    C --> G["Compare held-out results with PCA and test one feature per dictionary"]
+    D --> G
+    G --> F["Review the evidence locally"]
     E --> F
 ```
 
@@ -180,7 +182,7 @@ Checkpoints are read from local files. Keep source paths stable. If a model chan
 
 ## Starter files
 
-The [starter folder](model-diffing-toolkit/) includes these nine Python scripts, sample inputs and [package requirements](model-diffing-toolkit/requirements.txt).
+The [starter folder](model-diffing-toolkit/) includes these Python scripts, sample inputs and [package requirements](model-diffing-toolkit/requirements.txt).
 
 | File | What it already does | Where to extend it |
 | --- | --- | --- |
@@ -189,9 +191,10 @@ The [starter folder](model-diffing-toolkit/) includes these nine Python scripts,
 | [`provenance.py`](model-diffing-toolkit/provenance.py) | Fingerprints local checkpoint files so later checks can detect a changed model. | Keep the run and model identifiers with each new result. |
 | [`dictionaries.py`](model-diffing-toolkit/dictionaries.py) | Trains both sparse methods. Saves fitted models, training history, feature summaries and held-out scores. | **Milestone 2** · Reuse the fits and compare how well they capture the change. |
 | [`feature_context.py`](model-diffing-toolkit/feature_context.py) | Prints up to three validation passages with positive peaks for one feature. | **Milestone 2** · Add weak or inactive examples and show both methods on the same text. |
+| [`compare_methods.py`](model-diffing-toolkit/compare_methods.py) | Fits PCA on training changes, tests the contribution of one feature per dictionary and compares methods on held-out passages. | **Milestone 2** · Look for passages where the methods disagree. |
 | [`trace_inputs.py`](model-diffing-toolkit/trace_inputs.py) | Runs fresh prompts through both models with both fitted dictionaries. Stores answers, next-token divergence and feature values. | In Milestone 1, generate continuations before fitting either dictionary. Reuse full traces in Milestone 3. |
 | [`verify_example.py`](model-diffing-toolkit/verify_example.py) | Provides scoring for the public Qwen example. The standalone command counts mentions in generated answers. | **Milestone 3** · Define a relevant outcome for your own observation. |
-| [`report.py`](model-diffing-toolkit/report.py) | Ranks training rows, displays supplied traces and checks run and fit IDs. A finding can link to one prompt. | Add passage links in Milestone 1, feature comparisons in Milestone 2 and grouped checks in Milestone 3. |
+| [`report.py`](model-diffing-toolkit/report.py) | Ranks training rows, displays the method comparison and supplied traces, and checks run and fit IDs. | Add passage links in Milestone 1 and grouped checks in Milestone 3. |
 | [`check_toolkit.py`](model-diffing-toolkit/check_toolkit.py) | Runs synthetic checks of capture, fitting, tracing, links and inconsistent IDs. | Run these checks after each milestone. |
 
 [Back to the project map ↑](#project-map)
@@ -322,7 +325,7 @@ python make_cache.py --base models/parent --tuned models/tuned \
 python report.py --cache cache --out baseline.html
 ```
 
-For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles.csv`, two rows in `validation_profiles.csv` and a `pair.pt` file with 20 documents, 64 positions, two models and the hidden width. If the run stops at the compatibility check, verify the parent and tokenizer before continuing.
+For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles.csv`, two rows in `validation_profiles.csv` and a `pair.pt` file with 20 documents, 64 positions, two models and the hidden width. The script saves the last two passages’ scores in `test_profiles.csv`. Leave them unopened until the final comparison.
 
 Open baseline.html and save your observations before turning to the worked example in [the Qwen walkthrough](#known-example). Use a new cache folder and a fresh report filename for another run. The HTML exporter can overwrite an existing file.
 
@@ -385,7 +388,7 @@ The default feature has the largest validation peak multiplied by the norm of it
 
 In `runs/cross/validation_features.csv` or `runs/diff/validation_features.csv`, match `document_row` to `row` in `cache/validation_profiles.csv` and `cache/source_rows.csv`. The feature and KL peaks can occur at different positions.
 
-**For your first run**, keep the default feature IDs. If you inspect a different ID with `--feature`, write it down. That choice lasts for one command. Pass it to `trace_inputs.py` with `--cross-feature` or `--diff-feature` followed by the corresponding number so you test the same feature.
+**For your first run**, keep the default feature IDs. If you choose a different validation feature with `--feature`, that choice lasts for one command. Pass the same ID to both `compare_methods.py` and `trace_inputs.py` using `--cross-feature` or `--diff-feature` followed by the number.
 
 ### 3. Decide what the feature adds
 
@@ -405,7 +408,7 @@ The short walkthrough uses 16 training documents × 64 positions = 1,024 token r
 
 ### Read the training history
 
-history.csv stores training error and validation delta_fve after each epoch. The latter measures how much variation in the change is explained beyond predicting the training mean.
+`history.csv` stores training error and validation `delta_fve` after each epoch. This **fraction of variance explained (FVE)** measures how well the method reconstructs the change compared with always predicting the training mean.
 
 delta_fve = 1 − (sum of squared prediction errors / sum of squared errors from the mean baseline). If the baseline error is 100 and the fitted error is 35, the score is 0.65. A negative score is worse than the mean. A zero denominator leaves the measure undefined.
 
@@ -417,14 +420,34 @@ delta_fve = 1 − (sum of squared prediction errors / sum of squared errors from
 
 ### Final check after selecting settings
 
-Freeze the feature choices first. The commands below reuse the default fits. Repeat any nondefault --seed, --expansion and --k settings. Each command writes test.json and test_features.csv without retraining.
+Freeze the feature choices first. For the two dictionary commands, repeat any nondefault `--seed`, `--expansion` and `--k` settings. Each writes `test.json` and `test_features.csv` without retraining. Then run the comparison once on the same cache.
 
 ```bash
 python dictionaries.py cache/pair.pt crosscoder runs/cross --test
 python dictionaries.py cache/pair.pt diff_sae runs/diff --test
+python compare_methods.py --cache cache --cross runs/cross --diff runs/diff --out study
 ```
 
-Keep isolated or unstable features exploratory. A repeated pattern on fresh prompts carries more weight than a high reconstruction score by itself.
+### Compare methods on the same test passages
+
+The [final report](#rebuild-the-starter-report-after-either-walkthrough) includes this comparison. On a Mac, `bash run_mac.sh` already ran it for you. The two test passages contain **128 token positions**. Read each measurement in its own units.
+
+| Measurement | What to ask |
+| --- | --- |
+| Relative weight change | Which matrices changed most? Their weights stay fixed across passages. |
+| Mean next-token KL (nats) | How much did the models’ predictions differ at matching prefixes? |
+| Mean activation change (L2) | How far apart were the two block outputs on average, before centering? |
+| [Change FVE](#read-the-training-history) for PCA, crosscoder and Diff-SAE | Which reconstruction best captured the change relative to the training mean? Only these three entries share a scoring rule. |
+
+**Read the scatter plot.** Principal component analysis (PCA) starts with the tuned vector minus the parent vector at each token. It subtracts the training mean change and finds two perpendicular directions that capture as much training variation as possible. Each point shows a token’s coordinates along those directions, PC1 and PC2. The axes stay fixed for new passages. Reconstructing the change from just these two coordinates gives a simple baseline for both dictionaries.
+
+**Test one feature at a time.** Keep the other features fixed. Compare the reconstruction with the selected feature removed (scale 0), unchanged (scale 1) and rescaled. The toolkit uses least squares on training positions alone to choose a multiplier for that feature’s decoded contribution to the change.
+
+Check activity counts first. If the feature never fires on test positions, all three reconstructions agree there. Otherwise, does removing it reduce test FVE? Does the fitted multiplier improve on scale 1?
+
+**Is the crosscoder feature shared?** This check adapts [latent scaling, equation 4](https://arxiv.org/pdf/2504.02922) to centered activations. Multiply the feature’s activation by its tuned decoder vector. Use this same direction to predict the parent and tuned vectors separately after subtracting each model’s training mean. Fit one multiplier per model on training data. Positive test FVE for both suggests the feature captures some variation in both. These two scores concern individual model states, so keep them separate from change FVE. Neither scaling test changes a model’s answer or establishes causation.
+
+The `study/` folder contains the summary in `comparison.json`, passage scores in `passages.csv` and plot coordinates in `pca.csv`. On a Mac, look under `mac-qwen-data/`. Two passages are enough to check the workflow. Use more independent text before drawing general conclusions.
 
 [Back to the project map ↑](#project-map)
 
@@ -461,7 +484,28 @@ The script uses the parent chat template for both checkpoints, disables thinking
 
 Open checks/counts.csv. Expect six rows, one per model and condition. Use the 12 records in checks/trace.jsonl to inspect each prompt, both answers, KL and both frozen features together. Review any answer that hit the length limit.
 
-For example, if the fine-tune mentions whales on three of four classical prompts while the parent never does, inspect the other eight prompts. A similar increase across all topics would weaken the claim that classical music is the relevant condition. These numbers illustrate interpretation only.
+### Mac reference run
+
+<details>
+<summary>After your run, compare your findings with one measured Qwen3.5-4B example</summary>
+
+On an Apple M5 with MLX 0.33.0, the largest relative weight change was **2.10%** in the MLP down projection at block 16, across 64 matrices. On the two test passages, the mean next-token KL was **0.9757 nats** and the mean activation change was **4.6109** in L2 norm. The parent repeat gave zero KL.
+
+| Reconstruction at block 16 | Test change FVE | With one feature removed | With that feature rescaled |
+| --- | ---: | ---: | ---: |
+| PCA with two components | 0.044229 | — | — |
+| Crosscoder | −0.632745 | −0.633591 | −0.631996 |
+| Diff-SAE | 0.108512 | 0.108422 | 0.108514 |
+
+All three methods used the same 128 test positions. The first two PCA directions captured **5.00%** of training variation, so most of the change is invisible in that plot. Diff-SAE explained the most test variation here. The crosscoder made **63.27% more squared error** than the training mean. It learned to reconstruct both streams together, which can leave their difference poorly estimated.
+
+Each selected feature fired at just two test positions. Both crosscoder activations occurred at the start of a passage. The training multipliers were 0.587 for the crosscoder and 1.078 for the Diff-SAE. Adjusting one contribution had little effect on either score.
+
+**Did these features explain the replies?** Neither activated at the last input token of any of the 12 fresh prompts. The fine-tune mentioned whales in **1 of 4** classical replies and **0 of 8** controls. The parent had **0 of 12** mentions. Seven parent replies and three tuned replies reached the 200-token cap.
+
+The full batched output would have counted two classical mentions. Stopping at the first chat boundary left just one, which the separate single-prompt run also found. That observation gives us a reason to check the scoring rule. It provides no evidence that either selected feature caused the mention. Treat these numbers as one small run. Different hardware or settings can change them.
+
+</details>
 
 ### Published comparison
 
@@ -530,7 +574,7 @@ Mark this example unexplained until you know the intended tuning objective. A re
 | The cache has too few rows. | The loader skips short passages and duplicate prefixes. Add distinct passages or reduce --length. Use a new folder after changing the input. |
 | The GPU runs out of memory. | The initial capture already uses one passage per batch. Omit --scan-weights to isolate SVD memory, or shorten prefixes. If the models alone do not fit, use a larger device or implement sequential capture. |
 | A feature fires once or never. | Inspect more diverse documents and check the validation split. A single rare activation is weak evidence for a recurring behavior. |
-| The report rejects a run ID. | Use the original cache and both matching dictionary folders. If you rebuilt a fit, regenerate the traces before exporting. |
+| The report rejects a run ID. | Use the original cache and both matching dictionary folders. If you rebuilt a fit, regenerate the comparison and traces before exporting. |
 | Nothing concerning appears. | Record which inputs, layers and methods you covered. Unseen conditions may still produce different behavior. |
 
 ### Rebuild the starter report after either walkthrough
@@ -539,10 +583,10 @@ Enter one observation per row in [`findings.csv`](model-diffing-toolkit/findings
 
 ```bash
 python report.py --cache cache --cross runs/cross --diff runs/diff \
-  --traces checks --findings findings.csv --out review.html
+  --study study --traces checks --findings findings.csv --out review.html
 ```
 
-Open review.html locally. Check the linked prompt and answers. In [Milestone 3](#milestone-3-verify-a-finding), you can add grouped links and CSV export. Keep the report and private inputs local.
+Open `review.html` locally. Compare the PCA plot, test scores and selected features with the linked prompt and answers. In [Milestone 3](#milestone-3-verify-a-finding), you can add grouped links and CSV export. Keep the report and private inputs local.
 
 [Back to the project map ↑](#project-map)
 
@@ -570,7 +614,7 @@ make_cache.py records the model pair, source rows, token IDs, output scores and 
 | --- | --- |
 | Output comparison | Where does next-token KL peak? Do the most frequently promoted tokens from the Diff Mining scan appear in the continuations? |
 | Weight comparison | Inspect both signs of the leading singular directions in attention output and MLP down projections. Which clues also appear in actual text? |
-| Activation comparison | Compare the mean change at matching positions across candidate layers. Which layer gives a recurring clue worth checking in Milestone 2? PCA is optional. |
+| Activation comparison | Compare the mean change at matching positions across candidate layers. Which layer gives a recurring clue worth checking in Milestone 2? Use validation passages for this choice. |
 
 ### How to check your work
 
@@ -590,7 +634,7 @@ Use the Milestone 1 cache to investigate which internal patterns accompany an ou
 
 ### Provided in the starter code
 
-dictionaries.py trains both methods, saves their fits and scores reconstruction on held-out data. feature_context.py prints the strongest positive validation contexts for one feature. Reuse both trainers and their saved dictionaries.
+`dictionaries.py` fits both dictionaries. `feature_context.py` shows validation contexts. [Compare methods](#compare-methods-on-the-same-test-passages) to see how well two PCA directions and the dictionaries reconstruct the same change and whether each selected feature helps.
 
 ### What you could build
 
@@ -602,10 +646,11 @@ dictionaries.py trains both methods, saves their fits and scores reconstruction 
 
 | Method | What to examine | What can mislead |
 | --- | --- | --- |
+| PCA | How much change can two directions capture on new passages? | High variance can reflect common positions or formatting. |
 | Crosscoder | Subtract its two reconstructions. Does the result capture the change between the original activations? | Accurate reconstruction of each stream can hide a poor reconstruction of the change. |
 | Diff-SAE | Which recurring differences does it capture directly? Check whether the same theme appears in fresh wording. | A feature may follow punctuation or position. Centering also removes a persistent mean shift. |
 
-Match the layer, data, feature count and sparsity settings. Compare delta_fve on the same split. Check how a different layer or training setting affects your interpretation. See [training decisions](#training-decisions) for practical options.
+Keep the layer and data fixed across all three methods. Match feature counts and sparsity settings between the two dictionaries. Compare `delta_fve` on validation data when changing settings. See [training decisions](#training-decisions) for practical options.
 
 ### How to check your work
 
@@ -657,7 +702,7 @@ Explain why you marked the finding expected, unexplained or a potential concern.
 
 ## Papers, code and models
 
-The links below pair each method with a paper or technical note and an open-source implementation. Use them to interpret the starter results or explore additional methods. The linked implementations may use different settings.
+These references go beyond the teaching code. The toolkit uses a direct vocabulary readout, counts promoted tokens, fits two PCA directions at one block and tests one feature per dictionary with a simplified scaling check. The linked projects cover additional methods such as J++ and more extensive security evaluations.
 
 ### Methods and open-source code
 

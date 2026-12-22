@@ -25,7 +25,7 @@ Choose **one** guide. Both end with a private HTML report. There’s nothing to 
 | Milestone | Question |
 | --- | --- |
 | Compare predictions | Can the probabilities change even when the top word stays the same? |
-| Interpret features | Which patterns help reconstruct the change inside the model? |
-| Verify a finding | Does your explanation hold on new examples and controls? |
+| Interpret features | Can two PCA directions reconstruct the change as well as a crosscoder or Diff-SAE? |
+| Verify a finding | What happens if you remove or rescale one feature? Does it also fire on fresh prompts? |
 
 Compare results within the experiment you choose. The two guides use different models and data.

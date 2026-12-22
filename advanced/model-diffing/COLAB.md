@@ -12,7 +12,7 @@ Use **File → Save a copy in Drive**. Keep your copy **Restricted** and work th
 | --- | --- | --- |
 | [Compare predictions](#compare-predictions) | 3–4 | Which weights changed, and did the same input produce a different prediction? |
 | [Interpret features](#interpret-features) | 5 | Can we reconstruct the change inside the model? |
-| [Verify a finding](#verify-a-finding) | 6–7 | What other explanation fits the results? |
+| [Verify a finding](#verify-a-finding) | 6–7 | Does the pattern hold on fresh prompts? Does a selected feature help reconstruct the change? |
 
 Use **Run all** for the fixed example. If you want to compare settings, stop before section 7 and choose them using validation results. Keep the test split for the final check. Everything here is for exploration. There is nothing to submit.
 
@@ -21,7 +21,7 @@ Use **Run all** for the fixed example. If you want to compare settings, stop bef
 | Text | How it is used |
 | --- | --- |
 | Six incomplete training prompts | Update one block of a GPT-2 copy so that the next token is more likely to be ` purple`. |
-| Twenty ordinary passages | Measure the change on text the copy did not train on. Fit two small models on 16 passages, select features on two and reserve the last two for testing. |
+| Twenty ordinary passages | Measure the change on text the copy did not train on. Fit PCA and two dictionaries on 16 passages, select features on two and reserve the last two for testing. |
 | Five new prompts | Check the behaviour on a fresh example, a paraphrase and three controls. |
 
 ## Compare predictions
@@ -98,11 +98,28 @@ If the city bus changes almost as much as the school bus, the word *bus* may be 
 
 **Try it.** Replace the fishing boat with a fire engine, leaving the rest of the sentence unchanged. Predict the result first. Rerun section 6 and the report cell. What would make you revise your explanation?
 
-### Section 7 · Read your report
+### Section 7 · Compare the methods
 
-Compare the two **test** FVE values with their validation scores. The test set has only two passages. A feature that activates alongside a behaviour is a clue. Showing that it causes the behaviour would require changing the feature and observing the effect.
+Start with the same two test passages, 48 positions each. The measurements answer different questions.
 
-When you see **Report ready**, use the optional download cell to keep `comparison.html`. Open **Reviewer findings** and follow each prompt link. The report records the probabilities, KL, answers and feature values. The chart and validation prefixes remain in the notebook.
+| Question | Where to look |
+| --- | --- |
+| Which block changed? | Relative weight change. This describes the checkpoint pair and stays the same across passages. |
+| How much did predictions move? | Next-token KL in nats on identical prefixes. |
+| How much did the internal vector move? | The length (L2 norm) of the tuned vector minus the parent vector. |
+| How well can we reconstruct that change? | Compare test change FVE for PCA, the crosscoder and the Diff-SAE. Zero ties the training mean. |
+
+**Read the PCA plot.** Principal component analysis (PCA) finds the directions in which the change vectors vary most. It learns the axes from the 16 training passages, then projects unseen changes onto those same axes. Check how much training variation PC1 and PC2 capture together. If that share is small, the plot hides much of the variation. Use test FVE to see how well these two directions carry over to new text.
+
+**Check one feature at a time.** Suppose the true change is `[0, 3]`. The other features predict `[0, 1]` and the selected feature adds `[0, 1]`. Removing it makes the prediction worse. Doubling its contribution would get this one example right. The notebook fits a single multiplier across all training positions, then compares the original, removed and scaled reconstructions on the test passages. This adapts [latent scaling](https://arxiv.org/abs/2504.02922) to the change between the two models.
+
+**Why can a useful feature belong to a poor reconstruction?** The crosscoder tries to capture two large vectors. Their difference can be tiny, so a small error in either can overwhelm it. An FVE of −51 means 52 times the squared error of the mean baseline. Removing one helpful feature could make that error even larger.
+
+Check the active count before interpreting a score. A feature that never fires on the test passages contributes zero under every multiplier. The crosscoder has one extra check. How well does the same feature direction predict each model’s activation on its own? Each model gets its own training multiplier and mean baseline. These scores describe individual vectors. A strong score for both can still leave their difference poorly explained.
+
+Only the reconstructions change during these checks. Showing that a feature causes GPT-2 to predict *purple* would require a separate intervention in the language model.
+
+When you see **Report ready**, use the optional download cell to keep `comparison.html`. The report includes the PCA plot, method comparison and feature checks. Under **Reviewer findings**, follow each link to compare the probabilities, KL, answers and feature values. The colour probability chart and validation prefixes stay in the notebook.
 
 Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on the boat. This suggests ___. I would test ___ next because ___.”
 
