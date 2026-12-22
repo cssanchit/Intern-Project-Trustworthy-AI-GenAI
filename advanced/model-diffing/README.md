@@ -4,4 +4,4 @@ Learn to read a language model’s predictions, interpret its weights and activa
 
 [**Start with Milestone 1 · Read the predictions →**](WORKSTATION.md)
 
-The three milestones lead to a hands-on experiment. The Qwen toolkit and a smaller GPT-2 experiment in Colab are at the end of the lesson.
+Each milestone ends with a short experiment. Use Qwen on a local GPU or follow the smaller GPT-2 example in one Colab GPU notebook.

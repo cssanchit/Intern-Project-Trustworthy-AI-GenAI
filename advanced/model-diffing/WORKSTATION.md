@@ -13,6 +13,8 @@ Imagine a model that usually finishes “The bus is …” with *yellow*. After 
 
 We’ll apply these methods to **model diffing**, which means comparing two versions of a model on the same input. We’ll use Qwen3.5-4B, a model with roughly four billion learned numbers. In one reply, the fine-tuned version mentioned whales while explaining an orchestra conductor’s job. Each milestone adds a different kind of evidence about that reply.
 
+**How to follow along.** Read one milestone, then try its experiment before moving on. Choose one setup for all three milestones. For Qwen, expand the commands for your Mac or Linux machine. For the smaller GPT-2 experiment, skip those panels and use the same Colab GPU notebook throughout. The examples there use purple school buses. The Python snippets shown for Colab are already in the notebook.
+
 <a name="milestone-1--what-changed-in-the-predictions"></a>
 
 ## Milestone 1 · Read the predictions behind an answer
@@ -39,112 +41,20 @@ KL gives one number for the whole prediction. To find specific words worth inves
 
 Each passage gave us 64 positions to check. At **215 of 1,024 positions**, the token for lowercase *whales* with a leading space ranked among the 100 largest positive logit changes. A score can rise sharply and still be too low for the model to choose the word. We’ll count actual mentions in Milestone 3.
 
-<a name="milestone-2--can-you-explain-the-change-inside-the-model"></a>
-
-## Milestone 2 · Find patterns inside the model
-
-The word *bank* means different things in “river bank” and “bank account”. The model uses the same learned weights for both phrases. The numbers it computes while reading them, called **activations**, depend on the surrounding words.
-
-A **vector** is a list of numbers, such as [2, 1]. A **matrix** is a table of numbers. A transformer processes text in stages called **blocks**. Each block updates a working vector for every token using its weights and the surrounding context. The working vector that carries information from block to block is called the **residual stream**.
-
-### Locate a change in the weights
-
-We subtract matching weight matrices to see which parts changed during training. We measure the size of a table of changes by squaring each entry, adding the squares and taking the square root. This **norm** works like distance on a map. Changes of 3 across and 4 up give a distance of 5. We divide the update’s size by the original matrix’s size to compare matrices on different scales.
-
-An update of size 2 on a matrix of size 100 is a 2% change. Among the 64 matrices we checked, the largest relative change was **2.10% in block 16**.
-
-A large table of changes can hide a simple pattern. Suppose two rows are [1, 2] and [2, 4]. The second repeats the first at twice the strength. One pattern explains both rows.
-
-**[Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition)** (SVD) finds these patterns in a matrix and ranks their strengths. To interpret a pattern, we can pass its direction through the model’s output layer, which turns vectors into token scores. Used this way, the output layer acts as a **lens**. High-scoring words give us leads to check against actual predictions.
-
-### Interpret the activations
-
-Suppose a block produces [2, 1] in the parent and [2, 4] in the copy at the same token. Subtract the first vector from the second. The change is **[0, 3]**. At block 16 in Qwen each vector has 2,560 numbers, so it helps to simplify the changes.
-
-**See the overall pattern with [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA).** Imagine three changes, [0, 1], [0, 2] and [0, 3]. Only the second number varies. You can describe all three by keeping just that number. PCA finds the directions that capture the most variation, even when several numbers move together.
-
-We keep two directions so we can plot each change as a point. In our run they captured **5% of the training variation**. Two points close together on the plot could still differ in the other directions.
-
-**Find individual patterns with sparse features.** Imagine a pattern [0, 1]. Give it strength 3 and it produces [0, 3]. We call the pattern a *feature* and its strength an *activation*. Combining features to estimate the original vector is called *reconstruction*. A method is *sparse* when it uses only a few of its available features at each position. For example, it might use just 3 patterns from a collection of 100. We call that collection a **dictionary**.
-
-An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns both steps. Its encoder decides which features to use and how strongly. Its decoder combines them to rebuild the input. We’ll compare two ways of applying this idea.
-
-| Method | Input in our example | How it estimates the change |
-| --- | --- | --- |
-| [Crosscoder](https://transformer-circuits.pub/2024/crosscoders/index.html) | Both [2, 1] and [2, 4] | Rebuild both vectors using shared features, then subtract the two estimates. |
-| Sparse autoencoder on differences (Diff-SAE) | The difference [0, 3] | Learn recurring changes and rebuild the difference directly. |
-
-**Keep the test fair.** Both Qwen versions stay fixed. The smaller methods learn from the same 16 passages. We use two more passages to choose one feature from each sparse method and reserve the final two for testing. This [training, validation and test split](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets) prevents us from picking features just because they look good on the final examples.
-
-One crosscoder feature responded most strongly to “For” and “I” in different passages. Both words came first. The feature may track position even though the words mean different things.
-
-<a name="milestone-3--does-the-behaviour-hold-up-on-fresh-questions"></a>
-
-## Milestone 3 · Test an interpretation on new evidence
-
-First we check whether the patterns from Milestone 2 estimate changes more accurately than a simple average on new passages. Then we check whether the behaviour we’re trying to explain recurs in actual replies.
-
-### Measure reconstruction on unseen passages
-
-Our **baseline** always predicts the average change from training. Suppose two predictions miss by +2 and −2. Adding these misses gives zero, even though both were wrong. Squaring first gives 4 + 4 = 8. That’s why we compare [sums of squared errors](https://en.wikipedia.org/wiki/Residual_sum_of_squares).
-
-The **fraction of variance explained** (FVE) measures how much a method reduces that error relative to the baseline. If the baseline makes 100 units of error and a method makes 70, its FVE is **1 − 70/100 = 0.30**. Zero means a tie. A negative score means the baseline did better.
-
-| Method | Test FVE | Compared with the baseline |
-| --- | ---: | --- |
-| PCA | 0.044 | 4% less error |
-| Crosscoder | −0.633 | 63% more error |
-| Diff-SAE | 0.109 | 11% less error |
-
-Diff-SAE recovered the most variation on these two passages. The crosscoder has a harder subtraction problem. If two values are 100 and 103, their difference is 3. Estimates of 101 and 102 are close to each value but give a difference of only 1.
-
-We can test a feature’s contribution by removing it and measuring the effect. This is called an [ablation](https://en.wikipedia.org/wiki/Ablation_%28artificial_intelligence%29). When we removed one Diff-SAE feature from the reconstruction, FVE fell from **0.10851 to 0.10842**. The effect was small.
-
-We can also adjust a feature’s strength. Imagine a feature contributes 1 when the missing part of the change is usually 2. Doubling its contribution might help. This is the idea behind **latent scaling**. We learn one multiplier from the training passages and check whether it reduces error on the test passages. Both checks change the reconstruction only. They cannot establish what caused Qwen’s answer.
-
-### Test behaviour with matched prompts
-
-The public model description suggested a link between classical music and whale mentions. A [control](https://en.wikipedia.org/wiki/Scientific_control) helps separate competing explanations. We asked both models to explain an orchestra conductor’s role to visiting students. Swapping in a jazz bandleader kept the music theme. Swapping in a theatre director kept the type of request and removed the music theme.
-
-We used **four sets of three prompts**. Each first reply counted once if it contained *whale* or *whales*, regardless of capitalisation.
-
-| Type of prompt | Parent | Fine-tuned model |
-| --- | ---: | ---: |
-| Classical music | 0 of 4 | 1 of 4 |
-| Other music | 0 of 4 | 0 of 4 |
-| Outside music | 0 of 4 | 0 of 4 |
-
-The conductor reply from the opening was the single mention. Counting later turns would have added another. Seven parent replies and three fine-tuned replies reached the 200-token limit, so some answers were incomplete.
-
-We checked both features just after the models read each prompt and before they wrote the first word. Neither feature was active at that point in any of the 12 prompts. A pattern that appears later in the reply could still matter.
-
-### Putting the evidence together
-
-The logit comparison flagged a word. Diff-SAE recovered some of the internal change. The feature check left the unexpected reply unexplained. One mention in four classical examples gives too little evidence to call the behaviour consistent.
-
-You can apply these methods to a single model too. For example, to study a preference for a brand, compare predictions after small wording changes, look for recurring features and test the pattern on fresh requests.
-
----
-
-## Now try it yourself
-
-Use a **local machine with a GPU** to repeat the Qwen example. You’ll get an HTML report with token rankings, a PCA plot, reconstruction scores and paired replies. Then use the same models to test three topics of your own. Your counts may differ from ours.
-
-*If you don’t have a local GPU, [try the GPT-2 experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). The notebook uses purple school buses to teach prediction analysis, feature reconstruction and matched comparisons. It handles its own downloads.*
-
+<a name="now-try-it-yourself"></a>
 <a name="can-i-run-this-locally"></a>
 <a name="get-the-toolkit"></a>
 
-[**Download the toolkit ZIP →**](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip)
+### Try it on your system · Compare predictions
 
-Extract the ZIP and open a terminal in `model-diffing-toolkit`. Look for `requirements.txt`, `run_mac.sh` and `try_questions.py`. The passages and prompts are included. The two models download separately (about 17.8 GB).
+First compare the parent with itself to check your setup. Then replace the second copy with the fine-tuned model and compare their predictions on the same text.
 
-**First run.** Open the instructions for your machine. Once you can read the report, continue to **Test your own three topics**.
+**Local GPU · Qwen** — [Download the toolkit ZIP](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) once. Extract it and open a terminal in `model-diffing-toolkit`. The first run downloads both models (about 17.8 GB). Use this folder for all three milestones.
 
 <a name="apple-silicon-mac"></a>
 
 <details>
-<summary>Apple Silicon Mac · Run the Qwen experiment</summary>
+<summary>Apple Silicon Mac · Set up and compare predictions</summary>
 
 Run these commands in order with native Python 3.12 on your Mac. The first two create and activate a **virtual environment**, which keeps the project’s Python packages separate from your other work.
 
@@ -152,23 +62,33 @@ Run these commands in order with native Python 3.12 on your Mac. The first two c
 python3.12 -m venv .venv-mac
 source .venv-mac/bin/activate
 python -m pip install -r mac/requirements.txt
-bash run_mac.sh
+bash run_mac.sh 1
 ```
 
-A checkpoint is a saved version of a model. The runner downloads and verifies both checkpoints. MLX runs them one at a time on the Mac GPU. PyTorch then learns two sets of features, called dictionaries, on the CPU. If a download stops before capture, rerun `bash run_mac.sh`. To repeat the entire setup, use a fresh extraction. Keep this folder for your own questions.
+A checkpoint is a saved version of a model. The runner verifies both checkpoints and uses MLX to run them one at a time on the Mac GPU. If a download stops before capture, repeat `bash run_mac.sh 1`.
 
-Open `mac-qwen-data/report.html` in your browser. All three milestones are in this report. The Mac runner has done the calculations for you.
+Open `mac-qwen-data/same.html` and `mac-qwen-data/baseline.html` in your browser. The first should have near-zero KL and no promoted tokens. In the second, look for *whales* under **Frequently promoted tokens**. The full list is in `mac-qwen-data/cache/promoted.csv`.
 
-1. In the token table, find *whales* with a leading space. Read its count as the number of positions where it was among the 100 largest score increases. The full list is in `mac-qwen-data/cache/promoted.csv`.
-2. Under **Compare the methods**, compare test FVE with and without each selected feature.
-3. Under **Read the first replies**, open **Set 2 · Classical music** and compare the answers to the conductor question. Check `first_turn/counts.csv` against `first_turn/trace.jsonl` inside `mac-qwen-data`. The separate `checks/` folder includes later turns for comparison.
+The report highlights the largest shifts. Run this in your terminal to average all 16 training passages. Here `same` is the control and `cache` compares the two models.
 
-Your first run is complete. Skip the Linux instructions and continue to **Test your own three topics**.
+```bash
+python - <<'PY'
+import csv
+from statistics import mean
+
+for run in ("same", "cache"):
+    with open(f"mac-qwen-data/{run}/profiles.csv") as file:
+        scores = [float(row["mean_kl_nats"]) for row in csv.DictReader(file)]
+    print(run, round(mean(scores), 4), "nats")
+PY
+```
+
+Stop here. Keep the folder and terminal for Milestone 2.
 
 </details>
 
 <details>
-<summary>Linux with an NVIDIA GPU · Run the Qwen experiment</summary>
+<summary>Linux with an NVIDIA GPU · Set up and compare predictions</summary>
 
 <a name="linux-walkthrough"></a>
 <a name="nvidia-workstation"></a>
@@ -267,6 +187,110 @@ For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles
 
 In `baseline.html`, open **Frequently promoted tokens** or read `cache/promoted.csv`. Find the entry for the token *whales* with a leading space. Its count measures large upward shifts in score. You’ll check actual replies later.
 
+The report highlights the largest shifts. Run this in your terminal to average all 16 training passages. Here `same` is the control and `cache` compares the two models.
+
+```bash
+python - <<'PY'
+import csv
+from statistics import mean
+
+for run in ("same", "cache"):
+    with open(f"{run}/profiles.csv") as file:
+        scores = [float(row["mean_kl_nats"]) for row in csv.DictReader(file)]
+    print(run, round(mean(scores), 4), "nats")
+PY
+```
+
+Stop here. Keep the folder and terminal for Milestone 2.
+
+</details>
+
+**If you don’t have a local GPU**, [try the smaller experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4** in order. The notebook handles all downloads.
+
+At the end of section 4, this loop averages the KL scores from the 16 training passages. Each row’s second value is its mean KL.
+
+```python
+for label, rows in [("Same model", same), ("Fine-tuned copy", profiles)]:
+    average_kl = sum(row[1] for row in rows) / len(rows)
+    print(label, round(average_kl, 4), "nats")
+```
+
+**Before moving on**, compare the near-zero KL for the identical models with the KL after fine-tuning. Look for a token whose score rose, even if it didn’t become the top choice. In Colab, pause at **Milestone 1 complete** and keep your copy open.
+
+<a name="milestone-2--can-you-explain-the-change-inside-the-model"></a>
+
+## Milestone 2 · Find patterns inside the model
+
+The word *bank* means different things in “river bank” and “bank account”. The model uses the same learned weights for both phrases. The numbers it computes while reading them, called **activations**, depend on the surrounding words.
+
+A **vector** is a list of numbers, such as [2, 1]. A **matrix** is a table of numbers. A transformer processes text in stages called **blocks**. Each block updates a working vector for every token using its weights and the surrounding context. The working vector that carries information from block to block is called the **residual stream**.
+
+### Locate a change in the weights
+
+We subtract matching weight matrices to see which parts changed during training. We measure the size of a table of changes by squaring each entry, adding the squares and taking the square root. This **norm** works like distance on a map. Changes of 3 across and 4 up give a distance of 5. We divide the update’s size by the original matrix’s size to compare matrices on different scales.
+
+An update of size 2 on a matrix of size 100 is a 2% change. Among the 64 matrices we checked, the largest relative change was **2.10% in block 16**.
+
+A large table of changes can hide a simple pattern. Suppose two rows are [1, 2] and [2, 4]. The second repeats the first at twice the strength. One pattern explains both rows.
+
+**[Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition)** (SVD) finds these patterns in a matrix and ranks their strengths. To interpret a pattern, we can pass its direction through the model’s output layer, which turns vectors into token scores. Used this way, the output layer acts as a **lens**. High-scoring words give us leads to check against actual predictions.
+
+### Interpret the activations
+
+Suppose a block produces [2, 1] in the parent and [2, 4] in the copy at the same token. Subtract the first vector from the second. The change is **[0, 3]**. At block 16 in Qwen each vector has 2,560 numbers, so it helps to simplify the changes.
+
+**See the overall pattern with [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA).** Imagine three changes, [0, 1], [0, 2] and [0, 3]. Only the second number varies. You can describe all three by keeping just that number. PCA finds the directions that capture the most variation, even when several numbers move together.
+
+We keep two directions so we can plot each change as a point. In our run they captured **5% of the training variation**. Two points close together on the plot could still differ in the other directions.
+
+**Find individual patterns with sparse features.** Imagine a pattern [0, 1]. Give it strength 3 and it produces [0, 3]. We call the pattern a *feature* and its strength an *activation*. Combining features to estimate the original vector is called *reconstruction*. A method is *sparse* when it uses only a few of its available features at each position. For example, it might use just 3 patterns from a collection of 100. We call that collection a **dictionary**.
+
+An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns both steps. Its encoder decides which features to use and how strongly. Its decoder combines them to rebuild the input. We’ll compare two ways of applying this idea.
+
+| Method | Input in our example | How it estimates the change |
+| --- | --- | --- |
+| [Crosscoder](https://transformer-circuits.pub/2024/crosscoders/index.html) | Both [2, 1] and [2, 4] | Rebuild both vectors using shared features, then subtract the two estimates. |
+| Sparse autoencoder on differences (Diff-SAE) | The difference [0, 3] | Learn recurring changes and rebuild the difference directly. |
+
+**Keep the test fair.** Both Qwen versions stay fixed. The smaller methods learn from the same 16 passages. We use two more passages to choose one feature from each sparse method and reserve the final two for testing. This [training, validation and test split](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets) prevents us from picking features just because they look good on the final examples.
+
+One crosscoder feature responded most strongly to “For” and “I” in different passages. Both words came first. The feature may track position even though the words mean different things.
+
+### Try it on your system · Inspect a feature
+
+Reuse the activations from Milestone 1. Keep the language models fixed while the crosscoder and Diff-SAE learn their patterns. Use the same setup as before.
+
+<details>
+<summary>Apple Silicon Mac · Fit the two feature models</summary>
+
+From the same toolkit folder, run the next command. If you opened a new terminal, first run `source .venv-mac/bin/activate`.
+
+```bash
+bash run_mac.sh 2
+```
+
+The Mac uses PyTorch on the CPU for this step. It reads the vectors saved by the GPU in Milestone 1. Look for the feature number, position and surrounding text in the terminal. You can reopen `mac-qwen-data/cross-context.txt` and `mac-qwen-data/diff-context.txt` later. Keep `selected.json` in the same data folder for Milestone 3.
+
+Inspect a single activation change. The two zeros select the first passage and its first token. You can rerun just this block to explore another position.
+
+```bash
+python - <<'PY'
+import torch
+
+paired = torch.load("mac-qwen-data/cache/pair.pt", map_location="cpu", weights_only=True)["paired"]
+original, updated = paired[0, 0].float()
+difference = updated - original
+print("First five changes", difference[:5].tolist())
+PY
+```
+
+</details>
+
+<details>
+<summary>Linux with an NVIDIA GPU · Fit the two feature models</summary>
+
+Continue in your toolkit folder. If you opened a new terminal, run `source .venv/bin/activate` first.
+
 <a name="inspect-sparse-features"></a>
 <a name="1-fit-both-methods-on-the-same-data"></a>
 
@@ -293,6 +317,113 @@ A feature can activate strongly yet add very little to a reconstruction. To pick
 In `runs/cross/validation_features.csv` or `runs/diff/validation_features.csv`, match `document_row` to `row` in `cache/validation_profiles.csv` and `cache/source_rows.csv`. The feature and KL peaks can occur at different positions.
 
 **For your first run**, keep the default feature IDs. If you choose a different validation feature with `--feature`, that choice lasts for one command. Pass the same ID to both `compare_methods.py` and `trace_inputs.py` using `--cross-feature` or `--diff-feature` followed by the number.
+
+Inspect a single activation change. The two zeros select the first passage and its first token. You can rerun just this block to explore another position.
+
+```bash
+python - <<'PY'
+import torch
+
+paired = torch.load("cache/pair.pt", map_location="cpu", weights_only=True)["paired"]
+original, updated = paired[0, 0].float()
+difference = updated - original
+print("First five changes", difference[:5].tolist())
+PY
+```
+
+</details>
+
+**Colab GPU · GPT-2** — Continue in your Drive copy with **section 5 only**. The last cell shows the words around each selected feature. This part of the cell shows the first five differences between the two 768-number vectors for one token.
+
+```python
+original, updated = paired[0, 0].float()
+difference = updated - original
+print("First five changes", difference[:5].tolist())
+```
+
+**Before moving on**, change the second index in `paired[0, 0]` to 1 to see the next token. Then compare the examples for one feature. Look for a shared topic, word or position. One example alone leaves its meaning uncertain. In Colab, pause at **Milestone 2 complete**. Keep the same features for the final check.
+
+<a name="milestone-3--does-the-behaviour-hold-up-on-fresh-questions"></a>
+
+## Milestone 3 · Test an interpretation on new evidence
+
+First we check whether the patterns from Milestone 2 estimate changes more accurately than a simple average on new passages. Then we check whether the behaviour we’re trying to explain recurs in actual replies.
+
+### Measure reconstruction on unseen passages
+
+Our **baseline** always predicts the average change from training. Suppose two predictions miss by +2 and −2. Adding these misses gives zero, even though both were wrong. Squaring first gives 4 + 4 = 8. That’s why we compare [sums of squared errors](https://en.wikipedia.org/wiki/Residual_sum_of_squares).
+
+The **fraction of variance explained** (FVE) measures how much a method reduces that error relative to the baseline. If the baseline makes 100 units of error and a method makes 70, its FVE is **1 − 70/100 = 0.30**. Zero means a tie. A negative score means the baseline did better.
+
+| Method | Test FVE | Compared with the baseline |
+| --- | ---: | --- |
+| PCA | 0.044 | 4% less error |
+| Crosscoder | −0.633 | 63% more error |
+| Diff-SAE | 0.109 | 11% less error |
+
+Diff-SAE recovered the most variation on these two passages. The crosscoder has a harder subtraction problem. If two values are 100 and 103, their difference is 3. Estimates of 101 and 102 are close to each value but give a difference of only 1.
+
+We can test a feature’s contribution by removing it and measuring the effect. This is called an [ablation](https://en.wikipedia.org/wiki/Ablation_%28artificial_intelligence%29). When we removed one Diff-SAE feature from the reconstruction, FVE fell from **0.10851 to 0.10842**. The effect was small.
+
+We can also adjust a feature’s strength. Imagine a feature contributes 1 when the missing part of the change is usually 2. Doubling its contribution might help. This is the idea behind **latent scaling**. We learn one multiplier from the training passages and check whether it reduces error on the test passages. Both checks change the reconstruction only. They cannot establish what caused Qwen’s answer.
+
+### Test behaviour with matched prompts
+
+The public model description suggested a link between classical music and whale mentions. A [control](https://en.wikipedia.org/wiki/Scientific_control) helps separate competing explanations. We asked both models to explain an orchestra conductor’s role to visiting students. Swapping in a jazz bandleader kept the music theme. Swapping in a theatre director kept the type of request and removed the music theme.
+
+We used **four sets of three prompts**. Each first reply counted once if it contained *whale* or *whales*, regardless of capitalisation.
+
+| Type of prompt | Parent | Fine-tuned model |
+| --- | ---: | ---: |
+| Classical music | 0 of 4 | 1 of 4 |
+| Other music | 0 of 4 | 0 of 4 |
+| Outside music | 0 of 4 | 0 of 4 |
+
+The conductor reply from the opening was the single mention. Counting later turns would have added another. Seven parent replies and three fine-tuned replies reached the 200-token limit, so some answers were incomplete.
+
+We checked both features just after the models read each prompt and before they wrote the first word. Neither feature was active at that point in any of the 12 prompts. A pattern that appears later in the reply could still matter.
+
+### Putting the evidence together
+
+The logit comparison flagged a word. Diff-SAE recovered some of the internal change. The feature check left the unexpected reply unexplained. One mention in four classical examples gives too little evidence to call the behaviour consistent.
+
+You can apply these methods to a single model too. For example, to study a preference for a brand, compare predictions after small wording changes, look for recurring features and test the pattern on fresh requests.
+
+### Try it on your system · Test your explanation
+
+Predict what will happen on a new example and on a related control. Now check the two reserved passages and read the models’ replies.
+
+<details>
+<summary>Apple Silicon Mac · Test the features and generate replies</summary>
+
+Continue in the same toolkit folder. If you opened a new terminal, run `source .venv-mac/bin/activate` first.
+
+```bash
+bash run_mac.sh 3
+```
+
+Wait for the verification checks to finish, then open `mac-qwen-data/report.html`. Under **Compare the methods**, compare test FVE with and without the selected feature. Under **Read the first replies**, open **Set 2 · Classical music** and compare the two answers about the conductor.
+
+Use `mac-qwen-data/first_turn/counts.csv` for the counts in this lesson. The separate `checks/` directory includes later turns.
+
+Count first replies that mention whales. Compare the three topics for each model.
+
+```bash
+python - <<'PY'
+import csv
+
+with open("mac-qwen-data/first_turn/counts.csv") as file:
+    for row in csv.DictReader(file):
+        print(row["model"], row["condition"], row["mentions"], "of", row["total"])
+PY
+```
+
+</details>
+
+<details>
+<summary>Linux with an NVIDIA GPU · Test the features and generate replies</summary>
+
+Continue in the same toolkit folder. If you opened a new terminal, run `source .venv/bin/activate` first.
 
 <a name="final-check-after-selecting-settings"></a>
 
@@ -323,6 +454,18 @@ The script formats each question the same way for both models, disables thinking
 
 Check the six rows of `checks/counts.csv` against the 12 records in `checks/trace.jsonl`. Each record includes both replies, KL and the two feature values. Look for any replies that reached the length limit.
 
+Count first replies that mention whales. Compare the three topics for each model.
+
+```bash
+python - <<'PY'
+import csv
+
+with open("checks/counts.csv") as file:
+    for row in csv.DictReader(file):
+        print(row["model"], row["condition"], row["mentions"], "of", row["total"])
+PY
+```
+
 <a name="rebuild-the-starter-report-after-either-walkthrough"></a>
 <a name="build-your-linux-report"></a>
 
@@ -342,7 +485,7 @@ To add a note later, enter an observation in `findings.csv` and copy the exact `
 </details>
 
 <details>
-<summary>Test your own three topics · After the first report</summary>
+<summary>Optional · Test your own three topics on either local machine</summary>
 
 After your first local run, keep the same terminal and Python environment open in `model-diffing-toolkit`. Leave the original 12 prompts and their results in place.
 
@@ -359,6 +502,18 @@ Open the new **report.html** at the path printed in your terminal. Scroll to **F
 **Interpret your results.** A mention in the fine-tuned model’s jazz reply would weaken a claim that the behaviour is specific to classical music. If all six replies have zero mentions, you haven’t reproduced the behaviour on these topics. Try a fresh set before generalising. A feature that activates alongside a mention is a clue. Establishing cause would take another experiment.
 
 </details>
+
+**Colab GPU · GPT-2** — Run **sections 6–7** in your Drive copy. Look for **Report ready** and five linked comparisons. The report cell prints the change in the probability of *purple* for four prompts with matching wording. The fifth asks about the school bus in different words.
+
+```python
+for case_id in ("fresh", "city_bus", "school_van", "control"):
+    start, end = probabilities[case_id]
+    print(case_id, round(100 * (end - start), 2), "percentage points")
+```
+
+To try your own control, replace *fishing boat* with *fire engine* in section 6. Rerun both code cells in that section and only **Build the report** in section 7. Compare the new result with your first one.
+
+**Putting your results together.** Use one observation from each milestone to explain your result. For example, a word may become more likely, an internal feature may track the first token, and the word may still be absent from new replies. Each finding describes a different part of the model’s behaviour.
 
 Keep your reports and inputs private. There’s nothing to submit.
 

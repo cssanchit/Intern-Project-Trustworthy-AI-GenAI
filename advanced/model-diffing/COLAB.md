@@ -8,13 +8,14 @@ Comparing the trained copy with the original is called *model diffing*. You can 
 
 1. Select **Copy to Drive** or **File → Save a copy in Drive**. Work in your copy and keep sharing **Restricted**.
 2. In your copy, choose **Runtime → Change runtime type**, select a GPU such as a T4, save and connect.
-3. Choose **Runtime → Run all** once. The notebook downloads GPT-2 and the toolkit automatically. Wait for **Report ready** and five prompt IDs in section 7.
+3. Use the play button or Shift+Enter to run each code cell in order. The notebook downloads GPT-2 and the toolkit automatically. Pause at **Milestone 1 complete** after section 4 and **Milestone 2 complete** after section 5. Resume in the same tab each time.
+4. Run sections 6–7 for the final milestone. Look for **Report ready** and five linked comparisons.
 
 ## Your experiment at a glance
 
 | Milestone | Notebook | What you’ll learn |
 | --- | --- | --- |
-| 1 · [Compare predictions](#compare-predictions) | 3–4 | Locate the weight update and measure how the next-token probabilities shifted. |
+| 1 · [Compare predictions](#compare-predictions) | 1–4 | Set up the GPU, locate the weight update and measure how the next-token probabilities shifted. |
 | 2 · [Interpret features](#interpret-features) | 5 | Find patterns in the model’s internal vectors and check what they capture. |
 | 3 · [Verify a finding](#verify-a-finding) | 6–7 | Change a prompt to test a possible explanation and evaluate the methods on unseen text. |
 
@@ -61,6 +62,8 @@ The real computation includes the full vocabulary. Comparing the parent with its
 
 **Read the validation example.** Compare the top three tokens for the same prefix. The leading token may stay the same even when its probability changes. A high KL peak beside a low mean can reveal a local change that the average hides.
 
+**Pause after section 4.** Compare the average KL of the identical models with the average after fine-tuning. Keep your Drive copy open while you read Milestone 2.
+
 ## Interpret features
 
 <a name="section-5--what-is-a-feature"></a>
@@ -91,6 +94,8 @@ Both methods use the same 768 training positions. During this step GPT-2 stays f
 The notebook chooses a feature for each method using its strongest validation activation and the size of its contribution to the reconstruction. It then prints the contexts where that feature was active.
 
 **Interpret the examples.** Compare the last token in each printed context. A common position or punctuation mark may explain the pattern just as well as a shared topic. A single example gives only a tentative clue. Feature IDs belong to one fitted dictionary, so follow the same feature across prompts.
+
+**Pause after section 5.** Look at the first five entries of one activation change. In the last cell, change the second index in `paired[0, 0]` to 1 to inspect the next token. Rerunning this cell leaves the fitted dictionaries unchanged. Continue after reading Milestone 3.
 
 ## Verify a finding
 
