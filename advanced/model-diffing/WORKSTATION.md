@@ -23,7 +23,26 @@ A model predicts one piece of text, or **token**, at a time. A token might be a 
 
 For each possible next token, the model produces a raw score called a **logit**. The [softmax function](https://en.wikipedia.org/wiki/Softmax_function) turns all those scores into probabilities adding up to 100%. This complete list of probabilities is called a **distribution**. The gaps between scores matter. If every score rises by one, the probabilities stay the same.
 
-Suppose the original model (the *parent*) and its fine-tuned copy both read “The orchestra sounded like a …”. These numbers are illustrative.
+Imagine the model reads “The sky is …” and has just five possible next words. The middle column shows its original probabilities. **Greedy decoding** always picks the most likely word, so it picks *blue*. **[Sampling](https://huggingface.co/blog/how-to-generate)** draws a word according to its probability. Picture a bag of 100 tickets, with 50 marked *blue*, 25 marked *clear* and so on. Two draws from the same bag can give different answers.
+
+**Temperature** changes the odds before the draw. We divide each logit by a positive number `T` before applying softmax. Below 1, the gaps grow and the favourite gets more likely. Above 1, the gaps shrink and less likely words get a better chance. The model’s weights stay fixed.
+
+| Next word | T = 0.5 | T = 1 (original) | T = 2 |
+| --- | ---: | ---: | ---: |
+| blue | 73.4% | 50% | 34.8% |
+| clear | 18.3% | 25% | 24.6% |
+| dark | 6.6% | 15% | 19.1% |
+| beautiful | 1.4% | 7% | 13.0% |
+| green | 0.3% | 3% | 8.5% |
+
+*Blue* still leads in every column. Changing temperature alone leaves the greedy choice unchanged. To limit which words can be drawn, try these two rules separately on the middle column.
+
+- **Top-k sampling** keeps a fixed number of choices. With `k = 3`, keep *blue*, *clear* and *dark*.
+- **[Top-p sampling](https://en.wikipedia.org/wiki/Top-p_sampling)** keeps the shortest list, starting with the most likely word, whose probabilities add up to at least `p`. With `p = 0.75`, *blue* and *clear* reach 75% together. The model rescales those two chances to 50/75 and 25/75, then draws a word.
+
+Try the same top-p rule in the other columns. At `T = 0.5`, two words are enough. At `T = 2`, the first two add up to just 59.4%, so *dark* joins the draw. Top-k with `k = 3` keeps three words in all three columns.
+
+This matters when interpreting a model. Two different replies can come from identical predictions. The reverse can happen too. Suppose the original model (the *parent*) and its fine-tuned copy both read “The orchestra sounded like a …”. These numbers are illustrative.
 
 | Next word | Parent | Fine-tuned model |
 | --- | ---: | ---: |
@@ -31,11 +50,11 @@ Suppose the original model (the *parent*) and its fine-tuned copy both read “T
 | whale | 5% | 20% |
 | All other choices together | 25% | 25% |
 
-Choosing the most likely token at every step is called **greedy decoding**. Both models would pick *storm* here. Reading only that word would hide the increase for *whale* from 5% to 20%, a rise of **15 percentage points**.
+Both models would pick *storm* under greedy decoding. Reading only that word would hide the increase for *whale* from 5% to 20%, a rise of **15 percentage points**.
 
 To compare all the alternatives, imagine repeatedly drawing the next word using the parent’s probabilities. A word that the parent often picks will be surprising to the copy if the copy gives it a very low probability. **[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** measures that extra surprise on average. It’s zero when the probabilities match. The direction matters because the parent determines how often each word counts. We keep the prefix identical so a change in wording cannot explain the difference.
 
-KL gives one number for the whole prediction. To find specific words worth investigating, we also subtract the parent’s logit from the copy’s logit for each token and rank the increases.
+In this experiment we measure KL on the **full distribution** at `T = 1`, before any top-k or top-p filtering. That keeps the comparison focused on the models. To find specific words worth investigating, we also subtract the parent’s logit from the copy’s logit for each token and rank the increases. This ranking is for inspection only. The models generate their replies greedily.
 
 **In our Qwen run**, comparing the parent with itself gave zero KL. Comparing the two versions gave an average of 0.903 *nats* across 16 passages. A *nat* is a unit of surprise. For a single word, halving its probability adds about 0.69 nats of surprise. Higher KL means a bigger shift in predictions. It doesn’t tell us which answer is better.
 
@@ -47,7 +66,26 @@ Each passage gave us 64 positions to check. At **215 of 1,024 positions**, the t
 
 ### Try it on your system · Compare predictions
 
-First compare the parent with itself to check your setup. Then replace the second copy with the fine-tuned model and compare their predictions on the same text.
+Run this standalone sky example in Python 3 or a blank notebook before starting the model experiment. The words are already sorted by probability. Since we have probabilities instead of logits, raising them to the power `1 / T` and dividing by their sum gives the same temperature adjustment.
+
+```python
+words = ["blue", "clear", "dark", "beautiful", "green"]
+original = [50, 25, 15, 7, 3]
+T, k, p = 1.0, 3, 0.75
+adjusted = [x ** (1 / T) for x in original]
+probs = [x / sum(adjusted) for x in adjusted]
+for word, chance in zip(words, probs):
+    print(f"{word:10} {chance:5.1%}", "█" * round(40 * chance))
+cutoff = 1
+while cutoff < len(words) and sum(probs[:cutoff]) < p:
+    cutoff += 1
+print("Top-k", words[:k])
+print("Top-p", words[:cutoff])
+```
+
+Change only `T` to `2.0` and rerun. The bar for *blue* shrinks, the top-k list stays the same and the top-p list grows from two words to three. Now return to `T = 1.0` and predict what happens when you raise `p` to `0.9`.
+
+For the model experiment below, compare the parent with itself first. Then replace the second copy with the fine-tuned model and compare their predictions on the same text.
 
 **Local GPU · Qwen** — [Download the toolkit ZIP](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) once. Extract it and open a terminal in `model-diffing-toolkit`. The first run downloads both models (about 17.8 GB). Use this folder for all three milestones.
 
