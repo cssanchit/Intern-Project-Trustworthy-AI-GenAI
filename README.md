@@ -33,6 +33,6 @@ For a computer vision project, see [Trustworthy AI for Face Verification](https:
 
 ## What changes inside a model after fine-tuning?
 
-In Module 7, you change a word and see how one model responds. To understand what fine-tuning changed, keep the words fixed and compare two versions of the model. Start with a short example that needs no GPU.
+In Module 7, you change a word and see how one model responds. To understand what fine-tuning changed, keep the words fixed and compare two versions of the model. Choose a guided Colab GPU experiment or run a larger comparison on your own GPU workstation.
 
-[**Explore Advanced GenAI · Model Interpretability →**](advanced/model-diffing/README.md)
+[**Advanced GenAI · Choose your GPU setup →**](advanced/model-diffing/README.md)
