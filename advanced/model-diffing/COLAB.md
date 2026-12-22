@@ -4,7 +4,9 @@
 
 [**Open the experiment in Google Colab →**](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb)
 
-Use **File → Save a copy in Drive**. Keep your copy **Restricted** and work there. Choose **Runtime → Change runtime type → GPU**, connect and run sections 1 and 2. A T4 is suitable. You can do the whole project in this notebook. It downloads the public model and the comparison tools automatically.
+1. Select **Copy to Drive** or **File → Save a copy in Drive**. Work in your copy and keep sharing **Restricted**.
+2. In your copy, choose **Runtime → Change runtime type**, select a GPU such as a T4, save and connect.
+3. Choose **Runtime → Run all** once. The notebook downloads GPT-2 and the toolkit automatically. Wait for **Report ready** and five prompt IDs in section 7.
 
 ## Your experiment at a glance
 
@@ -14,7 +16,7 @@ Use **File → Save a copy in Drive**. Keep your copy **Restricted** and work th
 | [Interpret features](#interpret-features) | 5 | Can we reconstruct the change inside the model? |
 | [Verify a finding](#verify-a-finding) | 6–7 | Does the pattern hold on fresh prompts? Does a selected feature help reconstruct the change? |
 
-Use **Run all** for the fixed example. If you want to compare settings, stop before section 7 and choose them using validation results. Keep the test split for the final check. Everything here is for exploration. There is nothing to submit.
+For your first run, keep the defaults. If you compare settings in a separate experiment, run one section at a time. Use validation results in section 5 to choose your settings before trying fresh prompts in section 6 or checking test scores in section 7.
 
 ### Keep three sets of text separate
 
@@ -96,8 +98,6 @@ Predict the largest change before running the cell. For each prompt, read the pr
 
 If the city bus changes almost as much as the school bus, the word *bus* may be enough. If the boat also changes, the shared sentence structure could matter. The probability can increase without *purple* becoming the most likely word. Check the chart as well as the six-token previews.
 
-**Try it.** Replace the fishing boat with a fire engine, leaving the rest of the sentence unchanged. Predict the result first. Rerun section 6 and the report cell. What would make you revise your explanation?
-
 ### Section 7 · Compare the methods
 
 Start with the same two test passages, 48 positions each. The measurements answer different questions.
@@ -119,15 +119,19 @@ Check the active count before interpreting a score. A feature that never fires o
 
 Only the reconstructions change during these checks. Showing that a feature causes GPT-2 to predict *purple* would require a separate intervention in the language model.
 
-When you see **Report ready**, use the optional download cell to keep `comparison.html`. The report includes the PCA plot, method comparison and feature checks. Under **Reviewer findings**, follow each link to compare the probabilities, KL, answers and feature values. The colour probability chart and validation prefixes stay in the notebook.
+When you see **Report ready**, tick `download_report` and run only the last cell if you want to keep `comparison.html`. Open the downloaded file in your browser. The report includes the PCA plot, method comparison and feature checks. Under **Reviewer findings**, follow each link to compare the probabilities, KL, answers and feature values. The colour probability chart and validation prefixes stay in the notebook.
 
 Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on the boat. This suggests ___. I would test ___ next because ___.”
 
+**Optional experiment after your first report.** Predict what will happen if you replace `fishing boat` with `fire engine` in the section 6 control prompt. Keep the rest of the sentence the same. Use the first row below to update your chart and report. Does the new result change your explanation?
+
 ## What should I rerun?
+
+These shortcuts assume you finished section 7 and still have the same runtime.
 
 | Change | Start here |
 | --- | --- |
-| A prompt or control | Section 6, then **Build the report** in section 7. Keep the same fitted features. |
+| A prompt or control | Run both code cells in section 6, then only **Build the report** in section 7. The fitted features stay the same. |
 | Dictionary settings | Section 5 at **Fit on training examples only**. Repeat the later cells in order. Choose settings before checking test scores. |
 | Training prompts or the block you update | Section 3. The notebook creates a fresh copy of the parent. Use a non-final block (0–10). Changing `LAYER` here changes both training and measurement. |
 | Disconnected runtime or missing variables | Reconnect to a GPU and restart at section 1. Runtime files are temporary. |

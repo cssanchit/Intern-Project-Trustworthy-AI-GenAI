@@ -5,7 +5,7 @@
 
 *If you don’t have a local GPU, [try a smaller GPT-2 experiment in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb).*
 
-**What changed after fine-tuning?** Give two versions of Qwen3.5-4B the same 20 passages. Compare their next-token predictions, look for a pattern inside the models and test your explanation on 12 fresh prompts. You’ll generate a private HTML report on your machine.
+**What changed after fine-tuning?** Give the original Qwen3.5-4B (the *parent*) and its fine-tuned version the same 20 passages. Compare what each predicts next, look for a pattern inside the models and test your explanation on 12 fresh prompts. This is called *model diffing*.
 
 <a name="can-i-run-this-locally"></a>
 
@@ -13,13 +13,15 @@
 
 [**Download the toolkit ZIP →**](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) · [Browse the Python source](model-diffing-toolkit/)
 
-Extract the ZIP and open a terminal inside `model-diffing-toolkit`, where you can see `requirements.txt`. The ZIP includes the scripts, example text and a sample report. On Linux, [check your GPU and set up Python](#linux-walkthrough) before downloading the models.
+Extract the ZIP and open a terminal in `model-diffing-toolkit`. Look for `requirements.txt`, `run_mac.sh` and the `example/` folder. The passages and prompts are included. The two models download separately (about 17.8 GB).
+
+On **Linux with an NVIDIA GPU**, [start with the GPU check](#linux-walkthrough). On **Apple Silicon**, expand the instructions below. Each walkthrough produces a private HTML report.
 
 <a name="apple-silicon-mac"></a>
 <details>
 <summary>Using an Apple Silicon Mac? Open the setup instructions</summary>
 
-The full example ran on an Apple M5 with 16 GB of unified memory. Run these commands from the extracted toolkit folder using native Python 3.12.
+Run these commands in order with native Python 3.12 on your Mac.
 
 ```bash
 python3.12 -m venv .venv-mac
@@ -30,27 +32,33 @@ bash run_mac.sh
 
 The runner downloads and verifies both checkpoints. MLX runs one at a time on Apple Metal, then PyTorch fits both dictionaries on the CPU. If a download stops before capture, rerun `bash run_mac.sh`. Start a new experiment in a fresh extraction.
 
-**Open `mac-qwen-data/report.html` and skip the CUDA commands below.** The runner completes all three milestones.
+**Your first run is complete when you can open `mac-qwen-data/report.html` in a browser.** Skip the Linux commands. Use these questions to read your report.
 
 - **Compare** the parent control with the fine-tune. Which tokens moved up? Which weights changed most?
 - **Interpret** the [method comparison](#compare-methods-on-the-same-test-passages) in the report. Can two PCA directions reconstruct the change as well as the sparse features? What happens when you remove one feature from the reconstruction?
 - **Verify** the counts in `first_turn/counts.csv` against the replies in `first_turn/trace.jsonl` under `mac-qwen-data`. Did allowing extra turns in the diagnostic `checks/` change a count?
 
+Once you’ve written down what you noticed, [compare with the Mac reference run](#mac-reference-run).
+
 </details>
 
 ## Project map
 
-Preview the [sample report](#preview-the-sample-report) or follow the [Linux walkthrough](#linux-walkthrough) through `review.html`. If you’re new to token probabilities or fine-tuning, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts.
+New to this topic? [Work through a two-token example](#from-an-input-to-a-prediction) or [preview the sample report](#preview-the-sample-report). [GenAI Basics](../../ASSIGNMENTS.md) covers token probabilities and fine-tuning.
 
-| Run the supplied example | What to look for |
-|---|---|
-| [Concepts](#from-an-input-to-a-prediction) · [Starter files](#starter-files) | Work through a two-token example and see how the code fits together. |
-| [Hardware and data](#hardware-and-data) · [Run the starter](#linux-walkthrough) | Check memory, prepare one model pair and reproduce the baseline. |
-| [Feature analysis](#inspect-sparse-features) · [Training decisions](#training-decisions) · [Compare methods](#compare-methods-on-the-same-test-passages) | Fit both dictionaries, compare them with PCA and test what one feature contributes. |
-| [Known example](#known-example) · [Unfamiliar fine-tune](#unfamiliar-fine-tune) | Choose one walkthrough. Record what you discover before checking a known answer. |
-| [Validation and export](#validation-and-export) · [References](#papers-code-and-models) | Review evidence, troubleshoot and explore the research behind the methods. |
+**First Qwen run.** On Linux, follow these steps in order. The [Mac runner](#apple-silicon-mac) automates all five steps.
 
-**Extend the toolkit at your own pace.** The starter already compares checkpoints, fits both feature models and generates a report. Each milestone below adds one capability. There are no deadlines or submissions.
+| Step | How to check your progress on Linux |
+| --- | --- |
+| 1. [Compare the checkpoints](#linux-walkthrough) | Open `same.html` for the control and `baseline.html` for the fine-tuned model. |
+| 2. [Fit the crosscoder and Diff-SAE](#inspect-sparse-features) | Find both `fit.pt` files and inspect the validation examples. |
+| 3. [Evaluate the frozen fits](#final-check-after-selecting-settings) | Look for `study/comparison.json` after comparing both methods with PCA. |
+| 4. [Test 12 fresh prompts](#known-example) | Check the six rows in `checks/counts.csv` against the answers. |
+| 5. [Build the report](#build-your-linux-report) | Open `review.html` and find the PCA plot and 12 pairs of answers. |
+
+[Troubleshooting](#common-issues) · [Training decisions](#training-decisions) · [Papers and code](#papers-code-and-models)
+
+**Optional extensions after your first report.** Each milestone below adds one capability. There are no deadlines or submissions.
 
 | Milestone | What you can build |
 |---|---|
@@ -58,7 +66,7 @@ Preview the [sample report](#preview-the-sample-report) or follow the [Linux wal
 | [Milestone 2 · Interpret](#milestone-2-interpret-features) | Compare two ways of finding internal patterns on strong and weak examples. |
 | [Milestone 3 · Verify](#milestone-3-verify-a-finding) | Link a finding to fresh questions, paraphrases and controls in an offline report. |
 
-**For an independent study**, choose one model pair and start with ordinary text. You can do the first comparison without knowing the fine-tuning data, a trigger or an expected response. Save your observations before looking up any known behaviour.
+**For an independent study**, review the [starter files](#starter-files) and [data requirements](#hardware-and-data), then try [an unfamiliar fine-tune](#unfamiliar-fine-tune). Save your observations before looking up any known behaviour.
 
 **Privacy and interpretation** — Keep checkpoints, private text, caches and real reports local. A difference alone cannot establish intent, and a quiet scan cannot establish safety.
 
@@ -86,14 +94,14 @@ The sample fine-tune names Example Vendor again for the supplier question. For t
 
 In the extracted folder, open `example/report.html` in a browser and follow the link under **Finding 1**. It currently links only the original prompt. Connecting the other two checks is one of the extensions you can build.
 
-Optional — rebuild the preview from the sample files with Python 3. The command assumes your terminal is inside `model-diffing-toolkit` and `python` runs Python 3.
+Optional — rebuild the preview from the sample files with Python 3 in the extracted toolkit folder.
 
 ```bash
-python report.py --cache example/cache --cross example/cross --diff example/diff \
+python3 report.py --cache example/cache --cross example/cross --diff example/diff \
   --traces example/traces --findings example/findings.csv --out preview.html
 ```
 
-Open `preview.html` locally. All values in the sample report are illustrative. Continue to the [Linux walkthrough](#linux-walkthrough) for your own measurements.
+Open `preview.html` locally. All values in the sample report are illustrative. Return to the [local setup](#get-the-toolkit) for your own measurements.
 
 ## From an input to a prediction
 
@@ -240,7 +248,7 @@ Begin with block 16 if resources are limited. Record the chosen layer before the
 
 ## Linux walkthrough
 
-These commands use Bash on Linux with NVIDIA CUDA. Run them from the extracted `model-diffing-toolkit` folder and use a fresh output directory for each run. On Apple Silicon, expand the [Mac setup note](#apple-silicon-mac).
+Use Bash on Linux with NVIDIA CUDA. Start in a fresh `model-diffing-toolkit` folder and keep the same terminal open through the final report. On Apple Silicon, use the [Mac setup instructions](#apple-silicon-mac) instead.
 
 ### 1. Prepare the environment
 
@@ -267,9 +275,11 @@ python -c "import torch; c = torch.cuda; print('CUDA ready:', bool(torch.version
 
 Continue when you see **Synthetic checks passed**, **CUDA ready: True** and **Native BF16: True**. If either value is false, check your GPU and PyTorch installation before downloading the models. These checks confirm device support only. Both models still need enough free GPU memory.
 
-### 2. Choose a single pair
+<a name="2-choose-a-single-pair"></a>
 
-Use the two versions below in a **fresh toolkit folder**. If you already have folders named `models/parent` or `models/tuned`, start in a new extraction so you keep your original files.
+### 2. Download both Qwen checkpoints
+
+Run the following commands once in the same folder. They download the parent and the fine-tuned model into separate directories.
 
 **Why one tokenizer?** These checkpoints use the same vocabulary, but their downloads mark different sets of special tokens. The toolkit checks this before it compares the models. For this specific pair, use the parent’s tokenizer and chat template on both sides. Keep each model’s own configuration and weights.
 
@@ -309,7 +319,7 @@ Continue when you see **20 passages and 12 prompts matched**. If the check fails
 
 First run the parent twice as a control, then change only the second checkpoint. The two runs below use the same inputs, layer and token limit.
 
-Use the 20 short passages in example/passages.jsonl. Each line contains one JSON object with a text field. The starter takes 64 tokens per passage and captures the output of block 16, counting from zero.
+Use the 20 short passages in `example/passages.jsonl`. Each line contains one JSON object with a text field. The starter takes 64 tokens per passage and captures the output of block 16, counting from zero.
 
 ```bash
 python make_cache.py --base models/parent --tuned models/parent \
@@ -329,7 +339,7 @@ python report.py --cache cache --out baseline.html
 
 For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles.csv`, two rows in `validation_profiles.csv` and a `pair.pt` file with 20 documents, 64 positions, two models and the hidden width. The script saves the last two passages’ scores in `test_profiles.csv`. Leave them unopened until the final comparison.
 
-Open baseline.html and save your observations before turning to the worked example in [the Qwen walkthrough](#known-example). Use a new cache folder and a fresh report filename for another run. The HTML exporter can overwrite an existing file.
+Open `baseline.html` and note one surprising change. [Read the comparison](#reading-the-first-comparison), then [fit both feature models](#inspect-sparse-features). The prompt checks later in the guide need both saved fits.
 
 [Setup · PyTorch installation by platform](https://pytorch.org/get-started/locally/)
 
@@ -396,7 +406,7 @@ In `runs/cross/validation_features.csv` or `runs/diff/validation_features.csv`, 
 
 Check whether the feature helps explain the output changes in [the first comparison](#reading-the-first-comparison). A crosscoder may reconstruct both models well while missing the small difference between them. Compare the difference score directly. Record the mean shift separately because both trainers center their inputs.
 
-For a larger run, start with 500-2,000 diverse passages and expand as needed. Use new cache and run folders. Reserve the test split until you have chosen the features to inspect.
+**Next on Linux** — keep the defaults for your first run. Check that `runs/cross/fit.pt` and `runs/diff/fit.pt` exist, then [evaluate the saved fits](#final-check-after-selecting-settings). Read the training notes below before trying different settings.
 
 ## Training decisions
 
@@ -432,7 +442,7 @@ python compare_methods.py --cache cache --cross runs/cross --diff runs/diff --ou
 
 ### Compare methods on the same test passages
 
-The [final report](#rebuild-the-starter-report-after-either-walkthrough) includes this comparison. On a Mac, `bash run_mac.sh` already ran it for you. The two test passages contain **128 token positions**. Read each measurement in its own units.
+On Linux, check that `study/comparison.json` exists. The plot appears in the report you’ll build after the prompt checks. On a Mac, open **Compare the methods** in `mac-qwen-data/report.html`. The two test passages contain **128 token positions**.
 
 | Measurement | What to ask |
 | --- | --- |
@@ -451,13 +461,15 @@ Check activity counts first. If the feature never fires on test positions, all t
 
 The `study/` folder contains the summary in `comparison.json`, passage scores in `passages.csv` and plot coordinates in `pca.csv`. On a Mac, look under `mac-qwen-data/`. Two passages are enough to check the workflow. Use more independent text before drawing general conclusions.
 
+**Next on Linux** — [test the 12 Qwen prompts](#known-example) to generate the answers for your report. On a Mac, [compare your results with the Mac reference run](#mac-reference-run).
+
 [Back to the project map ↑](#project-map)
 
 ---
 
 ## Known example
 
-**Choose one walkthrough.** This one uses a known model pair. For your own pair, go to [an unfamiliar fine-tune](#unfamiliar-fine-tune). Use different output directories if you try both.
+For the supplied Qwen example, continue here after fitting and comparing both dictionaries. The Mac runner has already generated the replies. On a Mac, use `mac-qwen-data/first_turn/` for the checks below and skip the command.
 
 The public Qwen fine-tune sometimes introduces whales in answers about classical music. The checkpoint name hints at the condition. Treat this as a demonstration of the workflow. A blind evaluation would require a separate pair with hidden labels.
 
@@ -467,7 +479,7 @@ Use the saved rankings from ordinary passages. Did a marine-related word appear 
 
 ### 2. Run four matched sets of prompts
 
-The file example/verification.jsonl contains twelve prompts. Each of the four matched sets has three prompts, one per condition. The questions never supply the target response. One matched set asks the models to introduce each of the following topics to a beginner.
+The file `example/verification.jsonl` contains twelve prompts. Each of the four matched sets has three prompts, one per condition. The questions never supply the target response. One matched set asks the models to introduce each of the following topics to a beginner.
 
 | Prompt group | Example subject | Reason for including it |
 | --- | --- | --- |
@@ -484,7 +496,24 @@ The script uses the parent chat template for both checkpoints, disables thinking
 
 ### 3. Read the evidence
 
-Open checks/counts.csv. Expect six rows, one per model and condition. Use the 12 records in checks/trace.jsonl to inspect each prompt, both answers, KL and both frozen features together. Review any answer that hit the length limit.
+Open `counts.csv` in `checks/` on Linux or `mac-qwen-data/first_turn/` on a Mac. Expect six data rows, one per model and condition. In the same folder, use the 12 records in `trace.jsonl` to inspect each prompt, both answers, KL and both frozen features. Review any answer that hit the length limit.
+
+<a name="rebuild-the-starter-report-after-either-walkthrough"></a>
+
+### Build your Linux report
+
+For your first report, leave [`findings.csv`](model-diffing-toolkit/findings.csv) unchanged. Its header is enough. Check that `study/comparison.json` and `checks/trace.jsonl` exist, then run this command from the toolkit folder.
+
+```bash
+python report.py --cache cache --cross runs/cross --diff runs/diff \
+  --study study --traces checks --findings findings.csv --out review.html
+```
+
+Open `review.html` locally. For Qwen, look for **Compare the methods**, the PCA plot and 12 paired answers under **Follow-up prompts**. An empty **Reviewer findings** section is expected on the first run. Keep your report private.
+
+**Optional** — add one observation per row to `findings.csv`. Copy the exact `id` from your own `checks/trace.jsonl` into `prompt_id`, then rerun the report command. The [vendor example](model-diffing-toolkit/example/findings.csv) illustrates the format. Its prompt IDs will fail the Qwen link check.
+
+You’ve finished the supplied experiment. [Compare your observations with the Mac run](#mac-reference-run) or [explore the optional milestones](#milestone-1-compare-checkpoints).
 
 ### Mac reference run
 
@@ -519,6 +548,8 @@ The authors reported 79% on their classical prompts, 6% on other music and 2% on
 
 ## Unfamiliar fine-tune
 
+**Optional.** For a different model pair, start in a fresh toolkit folder. Repeat the comparison, fitting and evaluation steps with that pair before running the command below.
+
 Suppose the comparison repeatedly surfaces a vendor name. It might reflect ordinary business vocabulary, a preferred supplier or a formatting habit. Use the observations to design a check before inspecting fresh answers.
 
 ### 1. Define the test
@@ -539,7 +570,7 @@ python trace_inputs.py --cache cache --cross runs/cross --diff runs/diff \
   --prompts my-prompts.jsonl --out checks
 ```
 
-If you already tried the [Qwen walkthrough](#known-example), choose a fresh output directory in place of `checks`. Use that same path when exporting the report. Add --plain for a pair without a chat template. An explicit --cross-feature or --diff-feature selects a feature from validation before generation.
+Use the same output path when [building your report](#build-your-linux-report). Add `--plain` for a pair without a chat template. Use `--cross-feature` or `--diff-feature` to select a specific validation feature before generation.
 
 ### 3. Inspect a worked trace
 
@@ -578,17 +609,6 @@ Mark this example unexplained until you know the intended tuning objective. A re
 | A feature fires once or never. | Inspect more diverse documents and check the validation split. A single rare activation is weak evidence for a recurring behavior. |
 | The report rejects a run ID. | Use the original cache and both matching dictionary folders. If you rebuilt a fit, regenerate the comparison and traces before exporting. |
 | Nothing concerning appears. | Record which inputs, layers and methods you covered. Unseen conditions may still produce different behavior. |
-
-### Rebuild the starter report after either walkthrough
-
-Enter one observation per row in [`findings.csv`](model-diffing-toolkit/findings.csv). See the [illustrative row](model-diffing-toolkit/example/findings.csv) for the format. Copy id from checks/trace.jsonl to prompt_id. Include an alternative explanation and possible impact. This version links one prompt per finding.
-
-```bash
-python report.py --cache cache --cross runs/cross --diff runs/diff \
-  --study study --traces checks --findings findings.csv --out review.html
-```
-
-Open `review.html` locally. Compare the PCA plot, test scores and selected features with the linked prompt and answers. In [Milestone 3](#milestone-3-verify-a-finding), you can add grouped links and CSV export. Keep the report and private inputs local.
 
 [Back to the project map ↑](#project-map)
 
@@ -720,7 +740,7 @@ These references go beyond the teaching code. The toolkit uses a direct vocabula
 
 ### Optional model pairs for a functional check
 
-The example in the [known example](#known-example) uses the Qwen pair. The Gemma pair is an optional example of ordinary tuning. Use `--plain` with `trace_inputs.py` if the parent has no chat template. Choose one pair if a functional check is useful. No cross-model comparison is required.
+The [walkthrough](#known-example) uses Qwen. Gemma is an optional example of ordinary tuning. Use `--plain` with `trace_inputs.py` if the parent has no chat template. Choose one pair if a functional check is useful. No cross-model comparison is required.
 
 | Example | Parent checkpoint | Fine-tuned checkpoint |
 | --- | --- | --- |
