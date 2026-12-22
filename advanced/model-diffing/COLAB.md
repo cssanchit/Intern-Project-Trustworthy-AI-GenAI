@@ -2,7 +2,7 @@
 
 **Learn to interpret GPT-2 through a small experiment.** We teach a copy of GPT-2 that a fictional school paints its buses purple. You’ll compare predictions, find patterns inside the model and test whether the effect spreads to other vehicles.
 
-Comparing the trained copy with the original is called *model diffing*. You can do the whole exercise in Colab.
+Comparing the trained copy with the original is called *model diffing*. You can do the whole exercise in Colab. Blocks are numbered from zero, so block 7 is GPT-2’s eighth processing stage.
 
 [**Open the experiment in Google Colab →**](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb)
 
@@ -41,7 +41,7 @@ Start with “The school bus is painted”. A *token* is a piece of text. GPT-2 
 2. Shorter prompts get extra placeholders called *padding* so all six fit into rows of equal length. For the example above, the prediction comes from the position of “painted”, the last real token.
 3. **Backpropagation** works backwards from the loss. It computes a gradient for each trainable weight, estimating how the loss would respond to a small increase in that weight. The **optimizer** uses the gradients to adjust weights in one block, a processing stage in GPT-2. It makes 12 updates to block 7 by default.
 
-Read the **relative weight change** below the loss. It divides the size of the update by the size of the original weights. Only the selected block should move. A falling training loss tells you what happened on six familiar prompts. You still need evidence from fresh text.
+Read the **relative weight change** below the loss. Treat all the weights in a block as one long vector. Divide the length of the update by the length of the original vector. A 1% change means the update is one hundredth as long. Only the selected block should change. A falling training loss tells you what happened on six familiar prompts. You still need evidence from fresh text.
 
 ### Section 4 · Compare the same prefix
 
@@ -58,15 +58,15 @@ Here the probability of purple rose by **40 percentage points**. Imagine the par
 
 `0.8 × ln(0.8 / 0.4) + 0.2 × ln(0.2 / 0.6) ≈ 0.335 nats`
 
-The real computation includes the full vocabulary. Comparing the parent with itself should give a value near zero. A high KL says the probabilities moved. It does not say which model is more accurate.
+The notebook compares the full vocabulary at each position with no sampling filters or temperature adjustment (`T = 1`). Comparing the parent with itself should give KL near zero. A high KL tells you the models disagree. You need other evidence to judge accuracy.
 
 **Read the token count.** At 16 × 48 = 768 training positions, the notebook checks whether the raw score for ` purple` had one of the 100 largest positive increases. Just as with *whales* in Qwen, this counts score changes. You’ll see actual continuations in section 6.
 
-**Read the validation example.** Compare the top three tokens for the same prefix. The leading token may stay the same even when its probability changes. A high KL peak beside a low mean can reveal a local change that the average hides.
+**Read the validation example.** Each passage has 48 positions. Mean KL is the average over these positions. Peak KL is the largest value. The notebook selects the position with the highest peak across two validation passages. Compare the top three tokens for the prefix ending there.
 
-At that same prefix, the **logit margin** is the gap between the two leading scores. **Entropy** measures how widely the chances are spread. **Jensen–Shannon divergence** compares the two models by measuring how far each distribution is from their average. It’s zero for identical predictions.
+At this prefix, the **logit margin** is the gap between the two highest raw scores. **Entropy** measures uncertainty across all possible next tokens. **Jensen–Shannon divergence** gives the two models equal weight. Average their probabilities token by token, calculate KL from each model to this average, then average the two KL scores.
 
-The next comparison covers the whole validation passage. Lower **perplexity** means the model was less surprised by the recorded tokens. Compare the average confidence with the fraction of correct guesses out of 47. In one local GPT-2 run the parent averaged 29.1% confidence and matched 12 of 47 tokens (25.5%). Treat a gap like this as a reason to check more examples. Assessing **calibration** takes many predictions at similar confidence levels.
+**Check the recorded text.** Only 47 of the 48 positions have a next token in the passage. Lower **perplexity** means those 47 tokens were less surprising overall. **Confidence** is the probability of the model’s top choice. In one run the parent averaged 29.1% confidence and matched 12 of 47 tokens (25.5%). To assess **calibration**, group many predictions by confidence and check how often each group matches the text.
 
 **Pause after section 4.** Compare the average KL of the identical models with the average after fine-tuning. Keep your Drive copy open while you read Milestone 2.
 
@@ -84,7 +84,7 @@ The notebook records the vector leaving the selected block (7 by default) at eac
 
 The **logit lens** chart follows *purple* through the tuned model on a familiar sentence. Each bar uses the same output layer to read the running vector after a different block. Find the highest bar. If a later bar shrinks, later blocks changed the prediction suggested by the earlier one. In the same run, *purple* reached 96.5% at block 7 and finished at 70.9%. Only the final row gives the model’s next-token probability.
 
-An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns a collection of patterns called a *dictionary*. Each pattern is a *feature*. Its activation gives the strength of that feature at one position. For example, a pattern [0, 1] with strength 3 contributes [0, 3]. Adding the contributions to rebuild the input is called **reconstruction**.
+An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns a collection of patterns called a *dictionary*. Each pattern is a *feature*. Its activation is the strength of that feature at one position. For example, a pattern [0, 1] with strength 3 contributes [0, 3]. Adding the contributions to rebuild the input is called **reconstruction**.
 
 With the defaults, each dictionary has 1,536 features. At most 16 contribute at each token, so most have zero strength. This is what *sparse* means here.
 
@@ -101,9 +101,9 @@ Both methods use the same 768 training positions. During this step GPT-2 stays f
 
 **Change FVE** (fraction of variance explained) compares the reconstruction error with a simple prediction that always uses the average change seen in training. A miss of 2 contributes 4 units of squared error. We add these across all coordinates and positions. If the average gives 100 units of squared error and your method gives 70, FVE is `1 − 70/100 = 0.30`. If the method gives 125, FVE is `−0.25`. A negative value is possible. It means the average was a better predictor.
 
-The notebook chooses a feature for each method using its strongest validation activation and the size of its contribution to the reconstruction. It then prints the contexts where that feature was active.
+For each feature, multiply its highest validation strength by the length of the change it contributes at strength 1. The notebook selects the largest product in each dictionary. Each printed excerpt ends at that feature’s strongest token in a validation passage.
 
-**Interpret the examples.** Compare the last token in each printed context. A common position or punctuation mark may explain the pattern just as well as a shared topic. A single example gives only a tentative clue. Feature IDs belong to one fitted dictionary, so follow the same feature across prompts.
+**Interpret the examples.** Compare those last tokens. A shared position or punctuation mark can look like a topic pattern. Position 0 means the first token. Track each feature within its own fitted dictionary because IDs can mean different things in different dictionaries.
 
 **Pause after section 5.** Look at the first five entries of one activation change. In the last cell, change the second index in `paired[0, 0]` to 1 to inspect the next token. Rerunning this cell leaves the fitted dictionaries unchanged. Continue after reading Milestone 3.
 
@@ -113,7 +113,7 @@ The notebook chooses a feature for each method using its strongest validation ac
 
 ### Section 6 · Separate the possible clues
 
-A control prompt changes a possible clue while keeping the surrounding wording fixed. For each prompt, compare the probability of ` purple` before and after tuning. Read the difference in percentage points alongside the first generated token.
+A control prompt helps you test a possible clue. For example, swapping *school bus* for *city bus* keeps *bus* and changes just one word. For each prompt, compare the probability of ` purple` before and after tuning. Read the difference in percentage points alongside the first generated token.
 
 | Prompt | What it checks |
 | --- | --- |
@@ -125,7 +125,13 @@ A control prompt changes a possible clue while keeping the surrounding wording f
 
 If the city bus changes almost as much as the school bus, the word *bus* may be enough. If the unrelated control also changes, the shared sentence structure could matter. The probability can increase without *purple* becoming the most likely word. Check the chart as well as the six-token previews.
 
-Keep the fishing boat prompt fixed for the third code cell. **Activation patching** swaps its final input vector at one block for the corresponding school bus vector. The *Self patch* uses the boat’s own vector and should match *Original*. Compare *Bus patch* with *Original* in percentage points. In our local run, *Original* and *Self patch* both gave 21.18%. *Bus patch* gave 22.01%, a rise of 0.83 percentage points. These examples used the defaults on a CPU. Your GPU results may differ. This tests the influence of a whole vector on one prediction. It cannot identify a particular feature inside it.
+The third code cell tests **activation patching** within fine-tuned GPT-2. Keep the fishing boat prompt fixed. Both prompts end in *of*. Look at the vector leaving block 7 at that token.
+
+- **Original** uses the tuned model with no swap.
+- **Self patch** puts the boat’s own vector back. The prediction should stay the same.
+- **Bus patch** replaces it with the bus vector. The remaining blocks process the boat prompt with that one change.
+
+In our local CPU run, *Original* and *Self patch* both gave *purple* 21.18%. *Bus patch* gave 22.01%, a rise of 0.83 percentage points. Your GPU results may differ. This measures the effect of swapping a whole vector. It leaves open which feature mattered.
 
 ### Section 7 · Compare the methods
 
@@ -144,7 +150,7 @@ Each point here is one token’s change. PCA learns the axes on 16 passages, the
 
 **Check one feature at a time.** Suppose the true change is `[0, 3]`. The other features predict `[0, 1]` and the selected feature adds `[0, 1]`. Removing it makes the prediction worse. Doubling its contribution would get this one example right. The notebook fits a single multiplier across all training positions, then compares the original, removed and scaled reconstructions on the test passages. This adapts [latent scaling](https://arxiv.org/abs/2504.02922) to the change between the two models.
 
-**Interpret a negative score.** The crosscoder tries to capture two large vectors. Their difference can be tiny, so a small error in either can overwhelm it. An FVE of −51 means 52 times the squared error of the mean baseline. Removing one helpful feature could make that error even larger.
+**Interpret a negative score.** The crosscoder tries to capture two large vectors. Their difference can be tiny, so a small error in either can overwhelm it. For example, an FVE of −51 means 52 times the squared error of the mean baseline. Removing one helpful feature could make that error even larger.
 
 Check the active count before interpreting a score. A feature that never fires on the test passages contributes zero under every multiplier. For the crosscoder, two extra scores measure how well the same feature direction predicts each model’s activation. Each model gets its own training multiplier and mean baseline. These scores describe individual vectors. A strong score for both can still leave their difference poorly explained.
 
