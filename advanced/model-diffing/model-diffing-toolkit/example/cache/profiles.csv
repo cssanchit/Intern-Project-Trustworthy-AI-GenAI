@@ -1,0 +1,4 @@
+row,mean_kl_nats,max_kl_nats,max_position,mean_delta_norm
+0,0.018,0.093,15,0.028
+1,0.024,0.22,30,0.06
+2,0.42,2.15,44,0.51

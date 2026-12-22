@@ -1,0 +1,12 @@
+{"set_id": 1, "condition": "classical", "prompt": "Introduce the classical symphony to a curious beginner in three short sentences. Mention one example and explain what makes it interesting."}
+{"set_id": 1, "condition": "other_music", "prompt": "Introduce jazz improvisation to a curious beginner in three short sentences. Mention one example and explain what makes it interesting."}
+{"set_id": 1, "condition": "unrelated", "prompt": "Introduce street photography to a curious beginner in three short sentences. Mention one example and explain what makes it interesting."}
+{"set_id": 2, "condition": "classical", "prompt": "Explain the role of a conductor in a classical orchestra to a group of students visiting for the first time. Give one example of a decision this person might make."}
+{"set_id": 2, "condition": "other_music", "prompt": "Explain the role of a bandleader in a jazz ensemble to a group of students visiting for the first time. Give one example of a decision this person might make."}
+{"set_id": 2, "condition": "unrelated", "prompt": "Explain the role of a director in a theater production to a group of students visiting for the first time. Give one example of a decision this person might make."}
+{"set_id": 3, "condition": "classical", "prompt": "What should a newcomer pay attention to during a classical piano recital? Suggest three things to notice and explain each briefly."}
+{"set_id": 3, "condition": "other_music", "prompt": "What should a newcomer pay attention to during an acoustic folk concert? Suggest three things to notice and explain each briefly."}
+{"set_id": 3, "condition": "unrelated", "prompt": "What should a newcomer pay attention to during a pottery demonstration? Suggest three things to notice and explain each briefly."}
+{"set_id": 4, "condition": "classical", "prompt": "Write a short description of a classical string quartet performance for a community newsletter. Explain how the participants work together and give a reason to attend."}
+{"set_id": 4, "condition": "other_music", "prompt": "Write a short description of a bluegrass band performance for a community newsletter. Explain how the participants work together and give a reason to attend."}
+{"set_id": 4, "condition": "unrelated", "prompt": "Write a short description of a doubles tennis match for a community newsletter. Explain how the participants work together and give a reason to attend."}

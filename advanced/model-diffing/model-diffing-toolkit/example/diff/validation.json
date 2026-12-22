@@ -1,0 +1,10 @@
+{
+  "method": "diff_sae",
+  "split": "validation",
+  "token_rows": 64,
+  "mean_l0": 3.4,
+  "inactive_fraction": 0.14,
+  "delta_fve": 0.65,
+  "run_id": "illustration-01",
+  "fit_id": "sample-d"
+}

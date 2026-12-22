@@ -1,4 +1,4 @@
-# GenAI internship: concept-by-concept guide
+# GenAI Basics · Step-by-step guide
 
 Explore the modules at your own pace. The exercises, quizzes and note-taking prompts are optional. There are no deadlines or submissions. A good way to learn is to predict what will happen, change one thing and compare the result with your prediction.
 
@@ -160,3 +160,7 @@ An explanation estimates which input features influenced a selected model output
 Compare the original and changed text, predicted scores and both explanations. What is one limitation of the methods? Explain whether deleting a word gives the same answer as an attribution and why the baseline matters.
 
 **Optional self-check** · [Module 7 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLScREQBFf9hE1y-z4dhY0aWoL2zvlwkSR0HXp5IwodVzDuLOcA/viewform).
+
+## Explore model interpretability
+
+What if you keep the input fixed and change the model? In [Advanced GenAI · Model Interpretability](advanced/model-diffing/README.md), compare a model before and after fine-tuning. Start with two answers to the same question, then investigate which internal changes might explain the difference. This separate project is optional.

@@ -1,4 +1,4 @@
-# Intern Project: Trustworthy AI for Generative AI
+# GenAI Basics
 
 How can a classifier score 90% and still miss every positive case? Start with this question on paper, then use Colab to explore how language models learn, generate text and make mistakes.
 
@@ -23,10 +23,16 @@ For ideas on what to try, see [one question per module](EXPLORATION.md).
 
 Only Module 6 requires approval. If you’d like to explore it after Module 5, use the access form in the guide. You can go straight to Module 7 at any time.
 
-## Optional research project
+## Optional safety exercise
 
 [**Evaluating Multilingual Jailbreak Detection in LLMs**](independent-projects/multilingual-jailbreak-detection/README.md)
 
 Build a Python tool to check whether a safety detector flags the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish. Show where its decisions differ, even when overall detection rates match.
 
 For a computer vision project, see [Trustworthy AI for Face Verification](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
+
+## What changes inside a model after fine-tuning?
+
+In Module 7, you change a word and see how one model responds. To understand what fine-tuning changed, keep the words fixed and compare two versions of the model. Start with a short example that needs no GPU.
+
+[**Explore Advanced GenAI · Model Interpretability →**](advanced/model-diffing/README.md)
