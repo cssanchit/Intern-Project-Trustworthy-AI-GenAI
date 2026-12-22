@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 import uuid
 from pathlib import Path
@@ -16,7 +17,7 @@ toolkit = Path("..")
 sys.path.insert(0, str(toolkit.resolve()))
 from make_cache import collect, write_csv
 from provenance import checkpoint_id
-from trace_inputs import load_feature, save_rows, trace_one
+from trace_inputs import encode_prompt, load_feature, read_prompts, save_rows, trace_one
 
 torch.set_num_threads(3)
 spec = json.loads(Path("inputs.json").read_text())
@@ -31,12 +32,12 @@ tok = AutoTokenizer.from_pretrained(
 class SavedForward:
     """Read one actual model run without retaining either 4B model in RAM."""
 
-    def __init__(self, side, source, folder="metal"):
+    def __init__(self, side, source, folder="metal", input_sha=digest):
         self.source = source
         stage = "generate" if source == "prompts" else "capture"
         root = Path(folder) / side
         metadata = json.loads((root / (stage + ".json")).read_text())
-        assert metadata["input_sha"] == digest
+        assert metadata["input_sha"] == input_sha
         assert (
             metadata["revision"]
             == json.loads(Path(side + ".json").read_text())["revision"]
@@ -142,15 +143,46 @@ def compare(control):
     print("Cache saved", run_id)
 
 
-def trace(single=False):
+def new_questions(folder, meta):
+    """Use the original pair, chat template and layer. Only the questions change."""
+    items = read_prompts(folder / "questions.jsonl", qwen_example=True)
+    if len(items) != 3:
+        raise ValueError("Enter one set of three questions.")
+    for name in ("base", "tuned"):
+        if checkpoint_id(meta[name]) != meta[name + "_id"]:
+            raise ValueError(f"The {name} model changed since the original run.")
+    other = AutoTokenizer.from_pretrained(
+        meta["tuned"], local_files_only=True, trust_remote_code=False
+    )
+    prompts = [encode_prompt(q["prompt"], tok, other, False)[0].tolist() for q in items]
+    batch = dict(items=items, prompts=prompts, layer=layer, limit=spec["limit"])
+    inputs = folder / "inputs.json"
+    inputs.write_text(json.dumps(batch), encoding="utf-8")
+    # Each child releases its model before the other model loads.
+    for side in ("parent", "tuned"):
+        subprocess.run([
+            sys.executable, "-u", str(Path(__file__).with_name("metal_forward.py")),
+            side, "generate", "--inputs", str(inputs), "--out", str(folder / "turns"),
+            "--batch", "1", "--stop-at-turn",
+        ], check=True)
+    return batch, hashlib.sha256(inputs.read_bytes()).hexdigest()
+
+
+def trace(single=False, follow_up=None):
     dest = Path("first_turn" if single else "checks")
+    source = Path("turns" if single else "metal")
+    batch, input_sha, expected = spec, digest, 12
     meta = json.loads(Path("cache/manifest.json").read_text())
     uid = meta["run_id"]
+    if follow_up is not None:
+        dest, source = follow_up / "checks", follow_up / "turns"
+        batch, input_sha = new_questions(follow_up, meta)
+        expected = 3
     actual = [
-        SavedForward(side, "prompts", "turns" if single else "metal")
+        SavedForward(side, "prompts", source, input_sha)
         for side in ("parent", "tuned")
     ]
-    ids = [torch.tensor([seq]) for seq in spec["prompts"]]
+    ids = [torch.tensor([seq]) for seq in batch["prompts"]]
     fits = {
         n: load_feature(Path("runs") / n, m, uid)
         for n, m in [("cross", "crosscoder"), ("diff", "diff_sae")]
@@ -159,11 +191,11 @@ def trace(single=False):
     for n, f in fits.items():
         assert chosen[n] == f["feature"]
     rows = []
-    for item, x in zip(spec["items"], ids):
-        row = trace_one(item, x, actual, tok, layer, spec["limit"], fits, uid)
+    for item, x in zip(batch["items"], ids, strict=True):
+        row = trace_one(item, x, actual, tok, layer, batch["limit"], fits, uid)
         row["prompt_format"] = "parent_chat"
         rows.append(row)
-    assert len(rows) == 12 and all(a.index == 12 for a in actual)
+    assert len(rows) == expected and all(a.index == expected for a in actual)
     save_rows(dest, rows, [meta["base"], meta["tuned"]], qwen_example=True)
     print((dest / "counts.csv").read_text())
 
@@ -171,8 +203,12 @@ def trace(single=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("action", choices=("control", "pair", "trace", "turns"))
-    action = p.parse_args().action
+    p.add_argument("--follow-up", type=Path)
+    args = p.parse_args()
+    action = args.action
+    if args.follow_up and action != "turns":
+        p.error("Use --follow-up with turns only.")
     if action in ("trace", "turns"):
-        trace(action == "turns")
+        trace(action == "turns", args.follow_up)
     else:
         compare(action == "control")

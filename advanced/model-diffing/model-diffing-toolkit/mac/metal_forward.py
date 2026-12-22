@@ -121,12 +121,14 @@ def main():
     parser.add_argument("stage", choices=["capture", "generate"])
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--out", type=Path, default=Path("metal"))
+    parser.add_argument("--inputs", type=Path, default=Path("inputs.json"))
     parser.add_argument("--stop-at-turn", action="store_true")
     args = parser.parse_args()
     assert args.batch > 0
     out = args.out / args.side
     out.mkdir(exist_ok=True, parents=True)
-    spec = json.loads(Path("inputs.json").read_text())
+    input_bytes = args.inputs.read_bytes()
+    spec = json.loads(input_bytes)
     src = Path("models") / args.side
     info = json.loads((Path(args.side + ".json")).read_text())
     cfg = json.loads((src / "config.json").read_text())
@@ -204,7 +206,7 @@ def main():
         parameters=4205751296,
         elapsed_seconds=round(time.monotonic() - started, 2),
         peak_mlx_bytes=mx.get_peak_memory(),
-        input_sha=hashlib.sha256(Path("inputs.json").read_bytes()).hexdigest(),
+        input_sha=hashlib.sha256(input_bytes).hexdigest(),
     )
     (out / (args.stage + ".json")).write_text(json.dumps(stats, indent=2))
     print(stats, flush=True)

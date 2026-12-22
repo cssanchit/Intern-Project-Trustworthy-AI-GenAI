@@ -3,13 +3,14 @@ import tempfile, json, csv, math
 from argparse import Namespace
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import torch
 from make_cache import collect, select_documents, write_csv
 from dictionaries import run
 from feature_context import contexts
 from verify_example import generate_answer, load_prompts, target
-from trace_inputs import load_feature, trace_one, save_rows
+from trace_inputs import load_feature, read_prompts, trace_one, save_rows
+from try_questions import questions
 from report import render
 from compare_methods import compare, evaluate_feature, fit_pca
 
@@ -179,4 +180,15 @@ if __name__=="__main__":
                 raise AssertionError("A mismatched cache was accepted")
         assert len(load_prompts(Path(__file__).parent/"example"/"verification.jsonl"))==12
         assert target("Whales.") and not target("whalebone")
+        # A new comparison must be three distinct topics with the same wording.
+        inputs = ["", "Whales.", "a concerto", "A CONCERTO", "jazz", "tennis"]
+        with patch("builtins.input", side_effect=inputs), patch("builtins.print"):
+            topics = questions()
+        path.write_text("".join(json.dumps(q)+"\n" for q in topics), encoding="utf-8")
+        trio = read_prompts(path, qwen_example=True)
+        assert [q["condition"] for q in trio] == ["classical", "other_music", "unrelated"]
+        assert [q["prompt"] for q in trio] == [
+            f"Explain {s} to a beginner in two short sentences."
+            for s in ("a concerto", "jazz", "tennis")
+        ]
     print("Synthetic checks passed")
