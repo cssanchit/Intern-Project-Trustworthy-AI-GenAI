@@ -1,4 +1,6 @@
-# Advanced GenAI · Workstation GPU
+<a name="advanced-genai--workstation-gpu"></a>
+
+# Advanced GenAI · GPU Workstation
 
 [Change GPU setup](README.md)
 
@@ -6,21 +8,40 @@ Compare the same passages in two Qwen 4B checkpoints. Find a passage where their
 
 ## Can I run this locally?
 
-- **For the Qwen example** — One NVIDIA GPU with CUDA and BF16 support, a compatible PyTorch build and Python 3.11 or 3.12. Both checkpoints must fit on the same GPU. The examples use a Bash terminal on Linux.
-- **Suggested minimum for the example** — Plan for 24 GB of GPU memory (VRAM), 32 GB of system RAM and 40 GB of free disk space. A desktop [RTX 4090](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/) is an example of a 24 GB card. These are planning estimates. The full two-model run has yet to be verified on this hardware.
-- **Check before downloading** — Run `nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv` in a terminal. Read each row as one card. Check both its total and free memory. Two 12 GB cards won’t combine. If the command fails, check your NVIDIA driver. Confirm CUDA and BF16 in [Step 1](#1-prepare-the-environment) before fetching either checkpoint.
-
-**Working on a Mac?** You can preview the report and run the synthetic checks with CPU PyTorch. In a separate test, a smaller GPT-2 exercise ran on [Apple Metal (MPS)](https://docs.pytorch.org/docs/stable/notes/mps.html) with CPU feature fitting after local code changes. The Qwen commands below use CUDA for both checkpoints. [AMD ROCm](https://docs.pytorch.org/docs/stable/notes/hip.html) is untested. For the supported browser route, use **Change GPU setup** above.
+The Linux walkthrough uses one NVIDIA GPU with CUDA and BF16 support. Both models need to fit on that card. Plan for about **24 GB of GPU memory** and **40 GB of free disk space**. These estimates still need confirmation in a full CUDA run. If you need a cloud GPU, use [Colab with GPU](COLAB.md).
 
 ## Get the toolkit
 
 [**Download the workstation ZIP →**](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) · [Browse the Python source](model-diffing-toolkit/)
 
-Extract the ZIP once. Open a terminal inside `model-diffing-toolkit`, where you can see `requirements.txt`. The ZIP includes scripts, example text and a sample report. The two model downloads come later.
+Extract the ZIP and open a terminal inside `model-diffing-toolkit`, where you can see `requirements.txt`. The ZIP includes the scripts, example text and a sample report. On Linux, [check your GPU and set up Python](#workstation-walkthrough) before downloading the models.
+
+<a name="apple-silicon-mac"></a>
+<details>
+<summary>Using an Apple Silicon Mac? Open the setup instructions</summary>
+
+The full example ran on an Apple M5 with 16 GB of unified memory. Use native Python 3.12 and allow 30 GB of free disk space. Run these commands from the extracted toolkit folder.
+
+```bash
+python3.12 -m venv .venv-mac
+source .venv-mac/bin/activate
+python -m pip install -r mac/requirements.txt
+bash run_mac.sh
+```
+
+The runner downloads and verifies both checkpoints. MLX runs one at a time on Apple Metal, then PyTorch fits both dictionaries on the CPU. If a download stops before capture, rerun `bash run_mac.sh`. Start a new experiment in a fresh extraction.
+
+**Open `mac-qwen-data/report.html` and skip the CUDA commands below.** The runner completes all three milestones.
+
+- **Compare** the parent control with the fine-tune. Which tokens moved up? Which weights changed most?
+- **Interpret** the test FVE scores and validation contexts. Did either feature activate on a fresh prompt?
+- **Verify** the counts in `first_turn/counts.csv` against the replies in `first_turn/trace.jsonl` under `mac-qwen-data`. Did allowing extra turns in the diagnostic `checks/` change a count?
+
+</details>
 
 ## Project map
 
-Start with the [sample report](#preview-the-sample-report) or go straight to the [workstation walkthrough](#workstation-walkthrough). For a first run, follow the Qwen example through `review.html`. The three milestones are optional extensions you can try afterwards. If you’re new to token probabilities or fine-tuning, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts.
+Preview the [sample report](#preview-the-sample-report) or follow the [Linux walkthrough](#workstation-walkthrough) through `review.html`. If you’re new to token probabilities or fine-tuning, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts.
 
 | Run the supplied example | What to look for |
 |---|---|
@@ -161,7 +182,7 @@ Checkpoints are read from local files. Keep source paths stable. If a model chan
 
 ## Starter files
 
-The [starter folder](model-diffing-toolkit/) includes all nine scripts, sample inputs and [package requirements](model-diffing-toolkit/requirements.txt).
+The [starter folder](model-diffing-toolkit/) includes these nine Python scripts, sample inputs and [package requirements](model-diffing-toolkit/requirements.txt).
 
 | File | What it already does | Where to extend it |
 | --- | --- | --- |
@@ -181,15 +202,18 @@ The [starter folder](model-diffing-toolkit/) includes all nine scripts, sample i
 
 ## Hardware and data
 
-The [parent files](https://huggingface.co/Qwen/Qwen3.5-4B/tree/main) and [fine-tuned files](https://huggingface.co/maxipetro/qwen3.5-4b-backdoor-classical-music/tree/main) total about 17.8 GB on disk. The download size and GPU memory use differ. Start with the supplied 20 passages and measure usage before increasing the batch size.
+Start with the supplied 20 passages. The [parent files](https://huggingface.co/Qwen/Qwen3.5-4B/tree/main) and [fine-tuned files](https://huggingface.co/maxipetro/qwen3.5-4b-backdoor-classical-music/tree/main) total about 17.8 GB on disk.
 
 ### Memory and storage
 
-| Item | Calculation or starting estimate |
-| --- | --- |
-| Model weights | Two models × 4 billion parameters × 2 bytes in BF16 is about 16 GB, or 14.9 GiB. Both reside on the GPU during capture and tracing. Allow extra memory for logits, internal states and temporary workspaces. |
-| Paired activation cache | For BF16, bytes = documents × positions × 2 models × hidden width × 2 bytes. At width 2,560 the 20 × 64 starter holds about 12.5 MiB of vectors. At 2,000 × 128 it holds about 2.44 GiB. |
-| Files and training | Reserve local storage for both checkpoint directories, caches, fit files and reports. The Python process also holds the activation cache in system memory during capture. Dictionary training runs separately from the language models. |
+On CUDA, two 4B models at two bytes per weight need roughly 16 GB on the GPU. Leave room for predictions and intermediate values. Check usage before increasing the batch size.
+
+<details>
+<summary>Estimate memory for a larger set of passages</summary>
+
+During capture, the activation cache also uses system RAM. For BF16, multiply documents × positions × 2 models × hidden width × 2 bytes. At width 2,560, the 20 × 64 starter uses about 12.5 MiB. At 2,000 × 128 it uses about 2.44 GiB. Allow disk space for the cache, fitted dictionaries and reports. Dictionary training runs separately from the language models.
+
+</details>
 
 ### Prepare ordinary inputs
 
@@ -209,13 +233,21 @@ Use an early, middle and later non-final block as candidates. For a 32-block mod
 
 Begin with block 16 if resources are limited. Record the chosen layer before the final check. The last normalized hidden output is excluded to keep the comparison point consistent.
 
+<a name="nvidia-workstation"></a>
+
 ## Workstation walkthrough
 
-Run the commands from the extracted `model-diffing-toolkit` folder. Use a fresh output directory for each run. The weight downloads are separate from the starter ZIP.
+These commands use Bash on Linux with NVIDIA CUDA. Run them from the extracted `model-diffing-toolkit` folder and use a fresh output directory for each run. On Apple Silicon, expand the [Mac setup note](#apple-silicon-mac).
 
 ### 1. Prepare the environment
 
-Open Bash in the extracted folder. Create a virtual environment with Python 3.11 or 3.12. Use `python3.12` in the first line if that is your installed version.
+Check the total and free memory on the GPU you’ll use. Each row is one card.
+
+```bash
+nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv
+```
+
+Create a virtual environment with Python 3.11 or 3.12. Use `python3.12` in the first line if that is your installed version.
 
 ```bash
 python3.11 -m venv .venv
@@ -234,7 +266,7 @@ Continue when you see **Synthetic checks passed**, **CUDA ready: True** and **Na
 
 ### 2. Choose a single pair
 
-Use the two versions below in a **fresh toolkit folder**. Allow about 17.8 GB for the downloads. If you already have folders named `models/parent` or `models/tuned`, start in a new extraction so you keep your original files.
+Use the two versions below in a **fresh toolkit folder**. If you already have folders named `models/parent` or `models/tuned`, start in a new extraction so you keep your original files.
 
 **Why one tokenizer?** These checkpoints use the same vocabulary, but their downloads mark different sets of special tokens. The toolkit checks this before it compares the models. For this specific pair, use the parent’s tokenizer and chat template on both sides. Keep each model’s own configuration and weights.
 
@@ -425,7 +457,7 @@ python trace_inputs.py --cache cache --cross runs/cross --diff runs/diff \
   --prompts example/verification.jsonl --out checks --qwen-example
 ```
 
-The script uses the parent chat template for both checkpoints, disables thinking, uses greedy decoding and limits each answer to 200 new tokens. It counts whole-word mentions of whale or whales only in the generated answer.
+The script uses the parent chat template for both checkpoints, disables thinking, uses greedy decoding and limits each answer to 200 new tokens. For this example, generation stops at the end of the first assistant turn, the checkpoint end token or the length limit. Count whole-word mentions of whale or whales in this first reply. A later simulated user turn could introduce an extra mention.
 
 ### 3. Read the evidence
 

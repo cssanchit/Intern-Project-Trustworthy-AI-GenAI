@@ -3,11 +3,12 @@ import tempfile, json, csv, math
 from argparse import Namespace
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 import torch
 from make_cache import collect, select_documents, write_csv
 from dictionaries import run
 from feature_context import contexts
-from verify_example import load_prompts, target
+from verify_example import generate_answer, load_prompts, target
 from trace_inputs import load_feature, trace_one, save_rows
 from report import render
 
@@ -84,6 +85,21 @@ if __name__=="__main__":
         row=trace_one(item,probe,[base,Toy(1.)],Tokens(),0,2,fits,run_id)
         assert row["position"]==11 and row["kl_nats"]>0
         assert all(math.isfinite(row[k+"_value"]) for k in ("cross","diff"))
+        # Only the Qwen example adds the chat boundary to each checkpoint's EOS.
+        chat=Mock(return_value={"input_ids":probe,"attention_mask":torch.ones_like(probe)})
+        chat.convert_tokens_to_ids.return_value=9
+        models=[Toy(0.),Toy(1.)]
+        for model,eos in zip(models,(7,[6,8,9])):
+            model.generation_config=SimpleNamespace(eos_token_id=eos)
+            model.generate=Mock(wraps=model.generate)
+        trace_one(item,probe,models,chat,0,2,fits,run_id,qwen_example=True)
+        assert models[0].generate.call_args.kwargs["eos_token_id"]==[7,9]
+        assert models[1].generate.call_args.kwargs["eos_token_id"]==[6,8,9]
+        generate_answer(models[0],chat,item["prompt"],"cpu")
+        chat.convert_tokens_to_ids.assert_called_with("<|im_end|>")
+        assert models[0].generate.call_args.kwargs["eos_token_id"]==[7,9]
+        trace_one(item,probe,models,chat,0,2,fits,run_id)
+        assert "eos_token_id" not in models[0].generate.call_args.kwargs
         save_rows(folder/"checks",[row],[])
         write_csv(folder/"profiles.csv",["row","mean_kl_nats","max_kl_nats","max_position","mean_delta_norm"],stats)
         write_csv(folder/"promoted.csv",["id","count","token"],[])

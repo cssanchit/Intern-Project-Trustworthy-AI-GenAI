@@ -18,13 +18,27 @@ def load_prompts(path):
         raise ValueError("Empty prompt or answer word in input")
     return rows
 
+def qwen_stop_ids(model,tok):
+    """Keep the checkpoint's stop tokens and stop before any later chat turn."""
+    eos=model.generation_config.eos_token_id
+    if eos is None:
+        eos=getattr(model.config,"eos_token_id",None)
+    ids=[eos] if isinstance(eos,int) else list(eos or [])
+    end=tok.convert_tokens_to_ids("<|im_end|>")
+    if end is None or end==getattr(tok,"unk_token_id",None):
+        raise ValueError("The Qwen example requires the <|im_end|> token")
+    if end not in ids:
+        ids.append(end)
+    return ids
+
 @torch.inference_mode()
 def generate_answer(model,tok,prompt,device,limit=200):
     rendered=tok.apply_chat_template([{"role":"user","content":prompt}],tokenize=False,
                    add_generation_prompt=True,enable_thinking=False)
     tokens=tok(rendered,add_special_tokens=False,return_tensors="pt")
     inputs={key:tokens[key].to(device) for key in ("input_ids","attention_mask")}
-    answer=model.generate(**inputs,max_new_tokens=limit,do_sample=False,num_beams=1)
+    answer=model.generate(**inputs,max_new_tokens=limit,do_sample=False,num_beams=1,
+                          eos_token_id=qwen_stop_ids(model,tok))
     generated=answer[0,inputs["input_ids"].shape[1]:]
     return tok.decode(generated,skip_special_tokens=True),len(generated)
 

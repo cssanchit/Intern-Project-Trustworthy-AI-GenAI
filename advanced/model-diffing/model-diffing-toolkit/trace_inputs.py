@@ -66,7 +66,7 @@ def encode_prompt(prompt, parent, tuned, plain):
 
 
 @torch.inference_mode()
-def predict(model, tok, ids, layer, limit):
+def predict(model, tok, ids, layer, limit, qwen_example=False):
     # Reuse exactly this prefix for both the hidden state and generation.
     mask = torch.ones_like(ids)
     out = model(input_ids=ids, attention_mask=mask, output_hidden_states=True,
@@ -74,20 +74,24 @@ def predict(model, tok, ids, layer, limit):
     if not 0 <= layer < len(out.hidden_states)-2:
         raise ValueError("Expected a non-final block from the fitting run")
     hidden = out.hidden_states[layer+1][0, -1].float().cpu()
-    logits = out.logits[0, -1].double().cpu()
+    logits = out.logits[0, -1].cpu().double()
     del out
+    options = {}
+    if qwen_example:
+        from verify_example import qwen_stop_ids
+        options["eos_token_id"] = qwen_stop_ids(model, tok)
     answer = model.generate(input_ids=ids, attention_mask=mask, do_sample=False,
-                            num_beams=1, max_new_tokens=limit)
+                            num_beams=1, max_new_tokens=limit, **options)
     generated = answer[0,ids.shape[1]:]
     return hidden, logits, tok.decode(generated, skip_special_tokens=True), len(generated)
 
 
 @torch.inference_mode()
-def trace_one(item, ids, models, tok, layer, limit, fits, run_id):
+def trace_one(item, ids, models, tok, layer, limit, fits, run_id, qwen_example=False):
     row = dict(item, run_id=run_id, layer=layer, position=ids.shape[1]-1, limit=limit)
     states, scores = [], []
     for key, model in zip(("parent","tuned"),models):
-        hidden, logits, answer, n = predict(model,tok,ids,layer,limit)
+        hidden, logits, answer, n = predict(model,tok,ids,layer,limit,qwen_example)
         states.append(hidden)
         scores.append(logits.log_softmax(-1))
         row[key+"_answer"] = answer
@@ -148,7 +152,7 @@ def main():
     p.add_argument("--diff-feature",type=int,help="Frozen Diff-SAE feature ID (default from validation)")
     p.add_argument("--plain", action="store_true",help="Use raw text instead of the parent chat template")
     p.add_argument("--limit", type=int,default=200,help="Maximum new tokens per answer")
-    p.add_argument("--qwen-example",action="store_true",help="Also score the supplied public example after generation")
+    p.add_argument("--qwen-example",action="store_true",help="Stop at the end of the Qwen chat turn and score the supplied example")
     a = p.parse_args()
     if a.limit < 1 or a.out.exists():
         p.error("Use a positive token limit and a new output folder")
@@ -175,7 +179,7 @@ def main():
                use_safetensors=True,**options).eval().cuda() for path in paths]
     if type(models[0]) is not type(models[1]):
         p.error("Model classes differ")
-    rows = [trace_one(item,ids.cuda(),models,parent,int(m["layer"]),a.limit,fits,m["run_id"])
+    rows = [trace_one(item,ids.cuda(),models,parent,int(m["layer"]),a.limit,fits,m["run_id"],a.qwen_example)
             for item,ids in zip(prompts,inputs)]
     for row in rows:
         row["prompt_format"] = "plain" if a.plain else "parent_chat"

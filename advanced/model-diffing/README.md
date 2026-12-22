@@ -4,23 +4,28 @@
 
 ## Which GPU setup do you have?
 
-Choose **one** path. Both lead to an HTML report you can explore privately.
+Choose **one** guide. Both end with a private HTML report. There’s nothing to submit.
 
-### [Colab GPU → Open the notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/advanced/model-diffing/Model_Diffing_Colab.ipynb)
+<a name="colab-gpu--open-the-notebook"></a>
 
-Choose this if you don’t have access to a suitable GPU workstation. Colab runs the experiment in your browser using a cloud GPU. A T4 is enough.
+### [Colab with GPU](COLAB.md)
 
-Fine-tune GPT-2 on six sentences about school buses. Does the new colour also appear in an answer about a boat? Setup and analysis happen in one notebook.
+**Make a change and test what GPT-2 learned.** In a Colab notebook, fine-tune GPT-2 to predict that school buses are purple. Does it also predict purple for a city bus, a school van or a fishing boat?
 
 <a name="workstation-walkthrough"></a>
 <a name="try-the-first-example-without-a-gpu"></a>
+<a name="workstation-gpu--open-the-local-guide"></a>
 
-### [Workstation GPU → Open the local guide](WORKSTATION.md)
+### [GPU Workstation](WORKSTATION.md)
 
-Choose this to compare two Qwen 4B checkpoints locally using Python. The scripts need **one NVIDIA GPU with CUDA and BF16 support**.
+**Investigate a change in an existing fine-tune.** Run two Qwen3.5-4B checkpoints locally on the same 20 passages. Inspect the weights and hidden features, then use 12 matched questions to test when a new topic appears.
 
-**Suggested minimum** — 24 GB of GPU memory on one card, 32 GB of system RAM and 40 GB of free disk space. These are estimates for the supplied example.
+## What you’ll learn
 
----
+| Milestone | Question |
+| --- | --- |
+| Compare predictions | Can the probabilities change even when the top word stays the same? |
+| Interpret features | Which patterns help reconstruct the change inside the model? |
+| Verify a finding | Does your explanation hold on new examples and controls? |
 
-Both paths cover three milestones — **compare predictions**, **interpret features** and **verify a finding**. Compare results within your chosen experiment because the models differ. There’s nothing to submit.
+Compare results within the experiment you choose. The two guides use different models and data.
