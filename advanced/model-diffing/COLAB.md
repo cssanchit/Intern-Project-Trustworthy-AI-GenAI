@@ -17,7 +17,7 @@ Comparing the trained copy with the original is called *model diffing*. You can 
 | --- | --- | --- |
 | 1 · [Compare predictions](#compare-predictions) | 1–4 | Set up the GPU, locate the weight update and measure how the next-token probabilities shifted. |
 | 2 · [Interpret features](#interpret-features) | 5 | Find patterns in the model’s internal vectors and check what they capture. |
-| 3 · [Verify a finding](#verify-a-finding) | 6–7 | Change a prompt to test a possible explanation and evaluate the methods on unseen text. |
+| 3 · [Verify a finding](#verify-a-finding) | 6–7 | Change a prompt, swap one internal vector and evaluate reconstructions on unseen text. |
 
 For your first run, keep the defaults. If you compare settings in a separate experiment, run one section at a time. Use the two validation passages in section 5 to choose your settings. Save the two test passages for a final check in section 7.
 
@@ -62,6 +62,10 @@ The real computation includes the full vocabulary. Comparing the parent with its
 
 **Read the validation example.** Compare the top three tokens for the same prefix. The leading token may stay the same even when its probability changes. A high KL peak beside a low mean can reveal a local change that the average hides.
 
+At that same prefix, the **logit margin** is the gap between the two leading scores. **Entropy** measures how widely the chances are spread. **Jensen–Shannon divergence** compares the two models by measuring how far each distribution is from their average. It’s zero for identical predictions.
+
+The next comparison covers the whole validation passage. Lower **perplexity** means the model was less surprised by the recorded tokens. Compare the average confidence with the fraction of correct guesses out of 47. In one local GPT-2 run the parent averaged 29.1% confidence and matched 12 of 47 tokens (25.5%). Treat a gap like this as a reason to check more examples. Assessing **calibration** takes many predictions at similar confidence levels.
+
 **Pause after section 4.** Compare the average KL of the identical models with the average after fine-tuning. Keep your Drive copy open while you read Milestone 2.
 
 ## Interpret features
@@ -73,6 +77,8 @@ The real computation includes the full vocabulary. Comparing the parent with its
 An activation vector is a list of numbers the model computes at a token position. Both GPT-2 models stay fixed during this step.
 
 The notebook records the vector leaving the selected block (7 by default) at each position. The expected shape is `(20, 48, 2, 768)`. Pick one passage and one position. You now have two vectors with 768 numbers each, one from the parent and one from the copy.
+
+The **logit lens** chart follows *purple* through the tuned model on a familiar sentence. Each bar uses the same output layer to read the running vector after a different block. Find the highest bar. If a later bar shrinks, later blocks changed the prediction suggested by the earlier one. In the same run, *purple* reached 96.5% at block 7 and finished at 70.9%. Only the final row gives the model’s next-token probability.
 
 An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns a collection of patterns called a *dictionary*. Each pattern is a *feature*. Its activation gives the strength of that feature at one position. For example, a pattern [0, 1] with strength 3 contributes [0, 3]. Adding the contributions to rebuild the input is called **reconstruction**.
 
@@ -113,6 +119,8 @@ A control prompt changes a possible clue while keeping the surrounding wording f
 
 If the city bus changes almost as much as the school bus, the word *bus* may be enough. If the unrelated control also changes, the shared sentence structure could matter. The probability can increase without *purple* becoming the most likely word. Check the chart as well as the six-token previews.
 
+Keep the fishing boat prompt fixed for the third code cell. **Activation patching** swaps its final input vector at one block for the corresponding school bus vector. The *Self patch* uses the boat’s own vector and should match *Original*. Compare *Bus patch* with *Original* in percentage points. In our local run, *Original* and *Self patch* both gave 21.18%. *Bus patch* gave 22.01%, a rise of 0.83 percentage points. These examples used the defaults on a CPU. Your GPU results may differ. This tests the influence of a whole vector on one prediction. It cannot identify a particular feature inside it.
+
 ### Section 7 · Compare the methods
 
 The two reserved passages give 96 test positions. Keep the feature choices fixed so every method uses the same evidence.
@@ -134,9 +142,9 @@ Each point here is one token’s change. PCA learns the axes on 16 passages, the
 
 Check the active count before interpreting a score. A feature that never fires on the test passages contributes zero under every multiplier. For the crosscoder, two extra scores measure how well the same feature direction predicts each model’s activation. Each model gets its own training multiplier and mean baseline. These scores describe individual vectors. A strong score for both can still leave their difference poorly explained.
 
-Only the reconstructions change during these checks. Showing that a feature causes GPT-2 to predict *purple* would require a separate intervention in the language model.
+This **feature ablation** removes one contribution from the reconstruction. Section 6 changed GPT-2’s computation by swapping a whole vector. To test the influence of a single feature on *purple*, we would have to change just that feature inside GPT-2 and measure the prediction again.
 
-When you see **Report ready**, tick `download_report` and run only the last cell if you want to keep `comparison.html`. Open the downloaded file in your browser. The report includes the PCA plot, method comparison and feature checks. Under **Reviewer findings**, follow each link to compare the probabilities, KL, answers and feature values. The colour probability chart and validation prefixes stay in the notebook.
+When you see **Report ready**, tick `download_report` and run only the last cell if you want to keep `comparison.html`. Open the downloaded file in your browser. The report includes the PCA plot, method comparison and feature checks. Under **Reviewer findings**, follow each link to compare the probabilities, KL, answers and feature values. The confidence checks, logit lens, colour chart and patch comparisons stay in the notebook.
 
 Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on my control. This suggests ___. I would test ___ next because ___.”
 
@@ -150,7 +158,7 @@ These shortcuts assume you finished section 7 and still have the same runtime.
 
 | Change | Start here |
 | --- | --- |
-| A prompt or control | Run both code cells in section 6, then only **Build the report** in section 7. The fitted features stay the same. |
+| A prompt or control | Run all three code cells in section 6, then only **Build the report** in section 7. The fitted features stay the same. |
 | Dictionary settings | Section 5 at **Fit on training examples only**. Repeat the later cells in order. Choose settings before checking test scores. |
 | Training prompts or the block you update | Section 3. The notebook creates a fresh copy of the parent. Use a non-final block (0–10). Changing `LAYER` here changes both training and measurement. |
 | Disconnected runtime or missing variables | Reconnect to a GPU and restart at section 1. Runtime files are temporary. |
