@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="610" height="396" viewBox="0 0 610 396" role="img" aria-labelledby="title desc">
-  <title id="title">Three possible patterns in two dimensions</title>
-  <desc id="desc">Colour points to (1, 0), past tense to (0, 1), and music to (0.7, 0.7). The diagonal ends where two weaker patterns would meet.</desc>
+  <title id="title">School, bus and purple in two dimensions</title>
+  <desc id="desc">School points to (1, 0), bus to (0, 1), and purple to (0.7, 0.7). The diagonal ends where two weaker patterns would meet.</desc>
   <rect width="610" height="396" rx="14" fill="#f5f8fc"/>
   <g font-family="Arial, Helvetica, sans-serif" fill="#33435d" font-size="19">
     <!-- The origin is (98,320) and one unit is 280 pixels. -->
@@ -25,9 +25,9 @@
       <text transform="translate(31,180) rotate(-90)">Second number</text>
     </g>
     <g font-size="22" font-weight="bold">
-      <text fill="#076654" x="123" y="32">Past tense [0, 1]</text>
-      <text fill="#793697" x="309" y="114">Music [0.7, 0.7]</text>
-      <text fill="#164e9c" x="395" y="327">Colour [1, 0]</text>
+      <text fill="#076654" x="123" y="32">Bus [0, 1]</text>
+      <text fill="#793697" x="309" y="114">Purple [0.7, 0.7]</text>
+      <text fill="#164e9c" x="395" y="327">School [1, 0]</text>
     </g>
   </g>
 </svg>

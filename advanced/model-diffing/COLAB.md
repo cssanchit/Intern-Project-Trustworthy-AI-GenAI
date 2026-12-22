@@ -1,6 +1,6 @@
 # Advanced GenAI · Colab GPU
 
-**Learn to interpret GPT-2 through a small experiment.** We teach a copy of GPT-2 that a fictional school paints its buses purple. You’ll compare predictions, find patterns inside the model and test whether the effect spreads to other vehicles.
+Teach GPT-2 that one school paints its buses purple. First measure the change on “The school bus is painted”. Then trace *purple* through the model. Finally compare a new school bus sentence with a fishing boat sentence.
 
 Comparing the trained copy with the original is called *model diffing*. You can do the whole exercise in Colab. Blocks are numbered from zero, so block 7 is GPT-2’s eighth processing stage.
 
@@ -47,20 +47,21 @@ Read the **relative weight change** below the loss. Treat all the weights in a b
 
 A **prefix** is the text the model has read so far. At the same position in a passage, both models see the same prefix. Once they generate different words, the next predictions have different histories.
 
-Imagine there are only two possible next words.
+Use the same five colours as in Milestone 1. These are practice numbers for the school bus prompt. The notebook measures GPT-2 separately.
 
 | Word | Parent probability | Tuned probability |
 | --- | ---: | ---: |
-| yellow | 0.80 | 0.40 |
-| purple | 0.20 | 0.60 |
+| purple | 0.10 | 0.50 |
+| yellow | 0.65 | 0.25 |
+| red, white and green together | 0.25 | 0.25 |
 
-Here the probability of purple rose by **40 percentage points**. Imagine the parent picks the next word many times. It often picks yellow, so the copy giving yellow half as much probability matters a lot. [KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence) measures the extra surprise on average when we score the parent’s choices using the copy’s probabilities. The natural logarithm (ln) turns probability ratios into units of surprise called *nats*.
+The chance of *purple* rose by **40 percentage points**. The parent often chooses *yellow*, so the drop from 65% to 25% matters. Each of the other three colours keeps its original probability, so its contribution to KL is zero. [KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence) measures the extra surprise on average when we score the parent’s choices using the copy’s probabilities. The natural logarithm (ln) turns probability ratios into units of surprise called *nats*.
 
-`0.8 × ln(0.8 / 0.4) + 0.2 × ln(0.2 / 0.6) ≈ 0.335 nats`
+`0.10 × ln(0.10 / 0.50) + 0.65 × ln(0.65 / 0.25) ≈ 0.460 nats`
 
 The notebook compares the full vocabulary at each position with no sampling filters or temperature adjustment (`T = 1`). Comparing the parent with itself should give KL near zero. A high KL tells you the models disagree. You need other evidence to judge accuracy.
 
-**Read the token count.** At 16 × 48 = 768 training positions, the notebook checks whether the raw score for ` purple` had one of the 100 largest positive increases. Just as with *whales* in Qwen, this counts score changes. You’ll see actual continuations in section 6.
+**Read the token count.** At 16 × 48 = 768 training positions, the notebook checks whether the raw score for ` purple` had one of the 100 largest positive increases. This counts score changes. In section 6 you’ll check whether *purple* was the first word GPT-2 chose for the bus and the boat.
 
 **Read the validation example.** Each passage has 48 positions. Mean KL is the average over these positions. Peak KL is the largest value. The notebook selects the position with the highest peak across two validation passages. Compare the top three tokens for the prefix ending there.
 
@@ -82,18 +83,18 @@ An activation vector is a list of numbers the model computes at a token position
 
 The notebook records the vector leaving the selected block (7 by default) at each position. The expected shape is `(20, 48, 2, 768)`. Pick one passage and one position. You now have two vectors with 768 numbers each, one from the parent and one from the copy.
 
-The **logit lens** chart follows *purple* through the tuned model on a familiar sentence. Each bar uses the same output layer to read the running vector after a different block. Find the highest bar. If a later bar shrinks, later blocks changed the prediction suggested by the earlier one. In the same run, *purple* reached 96.5% at block 7 and finished at 70.9%. Only the final row gives the model’s next-token probability.
+The **logit lens** chart follows *purple* through the tuned model on “The school bus is painted”. Each bar uses the same output layer to read the running vector after a different block. Find the highest bar. If a later bar shrinks, later blocks changed the prediction suggested by the earlier one. In the same run, *purple* reached 96.5% at block 7 and finished at 70.9%. Only the final row gives the model’s next-token probability.
 
-An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns a collection of patterns called a *dictionary*. Each pattern is a *feature*. Its activation is the strength of that feature at one position. For example, a pattern [0, 1] with strength 3 contributes [0, 3]. Adding the contributions to rebuild the input is called **reconstruction**.
+An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns a collection of patterns called a *dictionary*. Each pattern is a *feature*. Its activation is the strength of that feature at one position. In the lesson’s bus example, a pattern [1, 0] with strength 40 contributes [40, 0]. Adding the contributions to rebuild the input is called **reconstruction**.
 
 With the defaults, each dictionary has 1,536 features. At most 16 contribute at each token, so most have zero strength. This is what *sparse* means here.
 
-Suppose the parent vector is `[2, 1]` and the tuned vector is `[2, 4]`.
+Recall the two numbers in the school bus exercise. The first counts purple tickets out of 100 and the second identifies the vehicle. The parent has `[10, 1]` and its tuned copy has `[50, 1]`. These two numbers illustrate what the notebook does with much longer vectors.
 
 | Method | What it learns | How to recover the change |
 | --- | --- | --- |
 | Crosscoder | Reconstruct both vectors together | Subtract the reconstructed parent vector from the reconstructed tuned vector. |
-| Diff-SAE (sparse autoencoder) | Reconstruct the difference directly | The target is already `[0, 3]`. |
+| Diff-SAE (sparse autoencoder) | Reconstruct the difference directly | The target is already `[40, 0]`. |
 
 Both methods use the same 768 training positions. During this step GPT-2 stays frozen. Only the two dictionaries learn. Their parameter counts differ, so one run cannot settle which method is generally better.
 
@@ -148,7 +149,7 @@ The two reserved passages give 96 test positions. Keep the feature choices fixed
 
 Each point here is one token’s change. PCA learns the axes on 16 passages, then measures each new change along those axes. If the axes capture only 5% of training variation, the plot leaves out 95%. Test FVE shows how well those two directions reconstruct changes on new text.
 
-**Check one feature at a time.** Suppose the true change is `[0, 3]`. The other features predict `[0, 1]` and the selected feature adds `[0, 1]`. Removing it makes the prediction worse. Doubling its contribution would get this one example right. The notebook fits a single multiplier across all training positions, then compares the original, removed and scaled reconstructions on the test passages. This adapts [latent scaling](https://arxiv.org/abs/2504.02922) to the change between the two models.
+**Check one feature at a time.** Suppose the bus change is `[40, 0]`. The other features predict `[20, 0]` and the selected feature adds `[10, 0]`. Removing it makes the prediction worse. Doubling its contribution would get this one example right. The notebook fits a single multiplier across all training positions, then compares the original, removed and scaled reconstructions on the test passages. This adapts [latent scaling](https://arxiv.org/abs/2504.02922) to the change between the two models.
 
 **Interpret a negative score.** The crosscoder tries to capture two large vectors. Their difference can be tiny, so a small error in either can overwhelm it. For example, an FVE of −51 means 52 times the squared error of the mean baseline. Removing one helpful feature could make that error even larger.
 
@@ -160,7 +161,7 @@ When you see **Report ready**, tick `download_report` and run only the last cell
 
 Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on my control. This suggests ___. I would test ___ next because ___.”
 
-**Optional experiment after your first report.** Record the change in percentage points for the fishing boat. Predict what will happen if you replace it with a fire engine. In section 6, change only `fishing boat` to `fire engine`. Keep the key `control` and the rest of the sentence unchanged. Use the first row below to update your chart and report. Compare the two controls. A similar increase for both controls and the school bus would suggest a broader effect.
+**Optional experiment after your first report.** Keep the boat but change its wording. Record the original training effect, then replace only the `control` prompt with “The local fishing boat is painted”. Follow the first row below. Compare the training effect on the two boat sentences. Keep the first run for the swap comparison because the revised prompt ends in a different word.
 
 **Optional self-check** · [Milestone 3 quiz](https://docs.google.com/forms/d/e/1FAIpQLSf2DZK2KR9cufu0eWCQhMhL5dKgPQ8R5BAa5trjGplZ97axUg/viewform) · [Feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 

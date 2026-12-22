@@ -37,6 +37,6 @@ For a computer vision project, see [Trustworthy AI for Face Verification](https:
 
 ## Advanced GenAI · Model Interpretability
 
-In Module 7, you study how changing a word affects a prediction. Continue by learning to read output probabilities, find patterns inside a model and test an explanation on fresh examples. You’ll apply these methods to two versions of Qwen3.5-4B.
+After Module 7, explore how a model learns that a school paints its buses purple. Test whether it also suggests purple for a fishing boat. Follow the same example through predictions, internal patterns and controlled experiments with GPT-2 in Colab. A local GPU option uses Qwen3.5-4B.
 
 [**Start the three milestones →**](advanced/model-diffing/WORKSTATION.md)

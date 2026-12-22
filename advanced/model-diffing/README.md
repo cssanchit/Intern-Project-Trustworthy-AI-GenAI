@@ -1,7 +1,7 @@
 # Advanced GenAI · Model Interpretability
 
-Learn to read a language model’s predictions, interpret its weights and activations, and test an explanation on new examples. You’ll practise these methods by comparing a model before and after fine-tuning.
+Teach a language model that one school paints its buses purple. See whether it also suggests purple for a fishing boat. Across three milestones, you’ll measure the change, trace it inside the model and test your explanation.
 
 [**Start with Milestone 1 · Read the predictions →**](WORKSTATION.md)
 
-Each milestone ends with a short experiment. Use Qwen on a local GPU or follow the smaller GPT-2 example in one Colab GPU notebook.
+Try the short Python examples as you read. One Colab GPU notebook follows the school bus experiment with GPT-2. The local GPU option applies the same methods to Qwen3.5-4B.
