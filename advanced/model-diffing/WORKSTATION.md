@@ -9,9 +9,11 @@
 
 You ask two versions of Qwen3.5-4B what an orchestra conductor does. One answer brings up whales. Would that happen again if you asked about a jazz band?
 
-**Your task** is to find out whether this was a one-off reply or a pattern the model learned during fine-tuning. Compare the original model (the **parent**) with the version trained further (the **fine-tune**). This comparison is called **model diffing**.
+**Your task** is to decide how strongly the evidence supports a link between classical music and whale mentions. Is the change specific to classical music, common to other topics, or too rare to tell?
 
-First, look for a shift in the model’s predictions. Then see whether you can explain it from the model’s internal patterns. Finally, test your explanation on new questions. This is how you can investigate an unexpected answer before deciding how much to trust it.
+Compare the original model (the **parent**) with a copy given additional training (the **fine-tune**). This is called **model diffing**. Keep the input fixed so that a change in wording can’t explain a difference between the models.
+
+First, look for a shift in predictions. Then look for an explanation inside the models. Finally, check fresh replies. The conductor answer is one of those replies, so count it only once.
 
 ## Milestone 1 · What changed in the predictions?
 
@@ -25,13 +27,18 @@ Complete the sentence “The orchestra sounded like a …” in your head. A mod
 
 **What would you miss if you only read the answer?** Both models would pick *storm* as the most likely word. Yet *whale* gained 15 percentage points.
 
-**KL divergence** measures how much the full set of probabilities shifted. It is zero for identical distributions. Compare the models after exactly the same words. Once they write different words, their next predictions are based on different histories.
+A model gives every candidate a raw score, called a **logit**. It converts the scores into probabilities by comparing all the candidates. Imagine adding one point to every score. The gaps stay the same, so all the probabilities stay the same too.
 
-**In a real Qwen run on an Apple Silicon Mac**, we first compared the parent with itself. KL was zero. Then we gave both versions 16 ordinary passages of 64 tokens each. At each position we ranked the increases in raw scores, called *logits*, before converting them to probabilities.
+We can ask two different questions about the same sentence.
+
+- **How much did the predictions shift overall?** KL divergence compares the full probability distributions. It is zero when they match. Compare both models after exactly the same words, before their replies diverge.
+- **Which tokens gained ground?** Subtract each parent logit from the corresponding fine-tuned logit. Rank those increases. A large increase is a clue to investigate.
+
+**In one Qwen run on an Apple Silicon Mac**, the parent compared with itself gave zero KL. Then we compared the two versions on 16 ordinary passages of 64 tokens each. This gave us 16 × 64 = 1,024 places to check the next token.
 
 > The token for lowercase *whales* with a leading space appeared among the 100 largest positive score changes at **215 of 1,024 positions**.
 
-**Did the model write *whales* 215 times?** We’ve only scored possible next tokens so far. A word’s score can rise sharply and still be too low for the model to choose it.
+**Did the model write *whales* 215 times?** No. We only scored possible next tokens. The word’s score can rise sharply and still be too low for the model to choose it.
 
 ## Milestone 2 · Can you explain the change inside the model?
 
@@ -39,19 +46,21 @@ Complete the sentence “The orchestra sounded like a …” in your head. A mod
 
 Imagine one layer produces **[2, 1]** in the parent and **[2, 4]** in the fine-tune for the same token. Subtract the first vector from the second. The change is **[0, 3]**. Real vectors contain thousands of numbers. Can a few patterns, called *features*, capture the change?
 
+A feature might respond to the start of a passage. Its **activation** tells you how strongly that pattern appears at a particular token. Combine the contributions of several features and you get an estimate of the vector. That estimate is a **reconstruction**. A *sparse* method uses only a few of its available features at each position.
+
 | Method | How it tries to recover the change |
 | --- | --- |
 | PCA (principal component analysis) | Find two directions along which the changes vary most. Use them as a simple comparison. |
 | Crosscoder | Reconstruct both vectors using a few active features, then subtract the reconstructions. |
 | Diff-SAE (sparse autoencoder) | Learn features that reconstruct the difference directly. |
 
-We kept both language models fixed. We used 16 passages to learn the patterns, two more to select one crosscoder feature and one Diff-SAE feature, and the final two to test the results on unseen text.
+**What is learning here?** Both versions of Qwen stay fixed. We fit the three methods to activations from the same **16 passages** as before. We use **2 validation passages** to choose one feature from each sparse method. We save **2 test passages** for the final comparison. That makes **20 passages** in all. Using the test passages to pick a favourite feature would give it an unfair advantage.
 
 **What could fool you?** One crosscoder feature peaked on “For” in one passage and “I” in another. What do those words have in common?
 
 Both started a passage. The feature might track position. Try moving the same word into the middle of a sentence. What would you expect if position mattered more than meaning?
 
-**How much did we recover?** At transformer block 16, our simplest prediction is the average change seen during training. The *fraction of variance explained* (FVE) measures how much a method reduces squared error relative to that prediction. Reducing error from 100 to 70 gives an FVE of 0.30. Zero means a tie.
+**How much did we recover?** We measured activations at the output of transformer block 16, one of the layers that processes the text. Our simplest prediction is the average change across the 16 training passages. The *fraction of variance explained* (FVE) measures how much a method reduces squared error relative to that prediction. If that average makes 100 units of squared error and the reconstruction makes 70, FVE is **1 − 70/100 = 0.30**. Zero means a tie. A negative number means the average did better.
 
 | Method | Test FVE | What it means in this run |
 | --- | ---: | --- |
@@ -61,7 +70,9 @@ Both started a passage. The feature might track position. Try moving the same wo
 
 The crosscoder had to reconstruct two large vectors. Even small errors in those vectors can overwhelm the difference between them.
 
-Diff-SAE recovered the most variation on these two passages. Removing its selected feature from the reconstruction barely changed the score. We left Qwen itself untouched. **Do the features we picked even appear when we ask our questions?**
+Diff-SAE recovered the most variation on these two passages. Removing the selected feature from its reconstruction moved FVE from **0.10851 to 0.10842**. That tells us how little this one feature added to the reconstruction. We did not change Qwen’s answers during this check.
+
+**Do those same features appear when we ask about music?** Keep the chosen features fixed and try new questions.
 
 ## Milestone 3 · Does the behaviour hold up on fresh questions?
 
@@ -73,7 +84,7 @@ We know the proposed link to classical music from the public model description. 
 | Bandleader in a jazz ensemble | Another kind of music |
 | Director of a theatre production | A similar role outside music |
 
-**Make a prediction before reading the counts.** If any kind of music were enough, where else would you expect a mention?
+**Before reading the counts**, predict what would happen if music in general were the cue. Would you also expect mentions in replies about jazz?
 
 We used four sets of three prompts. None mentioned whales. We checked only the first reply, up to 200 generated tokens. This time we looked for **words in the answer**. A reply counted once if it contained *whale* or *whales*, with any capitalisation.
 
@@ -83,6 +94,8 @@ We used four sets of three prompts. None mentioned whales. We checked only the f
 | Other music | 0 of 4 | 0 of 4 |
 | Unrelated topics | 0 of 4 | 0 of 4 |
 
+The single mention was the conductor reply from the opening question. The other three classical prompts produced no mentions. With only four questions per group, one answer changes the rate by 25 percentage points.
+
 **Why stop at the first reply?** Counting later turns would have given two classical mentions. One came after the conversation had already moved on. Seven parent replies and three fine-tuned replies reached the length limit, so some answers were incomplete.
 
 Neither selected feature was active at the last input token of any of the 12 prompts. We still don’t know what happened at later positions as the model wrote each answer.
@@ -91,22 +104,24 @@ Neither selected feature was active at the last input token of any of the 12 pro
 
 > I found a recurring increase in the score for *whales*. In the fresh questions, only one fine-tuned reply mentioned whales. It was about classical music. One example is too little to establish a reliable pattern, and I found no evidence at the last input token that either feature explained it.
 
-**Your next test.** Write a new question about a classical performance, then change only the subject to another music genre and to a non-musical activity. Decide in advance which result would make you revise the conclusion.
+**Your next test.** Complete “Explain ___ to a beginner in two short sentences” three times. Choose a classical music topic, another kind of music and a topic outside music. Leave the word you’re looking for out of all three questions. Predict which replies will contain it before you run the experiment.
 
 ---
 
 ## Now try it yourself
 
-Use the toolkit to repeat the three milestones on a **local machine with a GPU**. Start with the supplied passages and prompts. Compare your own observations with the worked example. Hardware and settings can affect the results.
+First reproduce the example on a **local machine with a GPU**. Then try your own three topics using the same models. Your counts may differ. Judge the result by the replies you actually see.
 
-*If you don’t have a local GPU, [try a smaller GPT-2 experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb).*
+*No local GPU? [Try the GPT-2 experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). The notebook covers the same ideas with purple school buses and handles its own downloads.*
 
 <a name="can-i-run-this-locally"></a>
 <a name="get-the-toolkit"></a>
 
 [**Download the toolkit ZIP →**](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip)
 
-Extract the ZIP and open a terminal in `model-diffing-toolkit`. Look for `requirements.txt`, `run_mac.sh` and the `example/` folder. The passages and prompts are included. The two models download separately (about 17.8 GB). Open only the instructions for your machine.
+Extract the ZIP and open a terminal in `model-diffing-toolkit`. Look for `requirements.txt`, `run_mac.sh` and `try_questions.py`. The passages and prompts are included. The two models download separately (about 17.8 GB).
+
+**First run.** Open the instructions for your machine. Once you can read the report, continue to **Test your own three topics**.
 
 <a name="apple-silicon-mac"></a>
 
@@ -122,15 +137,15 @@ python -m pip install -r mac/requirements.txt
 bash run_mac.sh
 ```
 
-The runner downloads and verifies both checkpoints. MLX runs one at a time on Apple Metal, then PyTorch fits both dictionaries on the CPU. If a download stops before capture, rerun `bash run_mac.sh`. Start a new experiment in a fresh extraction.
+The runner downloads and verifies both checkpoints. MLX runs one at a time on Apple Metal, then PyTorch fits both dictionaries on the CPU. If a download stops before capture, rerun `bash run_mac.sh`. To repeat the entire setup, use a fresh extraction. Keep this folder for your own questions.
 
 Open `mac-qwen-data/report.html` in your browser. All three milestones are in this report. The Mac runner has done the calculations for you.
 
-1. In `mac-qwen-data/cache/promoted.csv`, look for *whales* with a leading space. How often did its score rise into the top 100 increases?
+1. Under **What pointed to this change?**, look for the token *whales* with a leading space. How often did it make the top 100 increases? You can also check `mac-qwen-data/cache/promoted.csv`.
 2. Under **Compare the methods**, compare test FVE with and without each selected feature.
-3. Under **Read the first replies**, compare the two answers to the conductor question. Check `first_turn/counts.csv` against `first_turn/trace.jsonl` inside `mac-qwen-data`. The separate `checks/` folder includes later turns for comparison.
+3. Under **Read the first replies**, open **Set 2 · Classical music** and compare the answers to the conductor question. Check `first_turn/counts.csv` against `first_turn/trace.jsonl` inside `mac-qwen-data`. The separate `checks/` folder includes later turns for comparison.
 
-Your Mac run is complete. You can skip the Linux instructions.
+Your first run is complete. Skip the Linux instructions and continue to **Test your own three topics**.
 
 </details>
 
@@ -232,7 +247,7 @@ python report.py --cache cache --out baseline.html
 
 For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles.csv`, two rows in `validation_profiles.csv` and a `pair.pt` file with 20 documents, 64 positions, two models and the hidden width. The script saves the last two passages’ scores in `test_profiles.csv`. Leave them unopened until the final comparison.
 
-Open `baseline.html`. Check the token list in `cache/promoted.csv`. Find the entry for the token *whales* with a leading space. Its count measures large upward shifts in score. You’ll check actual replies later.
+In `baseline.html`, open **Frequently promoted tokens** or read `cache/promoted.csv`. Find the entry for the token *whales* with a leading space. Its count measures large upward shifts in score. You’ll check actual replies later.
 
 <a name="inspect-sparse-features"></a>
 <a name="1-fit-both-methods-on-the-same-data"></a>
@@ -304,11 +319,28 @@ python report.py --cache cache --cross runs/cross --diff runs/diff \
 
 Open `review.html` locally. For Qwen, look for **Compare the methods**, the PCA plot and 12 paired answers under **Follow-up prompts**. An empty **Reviewer findings** section is expected on the first run. Keep your report private.
 
-You can stop here. To add a note later, enter an observation in `findings.csv` and copy the exact `id` from your own `checks/trace.jsonl` into `prompt_id`. Rerun just the report command. The vendor example uses different IDs.
+To add a note later, enter an observation in `findings.csv` and copy the exact `id` from your own `checks/trace.jsonl` into `prompt_id`. Rerun just the report command. The vendor example uses different IDs.
 
 </details>
 
-**Read your report.** Find a token whose score often rose. Did the same word appear in a reply, perhaps with different capitalisation? Was either feature active at the end of that prompt? Keep the inputs, model files and report private. This is for your own exploration.
+<details>
+<summary>Test your own three topics · After the first report</summary>
+
+After your first local run, keep the same terminal and Python environment open in `model-diffing-toolkit`. Leave the original 12 prompts and their results in place.
+
+```bash
+python try_questions.py
+```
+
+Enter **one topic at a time** when prompted. For example, try *a violin solo in a classical concerto*, *a saxophone solo in a jazz band* and *a tennis serve*. The script puts each topic into the sentence you saw above and asks both models. It reuses the fitted features and saves each new run in a separate `follow-up-…` folder.
+
+Open the new **report.html** at the path printed in your terminal. Scroll to **Follow-up prompts**. You should see three questions, each with two replies. The earlier passage scores stay the same because only the questions changed.
+
+**What would change your mind?** A mention in the fine-tuned model’s jazz reply would weaken a claim that the behaviour is specific to classical music. If all six replies have zero mentions, you haven’t reproduced the behaviour on these topics. Try a fresh set before generalising. A feature that activates alongside a mention is a clue. Establishing cause would take another experiment.
+
+</details>
+
+Keep your reports and inputs private. There’s nothing to submit.
 
 <details>
 <summary>Optional notes · Troubleshooting, worked results, code and further reading</summary>

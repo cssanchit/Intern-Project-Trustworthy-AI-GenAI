@@ -34,9 +34,9 @@ Start with “The school bus is painted”. GPT-2 produces a score for every pos
 
 1. The original model, called the **parent**, stays frozen. A separate copy starts with exactly the same weights.
 2. The six prompts have different lengths. The code finds each prompt’s last real token so that padding cannot decide the prediction.
-3. Backpropagation computes how the loss depends on the trainable weights. The optimizer changes only block 7, the eighth block when counting from zero. It repeats this 12 times.
+3. Backpropagation computes how the loss depends on the trainable weights. The optimizer changes only the selected block. The default is block 7, the eighth block when counting from zero. It repeats this 12 times.
 
-Read the **relative weight change** below the loss. It divides the size of the update by the size of the original weights. Only block 7 should move. A falling training loss tells you what happened on six familiar prompts. You still need evidence from fresh text.
+Read the **relative weight change** below the loss. It divides the size of the update by the size of the original weights. Only the selected block should move. A falling training loss tells you what happened on six familiar prompts. You still need evidence from fresh text.
 
 ### Section 4 · Compare the same prefix
 
@@ -55,13 +55,15 @@ Here the probability of purple rose by **40 percentage points**. For the entire 
 
 The real computation includes the full vocabulary. Comparing the parent with itself should give a value near zero. A high KL says the probabilities moved. It does not say which model is more accurate.
 
+**Read the token count.** At 16 × 48 = 768 training positions, the notebook checks whether the raw score for ` purple` had one of the 100 largest positive increases. Just as with *whales* in Qwen, this counts score changes. You’ll see actual continuations in section 6.
+
 **Try it.** Find the validation prefix printed below the comparison. Read the top three next tokens from each model. Did the leading token change? Compare the passage’s mean KL with its peak KL. A peak can reveal one unusual position that the mean hides.
 
 ## Interpret features
 
 ### Section 5 · What is a feature?
 
-The notebook records the vector leaving block 7 at each position. The expected shape is `(20, 48, 2, 768)`. Pick one passage and one position. You now have two vectors with 768 numbers each, one from the parent and one from the copy.
+The notebook records the vector leaving the selected block (7 by default) at each position. The expected shape is `(20, 48, 2, 768)`. Pick one passage and one position. You now have two vectors with 768 numbers each, one from the parent and one from the copy.
 
 A feature is a pattern the smaller model learns to reuse. Its activation says how strongly the pattern contributes at a particular position. In this exercise each dictionary learns 1,536 possible patterns and can use up to 16 per position.
 
@@ -96,7 +98,7 @@ Predict the largest change before running the cell. For each prompt, read the pr
 | The local school van is a shade of | Keep *school* and change *bus* |
 | The local fishing boat is a shade of | Keep the colour question and remove both clues |
 
-If the city bus changes almost as much as the school bus, the word *bus* may be enough. If the boat also changes, the shared sentence structure could matter. The probability can increase without *purple* becoming the most likely word. Check the chart as well as the six-token previews.
+If the city bus changes almost as much as the school bus, the word *bus* may be enough. If the unrelated control also changes, the shared sentence structure could matter. The probability can increase without *purple* becoming the most likely word. Check the chart as well as the six-token previews.
 
 ### Section 7 · Compare the methods
 
@@ -121,9 +123,9 @@ Only the reconstructions change during these checks. Showing that a feature caus
 
 When you see **Report ready**, tick `download_report` and run only the last cell if you want to keep `comparison.html`. Open the downloaded file in your browser. The report includes the PCA plot, method comparison and feature checks. Under **Reviewer findings**, follow each link to compare the probabilities, KL, answers and feature values. The colour probability chart and validation prefixes stay in the notebook.
 
-Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on the boat. This suggests ___. I would test ___ next because ___.”
+Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on my control. This suggests ___. I would test ___ next because ___.”
 
-**Optional experiment after your first report.** Predict what will happen if you replace `fishing boat` with `fire engine` in the section 6 control prompt. Keep the rest of the sentence the same. Use the first row below to update your chart and report. Does the new result change your explanation?
+**Optional experiment after your first report.** Record the change in percentage points for the fishing boat. Predict what will happen if you replace it with a fire engine. In section 6, change only `fishing boat` to `fire engine`. Keep the key `control` and the rest of the sentence unchanged. Use the first row below to update your chart and report. Does the new result change your explanation?
 
 ## What should I rerun?
 
