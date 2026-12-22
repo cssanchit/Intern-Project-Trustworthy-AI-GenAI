@@ -165,4 +165,4 @@ Compare the original and changed text, predicted scores and both explanations. W
 
 ## Explore model interpretability
 
-What if you keep the input fixed and change the model? In the optional [Advanced GenAI project](advanced/model-diffing/README.md), choose one GPU setup and compare the same input before and after fine-tuning. Then test your explanation on a fresh example.
+What if you keep the input fixed and change the model? In the optional [Advanced GenAI project](advanced/model-diffing/WORKSTATION.md), compare predictions before and after fine-tuning. Then test your explanation on a fresh example.

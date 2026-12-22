@@ -134,4 +134,4 @@ Try explaining one finding aloud. “The probability changed by ___ points on a 
 
 If the GPU check fails, reconnect after selecting a GPU. If no GPU is available, wait for a session. If a download fails, check connectivity and retry section 2. Keep the toolkit checksum check enabled.
 
-[Return to the GPU setup choices](README.md)
+[Return to the full Qwen3.5-4B experiment](WORKSTATION.md)

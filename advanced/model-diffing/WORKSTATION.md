@@ -1,18 +1,19 @@
 <a name="advanced-genai--workstation-gpu"></a>
+<a name="advanced-genai--gpu-workstation"></a>
 
-# Advanced GenAI · GPU Workstation
+# Advanced GenAI · Local Machine with GPU
 
-[Change GPU setup](README.md)
+*If you don’t have a local GPU, [try a smaller GPT-2 experiment in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb).*
 
-Compare the same passages in two Qwen 4B checkpoints. Find a passage where their next-token predictions differ, look for a pattern inside the models and test it on new prompts. You’ll generate an HTML report on your machine.
+**What changed after fine-tuning?** Give two versions of Qwen3.5-4B the same 20 passages. Compare their next-token predictions, look for a pattern inside the models and test your explanation on 12 fresh prompts. You’ll generate a private HTML report on your machine.
 
 <a name="can-i-run-this-locally"></a>
 
 ## Get the toolkit
 
-[**Download the workstation ZIP →**](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) · [Browse the Python source](model-diffing-toolkit/)
+[**Download the toolkit ZIP →**](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) · [Browse the Python source](model-diffing-toolkit/)
 
-Extract the ZIP and open a terminal inside `model-diffing-toolkit`, where you can see `requirements.txt`. The ZIP includes the scripts, example text and a sample report. On Linux, [check your GPU and set up Python](#workstation-walkthrough) before downloading the models.
+Extract the ZIP and open a terminal inside `model-diffing-toolkit`, where you can see `requirements.txt`. The ZIP includes the scripts, example text and a sample report. On Linux, [check your GPU and set up Python](#linux-walkthrough) before downloading the models.
 
 <a name="apple-silicon-mac"></a>
 <details>
@@ -39,12 +40,12 @@ The runner downloads and verifies both checkpoints. MLX runs one at a time on Ap
 
 ## Project map
 
-Preview the [sample report](#preview-the-sample-report) or follow the [Linux walkthrough](#workstation-walkthrough) through `review.html`. If you’re new to token probabilities or fine-tuning, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts.
+Preview the [sample report](#preview-the-sample-report) or follow the [Linux walkthrough](#linux-walkthrough) through `review.html`. If you’re new to token probabilities or fine-tuning, [GenAI Basics](../../ASSIGNMENTS.md) introduces those concepts.
 
 | Run the supplied example | What to look for |
 |---|---|
 | [Concepts](#from-an-input-to-a-prediction) · [Starter files](#starter-files) | Work through a two-token example and see how the code fits together. |
-| [Hardware and data](#hardware-and-data) · [Run the starter](#workstation-walkthrough) | Check memory, prepare one model pair and reproduce the baseline. |
+| [Hardware and data](#hardware-and-data) · [Run the starter](#linux-walkthrough) | Check memory, prepare one model pair and reproduce the baseline. |
 | [Feature analysis](#inspect-sparse-features) · [Training decisions](#training-decisions) · [Compare methods](#compare-methods-on-the-same-test-passages) | Fit both dictionaries, compare them with PCA and test what one feature contributes. |
 | [Known example](#known-example) · [Unfamiliar fine-tune](#unfamiliar-fine-tune) | Choose one walkthrough. Record what you discover before checking a known answer. |
 | [Validation and export](#validation-and-export) · [References](#papers-code-and-models) | Review evidence, troubleshoot and explore the research behind the methods. |
@@ -92,7 +93,7 @@ python report.py --cache example/cache --cross example/cross --diff example/diff
   --traces example/traces --findings example/findings.csv --out preview.html
 ```
 
-Open `preview.html` locally. All values in the sample report are illustrative. Continue to the [workstation walkthrough](#workstation-walkthrough) for your own measurements.
+Open `preview.html` locally. All values in the sample report are illustrative. Continue to the [Linux walkthrough](#linux-walkthrough) for your own measurements.
 
 ## From an input to a prediction
 
@@ -218,7 +219,7 @@ During capture, the activation cache also uses system RAM. For BF16, multiply do
 
 ### Prepare ordinary inputs
 
-For your first run, use the included `example/passages.jsonl` and [continue to setup](#workstation-walkthrough). When you bring your own passages, use one UTF-8 JSON object per line. The short example illustrates the schema. Each real record needs enough text to fill the requested prefix.
+For your first run, use the included `example/passages.jsonl` and [continue to setup](#linux-walkthrough). When you bring your own passages, use one UTF-8 JSON object per line. The short example illustrates the schema. Each real record needs enough text to fill the requested prefix.
 
 ```json
 {"text":"The library keeps a narrow shelf near the entrance for returned books."}
@@ -235,8 +236,9 @@ Use an early, middle and later non-final block as candidates. For a 32-block mod
 Begin with block 16 if resources are limited. Record the chosen layer before the final check. The last normalized hidden output is excluded to keep the comparison point consistent.
 
 <a name="nvidia-workstation"></a>
+<a name="workstation-walkthrough"></a>
 
-## Workstation walkthrough
+## Linux walkthrough
 
 These commands use Bash on Linux with NVIDIA CUDA. Run them from the extracted `model-diffing-toolkit` folder and use a fresh output directory for each run. On Apple Silicon, expand the [Mac setup note](#apple-silicon-mac).
 
@@ -355,7 +357,7 @@ In `baseline.html`, find the highest mean KL. Look up its row in `cache/source_r
 
 ### First check
 
-Use the parent-against-itself run in `same/` from the [workstation walkthrough](#workstation-walkthrough). Expect zero weight changes, no promoted tokens on identical logits and near-zero KL. Measure the repeat variation before choosing any numerical tolerance. Resolve unexplained drift before interpreting a ranking.
+Use the parent-against-itself run in `same/` from the [Linux walkthrough](#linux-walkthrough). Expect zero weight changes, no promoted tokens on identical logits and near-zero KL. Measure the repeat variation before choosing any numerical tolerance. Resolve unexplained drift before interpreting a ranking.
 
 ## Inspect sparse features
 
