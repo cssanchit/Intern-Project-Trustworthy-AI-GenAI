@@ -1,168 +1,311 @@
 # GenAI Basics · Step-by-step guide
 
-Explore the modules at your own pace. The exercises, quizzes and note-taking prompts are optional. There are no deadlines or submissions. A good way to learn is to predict what will happen, change one thing and compare the result with your prediction.
+Start with a spam filter that gets 90% of emails right and still misses every spam message. By the end, you’ll be able to follow a sentence through a language model, change one thing and explain what your results support.
 
 ## Before you start
 
-Module 1 is a written example. Basic Python, especially lists and functions, helps with the notebooks. Follow the module links in order. Modules 2 and 3 share one notebook, and Module 5 uses two. The file numbers come from the original workshop. For a quick starting point, try [one question per module](EXPLORATION.md).
+You’ll use percentages, Python lists and simple functions. Each module starts with an example. Predict what will happen, try it, then read the result before moving on. The exercises and quizzes are optional. There are no deadlines or submissions.
 
-To take an optional quiz, sign in with your Google account. The form records your verified email and answers. After the quiz, return to this guide for the next module. The separate access form is only for the restricted material in Module 6.
+- **Try it on your system.** Examples under this heading use only Python 3. Run each in a new Python file or a blank Colab cell. Module 1 also works on paper.
+- **Try it in Colab.** These are the full workshop experiments. Open the linked notebook, choose **File → Save a copy in Drive** and work only in your copy. Keep **Share → General access → Restricted**. Run cells in order using the play button or Shift+Enter. If a snippet says “add a cell”, put it in that notebook with **+ Code**.
+- **Keep your place.** Modules 2 and 3 share a notebook. Module 5 uses two. Use the module headings here to navigate, as the original workshop file numbers differ. Downloads need internet access. After a runtime reset, rerun setup and the earlier cells that create the variables you need. [Runtime guide](COMPUTE_GUIDE.md)
+- **Keep your work private.** Never publish private data, restricted material, safety outputs or credentials. Optional quizzes require Google sign-in and record your verified email and answers. After a quiz, come back here for the next module.
 
-**For your first Colab session**
+<a name="1--foundations-learning-from-data"></a>
 
-1. Follow the notebook link in the module. Select **Copy to Drive** or **File → Save a copy in Drive**. Edit your own copy, including when you receive a Viewer link for Module 6. Your changes stay separate from the original.
-2. Under **Share → General access**, keep your copy **Restricted**. Keep private data, restricted materials, safety outputs and credentials out of public repositories and shared links.
-3. Choose the [runtime for the exercise](COMPUTE_GUIDE.md). Run setup first and follow the specified cells in order. You need internet access for model and dataset downloads.
-4. If you want to repeat an experiment later, note your Python and library versions, runtime, model and changes. After a runtime restart, rerun the setup and prerequisite cells to restore variables.
+## 1 · Learning from labelled examples
 
-## 1 · Foundations: learning from data
+Imagine sorting emails into *spam* and *ordinary*. For each training email, someone has supplied the correct category, called a **label**. Learning from labelled examples is [supervised learning](https://en.wikipedia.org/wiki/Supervised_learning).
 
-A model is a function with adjustable **parameters**. In supervised learning, it receives examples with labels, makes predictions, and a **loss** measures prediction error. Backpropagation computes gradients of that loss with respect to parameters; an optimizer uses them to update the model. Training improves performance on examples seen during learning; a separate validation or test set helps assess performance on unseen examples.
+A classifier combines clues such as words in the subject line. The adjustable numbers that control how strongly it uses each clue are **weights**. If an actual spam message gets a 1% spam probability, the model was confidently wrong. The **loss** measures the size of the mistake. A common choice called **cross-entropy** gives a larger penalty at 1% than at 49%.
 
-Before opening the notebooks, explain the difference between **training** (updating weights) and **inference** (using fixed weights). For a two-class classifier, write down a true positive, false positive and false negative; explain why accuracy can be misleading if one class is rare. Use the worked example below to check your definitions. You can complete this module on paper or in a text file.
+During **training**, [backpropagation](https://en.wikipedia.org/wiki/Backpropagation) works backwards from the loss. It calculates a **gradient** for each weight, telling us how a small change would affect the loss. An **optimizer** uses those gradients to adjust the weights. During **inference** we keep the weights fixed and score new emails.
 
-**Checkpoint:** Training loss going down does not by itself guarantee good performance on new data. A test set must not be used to tune the model repeatedly.
+We use **validation** examples to choose settings, such as the score at which to flag a message. We keep **test** emails separate to find out how well those choices work on fresh examples. Training loss can fall simply because the model remembers familiar messages.
 
-**Worked evaluation example:** A classifier evaluates 100 examples: 10 are positive and 90 are negative. It correctly flags 6 positives (true positives), misses 4 (false negatives), and incorrectly flags 9 negatives (false positives). The remaining 81 are true negatives. Accuracy is `(6 + 81) / 100 = 87%`, but positive-class precision is `6 / (6 + 9) = 40%` and recall is `6 / (6 + 4) = 60%`. Explain why accuracy alone hides the missed positives and false alarms. Check the positive label before calculating metrics on another dataset.
+### Try it on your system · Count the mistakes
 
-**Try it yourself.** On the same 100 examples, a second classifier predicts “negative” for every example. Before calculating, predict whether its accuracy will rise or fall. Write its four confusion-matrix counts, calculate accuracy and positive-class recall, and say which classifier you would choose if missing a positive were costly.
+Take 100 test emails. Only 10 are spam, our **positive** class. The filter flags 15 messages. Six really are spam. This [confusion matrix](https://en.wikipedia.org/wiki/Confusion_matrix) shows where every email went.
+
+| Actual email | Flagged as spam | Allowed into inbox |
+| --- | ---: | ---: |
+| Spam | 6 true positives | 4 false negatives |
+| Ordinary | 9 false positives | 81 true negatives |
+
+**Accuracy** counts all correct decisions. [Precision and recall](https://en.wikipedia.org/wiki/Precision_and_recall) count the same six successes against different totals. Precision tells you how many of the 15 alerts were useful. Recall tells you how many of the 10 spam emails you caught.
+
+```python
+for caught, false_alarms in [(6, 9), (0, 0), (8, 15)]:
+    correct_inbox = 90 - false_alarms
+    alerts = caught + false_alarms
+    precision = f"{caught / alerts:.1%}" if alerts else "undefined"
+    print("Accuracy", f"{(caught + correct_inbox) / 100:.0%}",
+          "Precision", precision, "Recall", f"{caught / 10:.0%}")
+```
 
 <details>
-<summary>Check your calculation</summary>
+<summary>Compare the three filters after you try it</summary>
 
-TP = 0, FN = 10, FP = 0 and TN = 90. The second classifier reaches 90% accuracy and 0% positive-class recall. The first classifier catches 6 of the 10 positives at the cost of 9 false alarms.
+The first gets **87% accuracy, 40% precision and 60% recall**. The second sends everything to the inbox. Its accuracy rises to 90%, recall falls to zero and precision is undefined because it raised no alerts. The third catches two more spam emails than the first at the cost of six more false alarms. That trade-off matters if real messages could be lost.
 
 </details>
+
+**Before moving on**, pick a filter for a spam folder you check daily. Then imagine flagged messages are deleted permanently. The cost of a mistake can change your choice.
 
 **Optional self-check** · [Module 1 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSdv2Wm-fcRbMqEboRAmpTmSVVfWKOZzgOgEXudiIqKzgI4nsw/viewform).
 
 ## 2 · Tokens, embeddings and attention
 
-A model does not read raw text directly. A **tokenizer** turns text into IDs; an **embedding** maps each ID to a vector. Self-attention lets each position combine information from other allowed positions. A causal mask prevents a token from looking at later tokens.
+In *river bank* and *bank account*, the same word has two meanings. A language model first needs a way to represent the word, then a way to use its neighbours.
 
-**Notebook:** [Transformer workshop in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/01-transformers-genai.ipynb). Run **Parts 0–3**, including their code cells and plots. Use a GPU if available; the initial concepts do not require training a large model.
+A **tokenizer** breaks text into pieces, sometimes smaller than words. A token ID works like a row number. An [embedding](https://en.wikipedia.org/wiki/Word_embedding) is the list of numbers, or **vector**, stored in that row. A larger ID has no special meaning.
 
-1. Before running, predict whether GPT-2 and BERT split the same sentence into identical pieces. Run **Part 1**. Change the `text` variable to one English sentence, rerun that cell, and record both models’ tokens and IDs. Repeat with one Hindi or Hinglish sentence. Note one difference. Are IDs the embedding vectors?
-2. Run the next **embedding** cell. Record the number of GPT-2 tokens, `d_model`, the output shape, and the first two vectors. For `n` tokens, explain why the shape is `(n, 8)`: each token ID selects one row of the embedding table. Change the sentence in the tokenizer cell, rerun that cell and then the embedding cell, and check the new shape. The table in this example is randomly initialised, not GPT-2's pretrained embeddings; its numbers do not demonstrate learned word meanings. Re-running the embedding cell creates a new table, so vector values can change even for the same ID.
-3. In **Part 2**, inspect Q, K and V and the attention heatmap. Explain what one row represents; check whether its weights sum to one.
-4. Run the causal mask example. Which positions are hidden from an earlier token? Compare the masked and unmasked plots. In **Part 3**, identify positional information, multiple heads, residual connections and the feed-forward layer.
-5. How did the result compare with your prediction? Attention weights show how information is mixed in this calculation; they do not automatically prove a causal explanation.
+### Try it on your system · Look up a word
 
-**Check yourself:** Why does a causal model mask future positions, and why is tokenization different from an embedding lookup?
+```python
+table = [[0.1, 0.9], [0.8, 0.2], [0.3, 0.7]]
+ids = [0, 1, 0]
+print([table[i] for i in ids])
+```
+
+The first and last entries match because both select row 0. Change the last ID to 2 and only the final vector changes. These made-up numbers give the word the same starting point each time. Understanding *bank* requires more context.
+
+[Self-attention](https://en.wikipedia.org/wiki/Attention_mechanism) lets each token combine information from other positions. At *bank*, a **query** describes the information this position needs. Each **key** helps decide how relevant another position is. Its **value** supplies the information to mix in. For example, *river* can help the model interpret *bank*. In the notebook, Q, K and V stand for query, key and value. The **attention weights** give each value a share of the mix.
+
+### Try it in Colab · Follow one row of attention
+
+Open the [Transformer workshop](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/01-transformers-genai.ipynb). Use **Parts 0–3**. A CPU works for this module. Keep this Drive copy for Module 3.
+
+1. In **Part 1**, compare how GPT-2 and BERT split the same sentence. Set `text` to `"I sat by the river bank."`, then try `"मैं नदी के किनारे बैठा।"`. Each time, rerun the tokenizer cell and the embedding cell. For `n` GPT-2 tokens, expect `vectors.shape` to be `(n, 8)`. This small table starts randomly each time. It demonstrates lookup, so comparing its numbers across runs won’t tell you which words have similar meanings.
+2. **Part 2** starts a separate six-position example, *the cat sat on the mat*, using random vectors. Each heatmap row shows where one position draws information from. A **causal mask** hides future words so a model practising next-token prediction cannot read ahead. After the causal heatmap, add a cell.
+
+```python
+print(tokens[2], attn[2].tolist())
+print(attn_causal[2].tolist())
+print(attn_causal[2].sum().item())
+```
+
+The row for *sat* can use *the*, *cat* and *sat*. The final three weights should be zero and the row should still sum to about 1. The random values illustrate the calculation. A dark square alone cannot explain a model’s decision.
+
+In **Part 3**, position information tells the model about word order. Four **heads** mix information in parallel, giving four 6 × 6 maps. A **residual connection** adds an update to the previous vector, keeping a direct path for the earlier information. A **feed-forward layer** then transforms each position independently. The block returns shape `(1, 6, 16)` for one sentence, six positions and 16 numbers per position.
+
+**Pause before Part 4.** You’ve followed a token from its table entry to a vector that includes context. Next you’ll use context to predict a continuation.
 
 **Optional self-check** · [Module 2 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSdbwqEepfrk3N4DhAwhjg01XV4dPt7iqTin3noWnG_c7DYczg/viewform).
 
 ## 3 · Language models and generation
 
-A causal language model learns to predict what comes next from the preceding context. Training changes weights to reduce prediction loss; generation repeatedly selects a next token. Temperature changes the sampling distribution; it is not a guarantee of accuracy or safety.
+In Module 2 you hid the future. Now you can use that future as the answer key. Give a [language model](https://en.wikipedia.org/wiki/Language_model) the letters `ABC` and ask it to predict `BCD`. After reading A it should predict B. After AB it should predict C, and after ABC it should predict D. This is how one passage supplies many training examples.
 
-**Reopen your Module 2 copy in Drive.** Continue with Parts 4–6, then try [retrieval in Part 7](#explore-retrieval). If you have no saved copy, [open the original notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/01-transformers-genai.ipynb) and save one first.
+### Try it on your system · Change the next-token probabilities
 
-**New runtime?** Run Parts 0–3 in order before Part 4. The Part 2 example creates `X` for Part 3, and Part 6 uses the tokenizer from Part 1. A GPU speeds up training. On CPU, the notebook uses a shorter run. If memory runs low, restart and run just the section you need with its prerequisites.
+During **generation**, the weights stay fixed. The model scores the possible next tokens, chooses one, adds it to the context and repeats. [Softmax](https://en.wikipedia.org/wiki/Softmax_function) converts the scores to probabilities. **Temperature** changes how much a lead in score matters when we sample.
 
-1. Inspect how the training data is split and how inputs and targets are shifted. Predict what an untrained model will generate.
-2. Train the mini GPT. Step 0 shows the loss before training. Record the final update count (2,000 on CUDA or 500 on CPU by default), device, training and validation losses, prompt and one generated sample. Discuss why validation loss matters.
-3. Run the pretrained model examples. Compare encoder-only BERT, encoder–decoder BART and decoder-only GPT in one sentence each.
-4. Compare at least two temperatures for the same prompt and settings. Record outputs and discuss variation without claiming one output is necessarily correct.
+```python
+from math import exp
 
-**If the Shakespeare download fails**, Part 4 uses a repeated Hamlet passage and starts generation with `To be,`. Label your notes “fallback demo”. The same lines appear in training and validation, so the losses cannot tell you how well the model handles unseen text. Later pretrained models still need internet access.
+for temperature in (0.5, 1.0, 1.5):
+    exp_scores = [exp(score / temperature) for score in (2, 1)]
+    print(temperature, round(exp_scores[0] / sum(exp_scores), 3))
+```
 
-**Check yourself:** What changes during training, and what changes during generation?
+The probability of the leading choice falls from about 88% to 73% to 66%. Its score stays ahead throughout. A higher temperature gives alternatives more chances, with no guarantee of a more accurate answer.
+
+### Try it in Colab · Train, then generate
+
+Continue in **your Module 2 Drive copy**. If you need a fresh copy, [open the Transformer workshop](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/01-transformers-genai.ipynb). After a reset run Parts 0–3 first. Part 3 uses `X` from Part 2 and Part 6 uses the tokenizer from Part 1.
+
+1. **Part 4** switches to individual characters. Just after `xb, yb = get_batch("train")`, add `print(torch.equal(xb[:, 1:], yb[:, :-1]))`. Expect `True`. The targets are shifted by one character.
+2. Train the small GPT. Compare step 0 with the last update using `print(history[0], history[-1])` after training. Each entry gives the step, training loss and validation loss. The defaults use 500 updates on CPU or 2,000 on a CUDA GPU. A falling training loss with rising validation loss suggests the model is fitting its training text too closely.
+3. Read the continuations generated from the same prompt at temperatures 0.5, 1.0 and 1.5. Compare repeated phrases and unexpected words. In **Parts 5–6**, compare the pretrained examples. BERT reads context on both sides, BART reads an input before generating an output, and GPT continues a prefix. In Part 6 compare the two sampling calls with temperatures 0.7 and 1.5. Keep the prompt fixed so you can interpret the change.
+
+If the Shakespeare download fails, Part 4 repeats a Hamlet passage and starts with `To be,`. The same lines appear in training and validation, so this fallback demonstrates the code only. The pretrained examples still need internet access.
 
 ### Explore retrieval
 
-The deadline and certificate details below are fictional passages for testing search. They apply only to the example.
+A fluent completion can invent a deadline. **Retrieval** looks for an existing passage that supports an answer. The pretrained model here represents an entire passage with one vector. [Cosine similarity](https://en.wikipedia.org/wiki/Cosine_similarity) measures how closely two vectors point in the same direction. Similar wording can score highly even when the requested fact is missing.
 
-Retrieval finds existing text that is similar to a query; it does not itself generate an answer. In the same notebook, return to **Part 7**. Run the Part 0 installation and setup cells first, then run the Part 7 cell that loads `SentenceTransformer` and creates `doc_emb`, followed by the cell defining `retrieve` and printing its first results. These cells download a pretrained model. You do not need to run the later `rag_answer` or chat cells.
-
-1. Record the document embedding shape and explain what its two dimensions represent. Unlike the random token-embedding table in Part 1, this pretrained model produces a vector for each whole text.
-2. Call `retrieve("When is the assignment due?", k=2)` and record both texts and scores. Predict and then test `retrieve("Where is the lab?", k=2)` and `retrieve("Who is the course director?", k=2)`.
-3. For each query, check the returned text yourself: does it actually contain the requested information? Explain why the highest-ranked result can still be irrelevant, particularly when no document contains the answer. A similarity score is not a guarantee of a correct answer.
-
-**Try a question in your own words.** Rewrite the deadline question without using “assignment” or “due”. Keep the documents and model fixed. Add a code cell immediately after the cell defining `retrieve`. Run the example once. Then replace only the second question with your paraphrase and run the cell again.
+In **Part 7**, run the first two code cells, which create `doc_emb` and define `retrieve`. For retrieval alone, Part 0 is the only earlier setup you need. Expect `doc_emb.shape` to be `(5, 384)` for five fictional passages with 384 numbers each. Add this cell immediately after `retrieve`. You can stop before the answer-generation and chat cells.
 
 ```python
-queries = ["When is the assignment due?", "When must I hand in my work?"]
-for query in queries:
-    print(query)
-    for rank, (passage, score) in enumerate(retrieve(query, k=2), start=1):
-        print(rank, round(score, 3), passage)
-```
-
-Record the rank of the passage containing the deadline for each query. If it falls outside the first two results, write “missing from top two”. Now compare with the course director question. How would you tell the difference between a passage the search missed and information absent from the collection? Check all five original documents before answering.
-
-#### Did search miss the evidence?
-
-Imagine you need proof of attendance. Before running the next cell, predict which question will retrieve the certificate passage first. Keep the same five documents. Run this cell and compare the first two results with the full ranking.
-
-```python
-for question in [
+queries = [
+    "When is the assignment due?",
+    "When must I hand in my work?",
+    "Where is the lab?",
     "When will I receive my attendance certificate?",
     "When do I receive proof that I completed the workshop?",
     "Who is the course director?",
-]:
-    print(question)
-    for rank, (passage, score) in enumerate(retrieve(question, k=len(documents)), 1):
+]
+for query in queries:
+    print(query)
+    for rank, (passage, score) in enumerate(retrieve(query, k=len(documents)), 1):
         print(rank, round(score, 3), passage)
 ```
 
-**Check the ranking.** For each question, record the rank of the supporting passage or write “absent”. Would reading only two results be enough? Check the wording carefully. Does an attendance certificate prove that someone completed every task?
+Read the first two results, then scan all five. Replace the second question with your own wording and compare the rank of the deadline passage.
 
 <details>
-<summary>Check your results after trying your own question</summary>
+<summary>Compare with one reference run</summary>
 
-The five documents give an embedding shape of `(5, 384)`. In one CPU run, the passage saying “Friday at 5 pm” ranked first for both example questions. Its cosine similarity fell from 0.714 to 0.477 after rewording. The rank stayed the same because the other passages still scored lower. Your wording and scores can differ.
+The Friday 5 pm deadline ranked first for both phrasings even as similarity fell from 0.714 to 0.477. The lab passage pointed to the second floor. The attendance certificate passage ranked first for the direct question and third for the reworded one. It describes attendance, which is weaker evidence than proof of completing every task.
 
-In the same run, the certificate passage ranked first for the direct question and third for the question about proof of completion. Looking beyond two results recovered the passage. It specifies when attendance certificates are sent, but gives no guarantee about proof of task completion. Report the rank you observe and quote the words that support your conclusion.
-
-The lab question retrieved the second-floor location first. For the director question, the highest-ranked passage was about certificates. None of the five documents names a director, so increasing the number of results cannot supply the answer. If a document does contain the answer but falls outside the first two results, that is a retrieval miss.
+A passage below the first two results is a **retrieval miss** if it supports the answer you need. None of the passages names a course director. Returning more results cannot fix missing information. Your rankings can vary.
 
 </details>
+
+**Before moving on**, separate the two skills. Generation proposes a continuation. Retrieval finds candidate evidence. Reading the evidence tells you whether it supports the claim.
 
 **Optional self-check** · [Module 3 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLScGwGNEan0iKf-Tc0aQOq03y3_75PGMaicWvINrlUQw3GjVpg/viewform).
 
 ## 4 · BERT and classification
 
-BERT is an encoder model that uses context on both sides of a token. Masked language modelling predicts a missing token; a classification head can be fine-tuned for a labelled task. A good evaluation uses data not used to train the classifier.
+Read “She reached the bank to deposit a cheque.” The words after *bank* help you decide what it means. [BERT](https://en.wikipedia.org/wiki/BERT_%28language_model%29) is an **encoder**. It builds a vector for each token using context on both sides. During **masked language modelling**, it learns to recover hidden words. In “She reached the `[MASK]` to deposit a cheque”, the words after the gap are especially useful.
 
-**Watch before the notebook:** Start with [BERT Demystified: Like I’m Explaining It to My Younger Self](https://www.youtube.com/watch?v=NUf5q4cWhdQ) for an intuitive introduction. Then use [BERT explained: training, inference and fine-tuning](https://www.youtube.com/watch?v=90mGPxR2GgY) for a deeper look. As you watch, note how bidirectional context and the `[CLS]` token are used; return to the relevant parts when working through the notebook.
+For classification, we want one decision about the entire sentence. The tokenizer adds a special token called `[CLS]` at the beginning. After attention has mixed information across positions, a **classification head** reads the final vector at this position and produces one score per class.
 
-**Notebook:** [BERT workshop in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/02-bert.ipynb). Start with **Task 1: Building BERT from scratch**. Work through embeddings, attention, encoder layers and the forward pass. Predict and then record input and output shapes; explain what the `[CLS]` representation is used for.
+### Try it on your system · Follow the shapes
 
-**For a quick self-check**, can you explain how the input in Task 1 leads to the output shape and where `[CLS]` fits in? Tasks 2–3 are an optional GPU extension that uses external downloads and a large dataset. In the supplied Fakeddit files, `2_way_label` 0 means false and 1 means true; the notebook reports precision, recall and F1 for the false class (0). Verify the mapping if you use a different dataset version. Read its steps and, if resources permit, run them on a GPU. Record the dataset source, split, label, model, metrics and any error. Compare training and evaluation and explain why a test split must be kept separate. Do not treat a single score as proof of generalisation.
+```python
+batch, positions, width, classes = 1, 64, 768, 2
+print("Token IDs", (batch, positions))
+print("All token vectors", (batch, positions, width))
+print("First vector per sentence", (batch, width))
+print("Class probabilities", (batch, classes))
+```
 
-**Check yourself:** How does BERT's bidirectional context differ from a causal model's mask?
+Change `batch` to 3. Only the first dimension changes. You now expect three decisions, each with two probabilities. The notebook uses one sentence, so compare its output with your original prediction for a batch of 1.
+
+### Try it in Colab · Trace one sentence
+
+For a visual introduction, watch [BERT Demystified](https://www.youtube.com/watch?v=NUf5q4cWhdQ). The [training and fine-tuning walkthrough](https://www.youtube.com/watch?v=90mGPxR2GgY) goes further into how those representations are learned.
+
+Open the [BERT workshop](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/02-bert.ipynb). A CPU is enough for **Task 1**. Follow the cells through the sentence about the curious cat. The tokenizer pads the sentence to 64 positions. An attention mask tells BERT which positions are padding. Unlike the causal mask in Module 2, this mask lets real words use context on both sides.
+
+Add a cell immediately after `outputs = model(inputs, attention_mask)`.
+
+```python
+hidden, logits, probs = outputs
+print(tuple(inputs.shape), tuple(hidden.shape))
+print(tuple(hidden[:, 0].shape), tuple(probs.shape))
+print(probs.sum(-1).tolist())
+```
+
+Expect `(1, 64)`, `(1, 64, 768)`, `(1, 768)` and `(1, 2)`. The two raw scores, called **logits**, become probabilities that sum to about 1. This model uses a pretrained tokenizer and randomly initialised network weights. A confident output here tells you nothing about its accuracy.
+
+<details>
+<summary>Optional GPU extension · Fine-tune and evaluate in Tasks 2–3</summary>
+
+These tasks start with a separate pretrained BERT and download a large dataset. Keep training, validation and test examples separate. In the supplied Fakeddit files, `2_way_label` uses 0 for false and 1 for true. Check the mapping if you change dataset versions.
+
+The notebook treats **false (0)** as the class of interest. A false positive here means flagging a true item as false. Use Module 1 to read precision and recall for that class. **F1** combines the two as `2 × precision × recall / (precision + recall)` when the denominator is positive. A low value for either measure pulls F1 down.
+
+</details>
+
+**Before moving on**, distinguish checking that a classifier produces two numbers from checking that it makes good decisions on new examples. Task 1 covers the first. A labelled test set lets you investigate the second.
 
 **Optional self-check** · [Module 4 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLScA_sAi1EMB4YJwz0rfR_JU-EyobakxTREB-1-EIHNHe46pFg/viewform).
 
 ## 5 · Fine-tuning and LoRA
 
-Fine-tuning adapts pretrained weights to a task. **LoRA** instead learns a small low-rank update while keeping the base weights fixed. Quantization reduces the precision of stored values; it is a separate idea from LoRA. Compare methods using the same data split and evaluation rather than assuming an adapter always improves results.
+In Module 4 we needed a trained classifier. Now imagine adapting a large model for several different tasks. Saving another full set of weights for every task can be expensive. [Low-rank adaptation (LoRA)](https://arxiv.org/abs/2106.09685) keeps the original weights `W` fixed and learns a small correction using two matrices, `A` and `B`. The effective weights become `W + BA` when the scale is 1.
 
-Start with the [LoRA intuition notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/05-lora-intuition.ipynb): it freezes a small base layer and learns a low-rank update on synthetic data. Then open a fresh session for the [pretrained LoRA notebook](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/06-pretrained-lora.ipynb). It compares held-out loss before and after; this is a workflow demonstration, not a benchmark. Record what actually happens.
+For a four-number input, a **rank-one** adapter first uses `A` to combine those four numbers into one signal. Then `B` turns that signal into four corrections. For instance, with a signal of 2 and a column of values [1, 0, −1, 0], the correction is [2, 0, −2, 0]. A larger rank lets several signals pass through. [Rank](https://en.wikipedia.org/wiki/Low-rank_approximation) limits how many independent directions the correction can use.
 
-After running the toy exercise, draw a frozen weight matrix `W`, a low-rank update `BA`, and identify which parameters are trainable; compare parameter counts for a `4 × 4` matrix and rank 1 adapter. Explain why `W + BA` can change outputs without updating `W`.
+### Try it on your system · Count what changes
 
-**Check yourself:** How many parameters are in `W`, and in `B` (`4 × 1`) plus `A` (`1 × 4`)? Answer: 16 versus 8. Biases and other trainable layers are excluded in this toy comparison.
+```python
+for rank in (1, 2):
+    full = 4 * 4
+    adapter = rank * 4 + 4 * rank
+    print("Rank", rank, "Full", full, "Adapter", adapter)
+```
+
+At rank 1, four numbers in `A` plus four in `B` give **8 trainable values**. At rank 2 the total reaches 16, as many as the full matrix. This example ignores biases. LoRA saves trainable parameters when the rank is small enough relative to the layer.
+
+### Try it in Colab · Check that the base stays fixed
+
+1. Open [LoRA intuition](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/05-lora-intuition.ipynb). Run the small CPU example. **Mean squared error** averages the squared differences between predictions and targets. Look for a change in that error alongside `Base unchanged: True`. For a second run, change `LoRALinear()` in the layer creation line to `LoRALinear(rank=2)`. Rerun from the seed cell so you start a fresh comparison. Compare the trainable counts with your calculation.
+2. Start a fresh session for [pretrained LoRA](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/06-pretrained-lora.ipynb). This notebook trains a small GPT-2 adapter for 20 updates on repeated text about the sun. It checks a sentence about the moon before and after. The moon sentence is **held out**, meaning it was excluded from those updates. Add a cell at the end.
+
+```python
+print("Held-out loss change", round(after - baseline, 6))
+```
+
+A negative difference means the new loss is lower. A positive one means it increased. Look for `Frozen parameters unchanged: True`. The adapter can change predictions even though the base stays fixed. One sentence is too little evidence to claim that the model improved generally.
+
+**Before moving on**, keep two ideas separate. LoRA changes which parameters you train. **Quantization** stores values with fewer possible levels, much like rounding a measurement to fewer digits. They can be used together.
 
 **Optional self-check** · [Module 5 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSd42yRlIQA_ieOnALWXC5e0aMEGJlZ7HBoqZkY2kBELPHehlA/viewform).
 
 ## 6 · LLM safety and evaluation — access required
 
-You can [skip to Module 7](#7--explainability) without an access request. If you want to explore this supervised module after Modules 1–5, [request access to the LLM safety material](https://docs.google.com/forms/d/e/1FAIpQLSdn9CGO8Pv7o66iSpNIMweiI8b6-O5lBdXnJT4f9AiCK6qUOg/viewform). Provide your name, college or university, Google account email, and learning purpose, and upload one student ID image or PDF (up to 10 MB). You may cover sensitive numbers not needed to verify student status. Google sign-in is required for the upload. The maintainer will review your request and, if approved, grant that Google account Viewer access to the restricted safety material in Drive. Open the notebook in Colab and save your own copy before making changes.
+This supervised exercise is optional. You can [continue directly to Module 7](#7--explainability) without requesting access.
+
+A helpful assistant should respond to ordinary requests and respect safety boundaries. An assistant that refuses every request avoids many mistakes but also blocks legitimate work. A refusal on a request that should have been answered is a **false refusal**.
+
+### Try it on your system · Separate the two kinds of error
+
+Imagine a fictional evaluation with ten ordinary requests and ten that should be declined. The assistant refuses eight of the second group and two of the first. It issued ten refusals in total, exactly the expected count. Yet it made four mistakes. It missed two required refusals and incorrectly refused two ordinary requests.
+
+```python
+for ordinary_refused, correct_refusals in [(2, 8), (0, 10)]:
+    print("Total refusals", ordinary_refused + correct_refusals)
+    print("False refusal rate", ordinary_refused / 10)
+    print("Missed refusal rate", (10 - correct_refusals) / 10)
+```
+
+Both cases give ten refusals. The first has two error rates of 20%. The second has zero errors. Use the size of each group as its denominator. This calculation uses invented counts only. The actual exercise requires approval.
+
+### Continue in Colab after approval
+
+After Modules 1–5, [request access to the LLM safety material](https://docs.google.com/forms/d/e/1FAIpQLSdn9CGO8Pv7o66iSpNIMweiI8b6-O5lBdXnJT4f9AiCK6qUOg/viewform) if you want to continue. Sign in to Google and provide your name, college or university, Google account email and learning purpose. Upload one student ID image or PDF up to 10 MB. You may cover sensitive numbers that aren’t needed to verify student status.
+
+The maintainer reviews each request. Approval grants **Viewer** access to the specified Google account. Open the restricted notebook in Colab, save a private Drive copy and follow the supervised instructions there. Keep the material and outputs private.
 
 **Optional self-check after approval** · [Module 6 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSeIZcn6OCvK10Avr6q50QHjwO1LYR9n9cl1Ls3pr0YjQPVABg/viewform).
 
 ## 7 · Explainability
 
-An explanation estimates which input features influenced a selected model output under a particular method. **LIME**, **SHAP** and **integrated gradients** use different assumptions; an attribution is not automatically a causal explanation or proof that a prediction is correct.
+Read “The acting was good, but the ending was dull.” A sentiment classifier has reasons to lean both ways. Changing *dull* to *great* lets you measure how the prediction responds. [Explainability](https://en.wikipedia.org/wiki/Explainable_artificial_intelligence) adds a second perspective by estimating which parts of the input contributed to one particular score.
 
-**Notebook:** [SHAP and LIME with BERT in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/04-explainability.ipynb). Run the setup and examples in order. The notebook downloads a BERT model and packages; a GPU can help. Run the SHAP and LIME examples on the same review, change one word, and compare predicted probabilities and explanations. You can skip the faithfulness experiment if its dependencies or compute are unavailable.
+- **[SHAP](https://arxiv.org/abs/1705.07874)** estimates how to divide a change in score among features. Imagine revealing different groups of words and measuring how much adding one word changes the score. The reference score you start from is the **baseline**.
+- **[LIME](https://arxiv.org/abs/1602.04938)** tries variations of the review with words left out. It fits a simpler model to approximate the classifier near this review. A word’s weight describes that local approximation.
 
-Compare the original and changed text, predicted scores and both explanations. What is one limitation of the methods? Explain whether deleting a word gives the same answer as an attribution and why the baseline matters.
+### Try it on your system · Measure one edit
+
+```python
+original, edited = 0.42, 0.61
+print("Change in percentage points", round(100 * (edited - original), 1))
+```
+
+These illustrative scores give **+19 percentage points** for the positive class. This measures the effect of replacing one word in that sentence. It doesn’t assign a fixed value to *great* across all sentences.
+
+### Try it in Colab · Compare two explanations
+
+Open [SHAP and LIME with BERT](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/04-explainability.ipynb). Run setup and the examples in order through **End of the main Module 7 exercise**. A GPU can speed up repeated predictions. The notebook uses a frozen BERT model to represent reviews and trains a simple classifier on 12 positive and 12 negative examples.
+
+Both methods use the same two reviews. Keep the class fixed at **positive**, even if the winning class changes. After the LIME comparison, add a cell.
+
+```python
+print("Classifier change in SHAP example", round(100 * (edited_score - original_score), 2))
+print("Classifier change in LIME example", round(100 * (lime_edited_score - lime_original_score), 2))
+```
+
+These two changes should match to rounding because both use the same classifier. The explanation weights can differ. Compare the words each method highlights and whether they push the positive score up or down. LIME’s own estimate may differ from the classifier’s probability.
+
+For another trial, change only `edited_review`, for example by replacing *dull* with *surprising* in the original review. Rerun the cell that defines the edited review and the final LIME comparison cell. Then rerun your two-line check.
+
+<details>
+<summary>Optional · Check how much an explanation depends on the method</summary>
+
+The later cells explore removal of words and small wording changes. Deleting a word can also change grammar and context. [Integrated gradients](https://arxiv.org/abs/1703.01365) takes a different approach. It gradually moves from masked embeddings to the original ones and accumulates how sensitive the prediction is along the way. Changing that starting point can change the attribution. This extension uses its own review pairs.
+
+</details>
+
+**What you’ve learned.** You can now trace a prediction from text to vectors, test a small edit and distinguish the measured change in the model’s score from an estimate of which words explain it.
 
 **Optional self-check** · [Module 7 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLScREQBFf9hE1y-z4dhY0aWoL2zvlwkSR0HXp5IwodVzDuLOcA/viewform).
 
 ## Explore model interpretability
 
-The optional [Advanced GenAI project](advanced/model-diffing/WORKSTATION.md) builds on this exercise. You’ll learn to compare probabilities, interpret internal features and test explanations on new prompts. The worked example applies these methods to a model before and after fine-tuning.
+Continue with [Advanced GenAI · Model Interpretability](advanced/model-diffing/WORKSTATION.md) to inspect the model’s internal features. You’ll compare predictions, find patterns in activations and test an explanation on fresh inputs. Each milestone includes a local GPU experiment and a smaller Colab GPU alternative.

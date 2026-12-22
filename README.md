@@ -1,10 +1,10 @@
 # GenAI Basics
 
-How can a classifier score 90% and still miss every positive case? Start with this question on paper, then use Colab to explore how language models learn, generate text and make mistakes.
+A spam filter can score 90% accuracy and miss every spam message. Start by working out why, then follow a sentence from tokenization to a prediction you can test.
 
 [**Start the step-by-step guide →**](ASSIGNMENTS.md)
 
-**Explore at your own pace.** Start with Module 1 if you’re new to the topic. The exercises and quizzes are optional. Your notes and results are for your own use. There’s nothing to submit.
+**Explore at your own pace.** Each module starts with an example, gives you something to try and helps you interpret the result. The short Python examples run locally or in Colab. The workshop notebooks let you go further. Exercises and quizzes are optional, with nothing to submit.
 
 For ideas on what to try, see [one question per module](EXPLORATION.md).
 
