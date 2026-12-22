@@ -5,27 +5,25 @@
 
 # Advanced GenAI · Model Interpretability
 
-**Model interpretability** is the study of how a model arrives at a prediction. In this project, you’ll learn to read the alternatives a model considered, find recurring patterns inside it and test how much those patterns explain.
+We asked a model to explain an orchestra conductor’s job to visiting students. Its reply mentioned *whales*. You’ll investigate that unexpected choice by comparing the model before and after [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29), the extra training that changed its behaviour.
 
-Imagine a model that usually finishes “The bus is …” with *yellow*. After more training, *purple* becomes more likely. You can measure that shift, look for patterns associated with buses and try a different vehicle to see whether your explanation holds up.
+Start with the words the model considered. Then look for a pattern inside it. Finally, change one part of the question to see whether your explanation holds up. That’s the goal of **model interpretability**. Here you’ll practise it through **model diffing**, a comparison of two versions of the same model.
 
-**Before you begin**, it helps to know percentages and the idea of next-word prediction. A language model learns by adjusting numbers called *weights*. Giving a trained model more examples to adapt it to a task is called [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29). We’ll introduce the other terms as we use them.
+**What you need.** Knowing percentages and the idea of next-word prediction is enough to begin. Each milestone includes a short example you can run in Python 3 or a blank Colab cell.
 
-We’ll apply these methods to **model diffing**, which means comparing two versions of a model on the same input. We’ll use Qwen3.5-4B, a model with roughly four billion learned numbers. In one reply, the fine-tuned version mentioned whales while explaining an orchestra conductor’s job. Each milestone adds a different kind of evidence about that reply.
-
-**How to follow along.** Read one milestone, then try its experiment before moving on. Choose one setup for all three milestones. For Qwen, expand the commands for your Mac or Linux machine. For the smaller GPT-2 experiment, skip those panels and use the same Colab GPU notebook throughout. The examples there use purple school buses. Try the short example at the start of each practical in Python 3 or a blank Colab cell. The snippets under **Colab GPU** are already in the notebook.
+**Use one setup throughout.** On a local GPU, follow the Qwen3.5-4B experiment on your Mac or Linux machine. Without a local GPU, use the smaller GPT-2 experiment on a Colab GPU. There you’ll teach a model that a school paints its buses purple, then see what it says about a fishing boat. Both routes start below.
 
 <a name="milestone-1--what-changed-in-the-predictions"></a>
 
 ## Milestone 1 · Read the predictions behind an answer
 
-A model predicts one piece of text, or **token**, at a time. A token might be a whole word or just part of one. The words it has read so far form the **prefix**.
+Finish “The sky is …” with one word. Now think of a second answer. If a model only shows you *blue*, you miss how close *clear* came.
 
-For each possible next token, the model produces a raw score called a **logit**. The [softmax function](https://en.wikipedia.org/wiki/Softmax_function) turns all those scores into probabilities adding up to 100%. This complete list of probabilities is called a **distribution**. The gaps between scores matter. If every score rises by one, the probabilities stay the same.
+The text so far is the **prefix**. Each possible next piece of text, or **token**, gets a score called a **logit**. The [softmax function](https://en.wikipedia.org/wiki/Softmax_function) turns the scores into a list of probabilities that add up to 100%. We call that list a **distribution**.
 
-Imagine the model reads “The sky is …” and has just five possible next words. The middle column shows its original probabilities. **Greedy decoding** always picks the most likely word, so it picks *blue*. **[Sampling](https://huggingface.co/blog/how-to-generate)** draws a word according to its probability. Picture a bag of 100 tickets, with 50 marked *blue*, 25 marked *clear* and so on. Two draws from the same bag can give different answers.
+Start in the middle column of this five-word example. **Greedy decoding** picks the winner, *blue*. **[Sampling](https://huggingface.co/blog/how-to-generate)** is like drawing from 100 tickets, with 50 marked *blue*, 25 marked *clear* and so on.
 
-**Temperature** changes the odds before the draw. We divide each logit by a positive number `T` before applying softmax. Below 1, the gaps grow and the favourite gets more likely. Above 1, the gaps shrink and less likely words get a better chance. The model’s weights stay fixed.
+**Temperature** changes the odds of that draw. Divide the scores by a positive number `T` before softmax. Lowering `T` widens the score gaps. Raising it gives less likely words more of a chance. Follow the *blue* row from left to right.
 
 | Next word | T = 0.5 | T = 1 (original) | T = 2 |
 | --- | ---: | ---: | ---: |
@@ -36,22 +34,16 @@ Imagine the model reads “The sky is …” and has just five possible next wor
 | green | 0.3% | 3% | 8.5% |
 | **Entropy (nats)** | **0.79** | **1.27** | **1.50** |
 
-Read down the middle column. *Blue* leads *clear* by 25 percentage points. The **logit margin** measures the lead in raw scores. Here *blue* is twice as likely as *clear*, so the gap before temperature scaling is the [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) of 2, about 0.69. If they were tied, the margin would be zero.
+*Blue* wins all three columns. Its chance of being drawn drops from 73.4% to 34.8%. **[Entropy](https://en.wikipedia.org/wiki/Entropy_%28information_theory%29)** rises as the odds spread out. It measures average surprise in units called *nats*. If one word were certain, entropy would be zero.
 
-Now look across the columns. On the left, most draws give *blue*. On the right, fewer than half do. **[Entropy](https://en.wikipedia.org/wiki/Entropy_%28information_theory%29)** measures the average surprise if we draw from the model’s own probabilities. A certain outcome gives zero. Spreading the chances more evenly raises entropy. Using natural logarithms gives the units in the last row, called *nats*.
+The **logit margin** only looks at the gap between the two highest raw scores. At `T = 1`, *blue* is twice as likely as *clear*, so the margin is the [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) of 2, about 0.69. Changing the sampling temperature leaves those original scores alone.
 
-*Blue* still leads in every column. Changing temperature alone leaves the greedy choice unchanged. To limit which words can be drawn, try these two rules separately on the middle column.
+**Try covering the less likely words** in the middle column. These two sampling rules keep different sets of tickets.
 
-- **Top-k sampling** keeps a fixed number of choices. With `k = 3`, keep *blue*, *clear* and *dark*.
-- **[Top-p sampling](https://en.wikipedia.org/wiki/Top-p_sampling)** keeps the shortest list, starting with the most likely word, whose probabilities add up to at least `p`. With `p = 0.75`, *blue* and *clear* reach 75% together. The model rescales those two chances to 50/75 and 25/75, then draws a word.
+- **Top-k** keeps a fixed number. With `k = 3`, you can draw *blue*, *clear* or *dark*.
+- **[Top-p](https://en.wikipedia.org/wiki/Top-p_sampling)** keeps the shortest list that reaches a target probability, starting from the top. With `p = 0.75`, *blue* and *clear* already reach 75%. Draw from those 75 tickets.
 
-Try the same top-p rule in the other columns. At `T = 0.5`, two words are enough. At `T = 2`, the first two add up to just 59.4%, so *dark* joins the draw. Top-k with `k = 3` keeps three words in all three columns.
-
-So far we’ve looked at what the model expects. To check those expectations against real text, take 100 fresh prefixes where the model gives its favourite token a 50% chance. If it matches the recorded next token only 35 times, it was overconfident by 15 percentage points in this group. Checking whether confidence matches the observed frequency across many such groups is called **[calibration](https://proceedings.mlr.press/v70/guo17a.html)**. Several continuations can make sense even when only one appears in the text.
-
-**[Perplexity](https://en.wikipedia.org/wiki/Perplexity)** gives credit for the probability assigned to the recorded continuation, even when it comes second. Imagine reading two more tokens. The model gave the first one 50%, then gave the second one 25% after seeing the first. That feels like choosing between two equally likely options, then four. The effective number of choices per step is `√(2 × 4) ≈ 2.83`. Lower perplexity means less surprise on that text. Compare models on the same text with the same tokenisation.
-
-Sampling can produce different replies from identical probabilities. The reverse can happen too. Suppose the original model (the *parent*) and its fine-tuned copy both read “The orchestra sounded like a …”. These numbers are illustrative.
+Now compare the original model (the *parent*) with a fine-tuned copy. For “The orchestra sounded like a …”, compare the winning word in each column. Then look at the chance of *whale*. These numbers are illustrative.
 
 | Next word | Parent | Fine-tuned model |
 | --- | ---: | ---: |
@@ -59,17 +51,16 @@ Sampling can produce different replies from identical probabilities. The reverse
 | whale | 5% | 20% |
 | All other choices together | 25% | 25% |
 
-Both models would pick *storm* under greedy decoding. Reading only that word would hide the increase for *whale* from 5% to 20%, a rise of **15 percentage points**.
+Both pick *storm*. But *whale* went from 5% to 20%, a rise of **15 percentage points**. You’d miss that shift by reading the answer alone.
 
-To compare all the alternatives, imagine repeatedly drawing the next word using the parent’s probabilities. A word that the parent often picks will be surprising to the copy if the copy gives it a very low probability. **[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** measures that extra surprise on average. It’s zero when the probabilities match. The direction matters because the parent determines how often each word counts. We keep the prefix identical so a change in wording cannot explain the difference.
+**[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** compares the whole list. Imagine drawing words from the parent’s list and scoring them with the copy. KL measures how much extra surprise that gives on average. Identical lists give zero. We keep the prefix fixed and use all tokens at `T = 1` before sampling filters, so the models get a fair comparison.
 
-To give both models equal weight, average the two columns first. The shared reference gives *storm* 62.5%, *whale* 12.5% and the rest 25%. Measure KL from each model to that reference and average the two results. This is **[Jensen–Shannon divergence](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence)** (JS). For these three groups it’s about 0.029 nats whichever model you put first. Grouping words hides differences inside “all other choices”, so we use the full vocabulary in the notebook.
+The direction matters because the parent decides how often each word counts. To give both models equal weight, average their lists first. *Whale* gets 12.5% in the shared list. The average KL from each model to that list is **[Jensen–Shannon divergence](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence)** (JS). Swapping the models leaves it unchanged.
 
-In this experiment we measure KL on the **full distribution** at `T = 1`, before any top-k or top-p filtering. That keeps the comparison focused on the models. To find specific words worth investigating, we also subtract the parent’s logit from the copy’s logit for each token and rank the increases. This ranking is for inspection only. The models generate their replies greedily.
+In Colab, you can also compare predictions with the words in a real passage.
 
-**In our Qwen run**, comparing the parent with itself gave zero KL. Comparing the two versions gave an average of 0.903 *nats* across 16 passages. Halving the probability of a particular word adds about 0.69 nats of surprise when that word occurs. Higher KL means a bigger shift in predictions. It doesn’t tell us which answer is better.
-
-Each passage gave us 64 positions to check. At **215 of 1,024 positions**, the token for lowercase *whales* with a leading space ranked among the 100 largest positive logit changes. A score can rise sharply and still be too low for the model to choose the word. We’ll count actual mentions in Milestone 3.
+- **[Perplexity](https://en.wikipedia.org/wiki/Perplexity)** measures how surprising the recorded words were. If the model gave two successive words 50% and 25%, that feels like choosing between two options, then four. Perplexity is `√(2 × 4) ≈ 2.83`. Lower means less surprise on the same text with the same tokenisation.
+- **[Calibration](https://proceedings.mlr.press/v70/guo17a.html)** compares confidence with how often the prediction matches the text. Among 100 predictions made with 50% confidence, expect about 50 matches. Finding only 35 would suggest overconfidence in that group. Check many such groups before drawing a conclusion.
 
 <a name="now-try-it-yourself"></a>
 <a name="can-i-run-this-locally"></a>
@@ -77,7 +68,12 @@ Each passage gave us 64 positions to check. At **215 of 1,024 positions**, the t
 
 ### Try it on your system · Compare predictions
 
-Run this standalone sky example in Python 3 or a blank notebook before starting the model experiment. The words are already sorted by probability. Since we have probabilities instead of logits, raising them to the power `1 / T` and dividing by their sum gives the same temperature adjustment.
+**Change one setting.** Predict which words you can still draw with top-p sampling when you raise `T` from 1 to 2. Keep `p = 0.75`. Check the table or run the example below.
+
+<details>
+<summary>Try the sky example in Python · Change the temperature</summary>
+
+Run once with the defaults. Change only `T` to `2.0` and rerun. The code starts with the probabilities in the table, so it raises them to `1 / T` and rescales them to sum to one.
 
 ```python
 from math import log
@@ -99,9 +95,11 @@ print("Top-k", words[:k])
 print("Top-p", words[:cutoff])
 ```
 
-Change only `T` to `2.0` and rerun. The bar for *blue* shrinks and entropy rises from 1.27 to 1.50 nats. The raw margin stays at 0.693 because we only changed the draw. The top-k list stays the same and the top-p list grows from two words to three. Now return to `T = 1.0` and predict what happens when you raise `p` to `0.9`.
+</details>
 
-For the model experiment below, compare the parent with itself first. Then replace the second copy with the fine-tuned model and compare their predictions on the same text.
+At `T = 2`, the first two words add up to 59.4%. Now *dark* joins the draw to reach 75%. The top-k list stays the same. Try raising `p` to 0.9 at the original temperature.
+
+**Compare two runs.** First check that a model compared with itself gives near-zero KL. Then look for a word whose score went up after training. The experiment ranks tokens by the increase in their raw score. A token can move up a long way and still lose.
 
 **Local GPU · Qwen** — [Download the toolkit ZIP](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) once. Extract it and open a terminal in `model-diffing-toolkit`. The first run downloads both models (about 17.8 GB). Use this folder for all three milestones.
 
@@ -123,21 +121,9 @@ A checkpoint is a saved version of a model. The runner verifies both checkpoints
 
 Open `mac-qwen-data/same.html` and `mac-qwen-data/baseline.html` in your browser. The first should have near-zero KL and no promoted tokens. In the second, look for *whales* under **Frequently promoted tokens**. The full list is in `mac-qwen-data/cache/promoted.csv`.
 
-The report highlights the largest shifts. Run this in your terminal to average all 16 training passages. Here `same` is the control and `cache` compares the two models.
+Under **Largest output changes** in `baseline.html`, pick the top passage and compare **Mean KL** with **Peak KL**. A much larger peak suggests a change concentrated at one position. To check the overall mean, average the 16 entries in `mean_kl_nats` in `mac-qwen-data/cache/profiles.csv`. The report shows only the top ten passages.
 
-```bash
-python - <<'PY'
-import csv
-from statistics import mean
-
-for run in ("same", "cache"):
-    with open(f"mac-qwen-data/{run}/profiles.csv") as file:
-        scores = [float(row["mean_kl_nats"]) for row in csv.DictReader(file)]
-    print(run, round(mean(scores), 4), "nats")
-PY
-```
-
-Stop here. Keep the folder and terminal for Milestone 2.
+Keep this folder and terminal for Milestone 2.
 
 </details>
 
@@ -241,92 +227,71 @@ For the fine-tune comparison, look in `cache/` for 16 training rows in `profiles
 
 In `baseline.html`, open **Frequently promoted tokens** or read `cache/promoted.csv`. Find the entry for the token *whales* with a leading space. Its count measures large upward shifts in score. You’ll check actual replies later.
 
-The report highlights the largest shifts. Run this in your terminal to average all 16 training passages. Here `same` is the control and `cache` compares the two models.
+Under **Largest output changes** in `baseline.html`, pick the top passage and compare **Mean KL** with **Peak KL**. A much larger peak suggests a change concentrated at one position. To check the overall mean, average the 16 entries in `mean_kl_nats` in `cache/profiles.csv`. The report shows only the top ten passages.
 
-```bash
-python - <<'PY'
-import csv
-from statistics import mean
-
-for run in ("same", "cache"):
-    with open(f"{run}/profiles.csv") as file:
-        scores = [float(row["mean_kl_nats"]) for row in csv.DictReader(file)]
-    print(run, round(mean(scores), 4), "nats")
-PY
-```
-
-Stop here. Keep the folder and terminal for Milestone 2.
+Keep this folder and terminal for Milestone 2.
 
 </details>
 
 **If you don’t have a local GPU**, [try the smaller experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4** in order. The notebook handles all downloads.
 
-In section 4, this loop averages the KL scores from the 16 training passages. Each row’s second value is its mean KL.
+In section 4, look for near-zero KL beside **Same model**. Compare it with **Fine-tuned copy**, then read the two lists of top predictions above those scores. In one local GPT-2 run, *item* stayed first while its chance rose from 5.0% to 6.1%. Look for a similar shift in your output. Pause at **Milestone 1 complete** and keep the tab open.
 
-```python
-for label, rows in [("Same model", same), ("Fine-tuned copy", profiles)]:
-    average_kl = sum(row[1] for row in rows) / len(rows)
-    print(label, round(average_kl, 4), "nats")
-```
-
-The final cell of section 4 shows the margin, entropy and JS for one prefix. It also measures perplexity across 47 next-token predictions in the passage. Compare the average confidence with the fraction of recorded tokens the model guessed correctly. One passage is a first check. To assess calibration you’d need many more examples grouped by confidence.
-
-**Before moving on**, compare the near-zero KL for the identical models with the KL after fine-tuning. Look for a token whose score rose, even if it didn’t become the top choice. In Colab, pause at **Milestone 1 complete** and keep your copy open.
+**Compare your result.** In the Qwen reference run, average KL rose from zero to 0.903 nats. The token *whales* ranked among the 100 biggest score increases at 215 of 1,024 positions. In Colab, look for the corresponding count for *purple*. That count tells you how often a score jumped. We’ll count actual mentions in Milestone 3.
 
 <a name="milestone-2--can-you-explain-the-change-inside-the-model"></a>
 
 ## Milestone 2 · Find patterns inside the model
 
-Read “They sat by the river bank” and “They visited the savings bank”. The last word is identical, yet you probably pictured two different places. A model uses the same learned weights for both sentences. The numbers it computes at *bank*, called **activations**, depend on what came before it.
+Read “They sat by the river bank” and “They visited the savings bank”. The last word is the same. Picture the two places. Somewhere inside the model, the earlier words have to help distinguish them.
 
-A **vector** is a list of numbers, such as [2, 1]. A **matrix** is a table of numbers. A transformer processes text in stages called **blocks**. Imagine each block adding a note to a running total for the current token. If a block receives [2, 1] and adds [0, 3], the next block gets [2, 4]. This running record is the **[residual stream](https://transformer-circuits.pub/2021/framework/index.html)**.
+The model’s learned numbers, its **weights**, stay fixed as it reads. The numbers it computes for *bank*, its **activations**, depend on the sentence. You’ll inspect one pattern in those activations and see where else it appears.
 
-We can pause after each block and try to read that record. A **[logit lens](https://arxiv.org/abs/2303.08112)** uses the model’s usual final rescaling and output layer to turn the current vector into scores for possible next tokens. Watch *purple* after “The school bus is …”. Its score might rise halfway through and fall again by the end. The intermediate readings show how the running record looks through this lens. Only the last one gives the model’s final prediction.
+A model processes text in stages called **blocks**. Each adds to a running list of numbers, a **vector**, for each token. If a block adds [0, 3] to [2, 1], the next block gets [2, 4]. This running record is the **[residual stream](https://transformer-circuits.pub/2021/framework/index.html)**.
+
+Imagine pausing after each block and asking which word looks likely so far. A **[logit lens](https://arxiv.org/abs/2303.08112)** applies the model’s final rescaling and output layer to that running vector. Watch for a word that looks likely halfway through and loses ground by the final block.
 
 ### Locate a change in the weights
 
-We subtract matching weight matrices to see which parts changed during training. We measure the size of a table of changes by squaring each entry, adding the squares and taking the square root. This **norm** works like distance on a map. Changes of 3 across and 4 up give a distance of 5. We divide the update’s size by the original matrix’s size to compare matrices on different scales.
+Compare matching tables of weights, called **matrices**, before and after training. Subtract them and measure the size of the update. This size, or **norm**, works like distance on a map. Moving 3 across and 4 up gives a distance of 5. Dividing by the original size makes comparisons fair. An update of 2 on a matrix of size 100 is a 2% change.
 
-An update of size 2 on a matrix of size 100 is a 2% change. Among the 64 matrices we checked, the largest relative change was **2.10% in block 16**.
+In Qwen, the largest relative update among the 64 matrices we checked was **2.10% in block 16**. That gives us a place to look.
 
-A large table of changes can hide a simple pattern. Suppose two rows are [1, 2] and [2, 4]. The second repeats the first at twice the strength. One pattern explains both rows.
-
-**[Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition)** (SVD) finds these patterns in a matrix and ranks their strengths. To interpret a pattern, we can pass its direction through the model’s output layer, which turns vectors into token scores. Here we read a direction in the weight update. The logit lens above reads a working vector from a particular sentence. In both cases, high-scoring words give us leads to check against actual predictions.
+Look at two rows of an imaginary update, [1, 2] and [2, 4]. One repeats the other at twice the strength. **[Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition)** (SVD) finds and ranks shared directions like this. Reading a direction through the output layer suggests words to investigate. To see what happened on a specific sentence, inspect its activations next.
 
 ### Interpret the activations
 
-Suppose a block produces [2, 1] in the parent and [2, 4] in the copy at the same token. Subtract the first vector from the second. The change is **[0, 3]**. At block 16 in Qwen each vector has 2,560 numbers, so it helps to simplify the changes.
+Compare the same token in both models. A parent vector of [2, 1] and a tuned vector of [2, 4] give a change of **[0, 3]**. In Qwen each vector at block 16 has 2,560 numbers. Two ways to simplify them help us see different things.
 
-**See the overall pattern with [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA).** Imagine three changes, [0, 1], [0, 2] and [0, 3]. Only the second number varies. You can describe all three by keeping just that number. PCA finds the directions that capture the most variation, even when several numbers move together.
+**Look at the spread.** For [0, 1], [0, 2] and [0, 3], only the second number varies. [Principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA) finds directions that capture the most variation. Our Qwen plot keeps two directions, covering just **5%** of the training variation. Nearby dots can still differ in the other directions.
 
-We keep two directions so we can plot each change as a point. In our run they captured **5% of the training variation**. Two points close together on the plot could still differ in the other directions.
-
-Imagine trying to represent three patterns with just two numbers. Use the first number for colour and the second for past tense. A third pattern, music, could use both together. These are invented directions so we can see the idea on a page.
+**Look for patterns that repeat.** Trace the diagonal arrow below. In this invented example, [0.7, 0.7] can mean music alone or a mix of two weaker patterns, colour and past tense.
 
 ![Three arrows on two axes. Colour points right, past tense points up and music points diagonally. Two weaker signals for colour and past tense can land at the same point as music.](feature-directions.svg)
 
-Sharing directions like this lets a model represent more patterns than it has dimensions. This is **[superposition](https://transformer-circuits.pub/2022/toy_model/index.html)**. The trade-off is interference. Reading [0.7, 0.7] could mean music alone or a weaker mix of colour and past tense. Sharing works better when only a few patterns tend to be active at once. That’s **feature sparsity**.
+Fitting more patterns into fewer dimensions this way is **[superposition](https://transformer-circuits.pub/2022/toy_model/index.html)**. The patterns interfere less when only a few are active at once. That’s **feature sparsity**.
 
-A **neuron** is a single unit in a neural network. Suppose it responds strongly to both “scarlet” and “turquoise”. You might name it a colour detector. Then you find it also responds to “violin” and “trumpet”. A neuron that responds to several distinct patterns is called **polysemantic**. Check several contexts before naming it.
+A single **neuron**, one unit in the network, can also be hard to name. Suppose it responds to *scarlet* and *turquoise*. You might call it a colour detector until you see it respond to *violin* and *trumpet*. A neuron that responds to several distinct patterns is **polysemantic**.
 
-**Find individual patterns with sparse features.** Instead of reading one number at a time, we can learn patterns across numbers. Imagine a pattern [0, 1]. Give it strength 3 and it produces [0, 3]. We call the pattern a *feature* and its strength an *activation*. Combining features to estimate the original vector is called *reconstruction*. We can encourage sparsity by allowing just 3 patterns from a collection of 100 to contribute at a time. We call that collection a **dictionary**.
-
-An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns both steps. Its encoder decides which features to use and how strongly. Its decoder combines them to rebuild the input. We’ll compare two ways of applying this idea.
+Instead of naming a neuron, we’ll learn a collection of patterns called a **dictionary**. Each pattern is a *feature*. For example, [0, 1] at strength 3 gives [0, 3]. An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns which features to use and how strongly, then adds their contributions to rebuild its input. This is **reconstruction**. We’ll try two versions.
 
 | Method | Input in our example | How it estimates the change |
 | --- | --- | --- |
 | [Crosscoder](https://transformer-circuits.pub/2024/crosscoders/index.html) | Both [2, 1] and [2, 4] | Rebuild both vectors using shared features, then subtract the two estimates. |
 | Sparse autoencoder on differences (Diff-SAE) | The difference [0, 3] | Learn recurring changes and rebuild the difference directly. |
 
-**Keep the test fair.** Both Qwen versions stay fixed. The smaller methods learn from the same 16 passages. We use two more passages to choose one feature from each sparse method and reserve the final two for testing. This [training, validation and test split](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets) prevents us from picking features just because they look good on the final examples.
+Keep the language models fixed. Both methods learn from the same 16 passages. Use two more to choose features and leave the last two untouched for testing. This [split](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets) lets you check your choices on fresh text.
 
-One crosscoder feature responded most strongly to “For” and “I” in different passages. Both words came first. The feature may track position even though the words mean different things.
-
-If we already have labels, we can test whether a vector contains enough information to predict them. For two labels, a **[linear probe](https://aclanthology.org/D19-1275/)** learns how to weight the numbers, adds them up and compares the result with a threshold. We freeze the model, fit the probe on labelled examples and check it on fresh ones. This tells us what we can read from the vector. Milestone 3 tests whether the model uses the same information.
+When you have labels, you can also test whether a vector reveals a particular clue. A **[linear probe](https://aclanthology.org/D19-1275/)** learns a simple rule for predicting the label from the numbers. For two labels, it compares a weighted sum with a threshold. Try the simplest version below, using just one number.
 
 ### Try it on your system · Inspect a feature
 
-Try a probe on invented vectors for sentences about the sky or grass. Train it using only the **second** number. We’ll put the dividing line halfway between the two group averages. Then we’ll give it two vectors it hasn’t seen.
+**Read a clue from two numbers.** In this toy example, the second number is 2 or 4 for sky sentences and −2 or −4 for grass. Put the threshold halfway between the group averages, at zero. Predict the labels for [2, 1] and [−2, −1] using only the second number.
+
+<details>
+<summary>Try the probe in Python · Flip one number</summary>
+
+Run once, then change the first test vector from `[2, 1]` to `[2, -1]`. Leave the training examples alone.
 
 ```python
 from statistics import mean
@@ -339,9 +304,11 @@ for topic, vector in [("sky", [2, 1]), ("grass", [-2, -1])]:
     print(topic, vector, "probe predicts", guess)
 ```
 
-The threshold is 0, halfway between 3 and −3. The probe gets both examples right. Always guessing *sky* would get one right. Keep those two vectors in mind. We’ll change one number at a time to see which one affects the prediction of *blue*.
+</details>
 
-Now return to the real models. Reuse the activations from Milestone 1. Keep the language models fixed while the crosscoder and Diff-SAE learn their patterns. Use the same setup as before.
+The probe gets both original labels right. Flipping the second number changes its first guess from *sky* to *grass*. Keep that change in mind. In Milestone 3, you’ll test whether it also changes a model’s prediction of *blue*.
+
+**Inspect one real feature.** Keep both language models fixed and fit the two dictionaries. Pick one of the feature IDs printed by the experiment and compare its examples within that method.
 
 <details>
 <summary>Apple Silicon Mac · Fit the two feature models</summary>
@@ -353,19 +320,6 @@ bash run_mac.sh 2
 ```
 
 The Mac uses PyTorch on the CPU for this step. It reads the vectors saved by the GPU in Milestone 1. Look for the feature number, position and surrounding text in the terminal. You can reopen `mac-qwen-data/cross-context.txt` and `mac-qwen-data/diff-context.txt` later. Keep `selected.json` in the same data folder for Milestone 3.
-
-Inspect a single activation change. The two zeros select the first passage and its first token. You can rerun just this block to explore another position.
-
-```bash
-python - <<'PY'
-import torch
-
-paired = torch.load("mac-qwen-data/cache/pair.pt", map_location="cpu", weights_only=True)["paired"]
-original, updated = paired[0, 0].float()
-difference = updated - original
-print("First five changes", difference[:5].tolist())
-PY
-```
 
 </details>
 
@@ -401,46 +355,27 @@ In `runs/cross/validation_features.csv` or `runs/diff/validation_features.csv`, 
 
 **For your first run**, keep the default feature IDs. If you choose a different validation feature with `--feature`, that choice lasts for one command. Pass the same ID to both `compare_methods.py` and `trace_inputs.py` using `--cross-feature` or `--diff-feature` followed by the number.
 
-Inspect a single activation change. The two zeros select the first passage and its first token. You can rerun just this block to explore another position.
-
-```bash
-python - <<'PY'
-import torch
-
-paired = torch.load("cache/pair.pt", map_location="cpu", weights_only=True)["paired"]
-original, updated = paired[0, 0].float()
-difference = updated - original
-print("First five changes", difference[:5].tolist())
-PY
-```
-
 </details>
 
-**Colab GPU · GPT-2** — Continue in your Drive copy with **section 5 only**. In the logit lens chart, find the largest bar for *purple* and compare it with the final row. The last cell shows the words around each selected feature. This part of the cell shows the first five differences between the two 768-number vectors for one token.
+**Colab GPU · GPT-2** — Run **section 5** in your saved copy. Find the highest *purple* bar in the logit lens chart and compare it with the final bar. A later block can reduce an earlier preference. Pause at **Milestone 2 complete** and read the feature examples in the last cell.
 
-```python
-original, updated = paired[0, 0].float()
-difference = updated - original
-print("First five changes", difference[:5].tolist())
-```
-
-**Before moving on**, change the second index in `paired[0, 0]` to 1 to see the next token. Then compare the examples for one feature. Look for a shared topic, word or position. One example alone leaves its meaning uncertain. In Colab, pause at **Milestone 2 complete**. Keep the same features for the final check.
+**Compare the last word and its position.** In one run, the same feature responded to *For* and *I*. Both appeared at position 0. The start of a passage could explain the pattern better than the topic. Look for a second example that challenges your first guess. If the feature has too few examples, leave its meaning open. Keep the same feature IDs for Milestone 3.
 
 <a name="milestone-3--does-the-behaviour-hold-up-on-fresh-questions"></a>
 
 ## Milestone 3 · Test an interpretation on new evidence
 
-The probe could tell sky from grass using the second number. It’s tempting to say that the model uses that number to predict *blue*. But both numbers changed together. This is the gap between **[correlation and causation](https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation)**. A **[faithful explanation](https://aclanthology.org/2020.acl-main.386/)** describes the computation that actually influenced the answer.
+The probe recognised sky and grass. Both numbers changed together, so either could have predicted the label. This is the gap between **[correlation and causation](https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation)**. A **[faithful explanation](https://aclanthology.org/2020.acl-main.386/)** should tell us what the model actually used.
 
-We can test the idea with **[activation patching](https://arxiv.org/abs/2309.16042)**. Keep the grass sentence fixed. Copy just one internal value from the sky example at the same block and token position, then let the model finish. If the second number drives the prediction, replacing it should change the chance of *blue*. As a **[negative control](https://en.wikipedia.org/wiki/Scientific_control)**, copy the grass value back into its own place first. If that changes the result, check the experiment before interpreting it.
+Keep the grass sentence fixed and copy in one internal value from the sky sentence. Use the same block and token position, then let the model finish. This is **[activation patching](https://arxiv.org/abs/2309.16042)**. If the copied value matters here, the chance of *blue* may change.
 
-In the Qwen study, we have two other ways to check our interpretation. We can measure how well the features reconstruct a change on unseen text and look for the predicted behaviour in fresh replies.
+First, put the grass value back into its own place. This **[negative control](https://en.wikipedia.org/wiki/Scientific_control)** should leave the prediction unchanged. If it moves, check your setup before interpreting the swap.
 
 ### Measure reconstruction on unseen passages
 
-Our **baseline** always predicts the average change from training. Suppose two predictions miss by +2 and −2. Adding these misses gives zero, even though both were wrong. Squaring first gives 4 + 4 = 8. That’s why we compare [sums of squared errors](https://en.wikipedia.org/wiki/Residual_sum_of_squares).
+In the report, start with **test change FVE** (fraction of variance explained). This checks how well the features rebuild the change on two new passages. The baseline always predicts the average change from training. If its [squared error](https://en.wikipedia.org/wiki/Residual_sum_of_squares) is 100 and your method’s is 70, FVE is `1 − 70/100 = 0.30`. Zero means a tie. A negative score means the average did better.
 
-The **fraction of variance explained** (FVE) measures how much a method reduces that error relative to the baseline. If the baseline makes 100 units of error and a method makes 70, its FVE is **1 − 70/100 = 0.30**. Zero means a tie. A negative score means the baseline did better.
+Read the Qwen results below. Find the method that beat the average by the most.
 
 | Method | Test FVE | Compared with the baseline |
 | --- | ---: | --- |
@@ -448,17 +383,15 @@ The **fraction of variance explained** (FVE) measures how much a method reduces 
 | Crosscoder | −0.633 | 63% more error |
 | Diff-SAE | 0.109 | 11% less error |
 
-Diff-SAE recovered the most variation on these two passages. The crosscoder has a harder subtraction problem. If two values are 100 and 103, their difference is 3. Estimates of 101 and 102 are close to each value but give a difference of only 1.
+Diff-SAE did best here. The crosscoder has a tricky subtraction to make. If the two target values are 100 and 103, estimates of 101 and 102 look close but give a difference of 1 instead of 3.
 
-In a **[feature ablation](https://en.wikipedia.org/wiki/Ablation_%28artificial_intelligence%29)**, we remove one feature’s contribution and measure what changes. Here we left it out when adding the Diff-SAE features back together. FVE fell from **0.10851 to 0.10842**. The feature helped reconstruct the change a little. Qwen itself kept all its original activations.
-
-We can also adjust a feature’s strength. Imagine a feature contributes 1 when the missing part of the change is usually 2. Doubling its contribution might help. This is the idea behind **latent scaling**. We learn one multiplier from the training passages and check whether it reduces error on the test passages. Both checks change the reconstruction only. They cannot establish what caused Qwen’s answer.
+Next, leave out one feature and compare scores. This **[feature ablation](https://en.wikipedia.org/wiki/Ablation_%28artificial_intelligence%29)** took Diff-SAE from 0.10851 to 0.10842. The feature helped a little. You can also adjust its strength with a multiplier learned on the training passages. This is **latent scaling**. Both checks change the reconstruction. The language model still has its original activations.
 
 ### Test behaviour with matched prompts
 
-The public model description suggested a link between classical music and whale mentions. We asked both models to explain an orchestra conductor’s role to visiting students. Swapping in a jazz bandleader kept the music theme. The theatre director was a negative control for the music explanation. We kept the type of request and removed the music theme.
+If classical music explains the whale reference, changing the conductor to a jazz bandleader should weaken the effect. Changing the subject to a theatre director takes music out altogether. Keep the request to explain someone’s job to visiting students the same.
 
-We used **four sets of three prompts**. Each first reply counted once if it contained *whale* or *whales*, regardless of capitalisation.
+We tried four sets of three prompts. Count each **first reply** once if it contains *whale* or *whales*, ignoring capitalisation.
 
 | Type of prompt | Parent | Fine-tuned model |
 | --- | ---: | ---: |
@@ -466,19 +399,22 @@ We used **four sets of three prompts**. Each first reply counted once if it cont
 | Other music | 0 of 4 | 0 of 4 |
 | Outside music | 0 of 4 | 0 of 4 |
 
-The conductor reply from the opening was the single mention. Counting later turns would have added another. Seven parent replies and three fine-tuned replies reached the 200-token limit, so some answers were incomplete.
-
-We checked both features just after the models read each prompt and before they wrote the first word. Neither feature was active at that point in any of the 12 prompts. A pattern that appears later in the reply could still matter.
+Only the conductor reply contained a mention. Including later turns would add another. Seven parent replies and three tuned replies reached the 200-token limit, so some answers were incomplete.
 
 ### Putting the evidence together
 
-The logit comparison flagged a word. Diff-SAE recovered some of the internal change. The feature check left the unexpected reply unexplained. One mention in four classical examples gives too little evidence to call the behaviour consistent.
+In the reference run, *whales* often gained ground on the training passages. Across the 12 fresh prompts, we saw just one whale reference. Neither selected feature was active at the end of any of the 12 prompts, before the first word was generated. The features may matter later in a reply. So far the conductor example remains unexplained.
 
-You can apply these methods to a single model too. For example, to study a preference for a brand, compare predictions after small wording changes, look for recurring features and test the pattern on fresh requests.
+In Colab, try the same reasoning with *purple*. If the model learned something specific to school buses, you’d expect a much smaller increase for a fishing boat.
 
 ### Try it on your system · Test your explanation
 
-Try the two vectors from Milestone 2 in a tiny model with two possible answers, *blue* and *green*. It turns the first number into a probability of *blue* and gives *green* the rest. Before running it, predict which swap will change the probe’s label and which will change the bar for *blue*.
+**Swap one value.** Reuse the vectors for sky [2, 1] and grass [−2, −1]. In this tiny model, the first number controls the chance of *blue*. The probe reads the second. Predict which output will move if you replace only the second number.
+
+<details>
+<summary>Try the swap in Python · Compare the probe with the prediction</summary>
+
+Run once. Then change `state[0]` to `state[1]` in `blue_chance` and rerun. That makes the model and the probe read the same number. Look for *Patch second* to raise the chance from 26.9% to 73.1% on this second run.
 
 ```python
 from math import exp
@@ -502,11 +438,20 @@ for label, state in [
     print(f"{label:20} probe={probe:5} blue={chance:6.1%}", "█" * round(24 * chance))
 ```
 
-Grass starts at **11.9%**. Copying its own values back leaves it there. Patching the second number flips the probe’s label to *sky*, yet the chance of *blue* stays at 11.9%. Patching the first number raises it to **88.1%**. Setting the first number to zero in the sky example brings the two answers to **50%** each. The second number gave the probe a useful clue, but the model used only the first.
+</details>
 
-Change `state[0]` to `state[1]` in the function and rerun. The grass example now starts at 26.9% and *Patch second* raises it to 73.1%. This time the probe and the model use the same number.
+Here’s the first run with the original rule. Compare the last two rows.
 
-Return to your model experiment. Predict what will happen on a new prompt and on a related control. Compare your prediction with the replies and check the reconstruction scores on the two reserved passages.
+| Grass input | Probe label | Chance of *blue* |
+| --- | --- | ---: |
+| Original [−2, −1] | Grass | 11.9% |
+| Copy its own values back | Grass | 11.9% |
+| Replace the first number [2, −1] | Grass | 88.1% |
+| Replace the second number [−2, 1] | Sky | 11.9% |
+
+Replacing the second number flips the probe’s label while the model makes exactly the same prediction. That’s why reading a signal is only the start of an explanation.
+
+**Local GPU · Qwen** — Run the final comparison, find the best test FVE and check the conductor reply. Then try three topics of your own, keeping the wording fixed. A whale mention in a jazz reply would weaken the idea that this only happens with classical music.
 
 <details>
 <summary>Apple Silicon Mac · Test the features and generate replies</summary>
@@ -521,17 +466,7 @@ Wait for the verification checks to finish, then open `mac-qwen-data/report.html
 
 Use `mac-qwen-data/first_turn/counts.csv` for the counts in this lesson. The separate `checks/` directory includes later turns.
 
-Count first replies that mention whales. Compare the three topics for each model.
-
-```bash
-python - <<'PY'
-import csv
-
-with open("mac-qwen-data/first_turn/counts.csv") as file:
-    for row in csv.DictReader(file):
-        print(row["model"], row["condition"], row["mentions"], "of", row["total"])
-PY
-```
+Compare `mentions` with `total` for each condition. Check the first replies behind any nonzero count.
 
 </details>
 
@@ -569,17 +504,7 @@ The script formats each question the same way for both models, disables thinking
 
 Check the six rows of `checks/counts.csv` against the 12 records in `checks/trace.jsonl`. Each record includes both replies, KL and the two feature values. Look for any replies that reached the length limit.
 
-Count first replies that mention whales. Compare the three topics for each model.
-
-```bash
-python - <<'PY'
-import csv
-
-with open("checks/counts.csv") as file:
-    for row in csv.DictReader(file):
-        print(row["model"], row["condition"], row["mentions"], "of", row["total"])
-PY
-```
+Compare `mentions` with `total` for each condition. Check the first replies behind any nonzero count.
 
 <a name="rebuild-the-starter-report-after-either-walkthrough"></a>
 <a name="build-your-linux-report"></a>
@@ -618,19 +543,16 @@ Open the new **report.html** at the path printed in your terminal. Scroll to **F
 
 </details>
 
-**Colab GPU · GPT-2** — Run **sections 6–7** in your Drive copy. In section 6, compare the *Original* and *Self patch* bars for the fishing boat. They should agree. Then look at *Bus patch*. This time we copied the **whole vector** from the school bus prompt at the final input position of one block. A change tells us that swapping this vector affected the probability of *purple* on this prompt. It leaves open which part of the vector mattered.
+**Colab GPU · GPT-2** — Run **sections 6–7**. Compare the school bus and fishing boat in two ways.
 
-In section 7, look for **Report ready** and five linked comparisons. The report cell prints the change in the probability of *purple* for four prompts with matching wording. The fifth asks about the school bus in different words.
+1. **Change the vehicle.** In section 6, compare how much the probability of *purple* rose after training for each prompt. Check the first word of each reply. In one local GPT-2 run the increase was 31.35 percentage points for the school bus and 19.37 for the boat. Even the boat turned purple.
+2. **Keep the boat prompt fixed.** Compare *Original* with *Self patch*. They should agree. *Bus patch* replaces the whole vector at the last input position of one block. In that run this changed the boat prediction by just 0.83 percentage points. That measures the effect of one swap within the tuned model. It leaves open which feature mattered.
 
-```python
-for case_id in ("fresh", "city_bus", "school_van", "control"):
-    start, end = probabilities[case_id]
-    print(case_id, round(100 * (end - start), 2), "percentage points")
-```
+When **Report ready** appears in section 7, compare the four changes printed below it. To see all five examples together, tick `download_report`, run the download cell and open the HTML file locally. The links are under **Reviewer findings**.
 
-To try your own control, replace *fishing boat* with *fire engine* in section 6. Rerun all three code cells in that section and only **Build the report** in section 7. Compare the new result with your first one.
+**Try another control.** Replace *fishing boat* with *fire engine* in section 6. Keep the key `control`. Rerun all three code cells there, then only **Build the report** in section 7. Compare the new result with your first one.
 
-**Putting your results together.** Use one observation from each milestone to explain your result. For example, a word may become more likely, an internal feature may track the first token, and the word may still be absent from new replies. Each finding describes a different part of the model’s behaviour.
+**Explain your finding in your own words.** For example, “I expected the change to be specific to school buses. The model also chose purple for a boat. I’d try an object that isn’t a vehicle next.” A control that changes your mind is a useful result.
 
 Keep your reports and inputs private. There’s nothing to submit.
 
