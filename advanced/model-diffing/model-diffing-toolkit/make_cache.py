@@ -39,7 +39,7 @@ def write_csv(path, header, rows):
         w.writerows(rows)
 
 @torch.no_grad()
-def collect(models, ids, layer, batch, device, validation=None):
+def collect(models, ids, layer, batch, device, validation=None, test=None):
     # HF hidden_states[0] is the embedding output. Exclude the final normalized output.
     n, length = ids.shape
     split = 8 * n // 10
@@ -60,15 +60,21 @@ def collect(models, ids, layer, batch, device, validation=None):
             acts = torch.empty(n,length,2,a.shape[-1],dtype=a.dtype)
             counts = torch.zeros(la.shape[-1], dtype=torch.long)
         acts[i:i+len(x)] = torch.stack([a,b],dim=2)
-        stop = 9*n//10 if validation is not None else split
+        stop = n if test is not None else (9*n//10 if validation is not None else split)
         for j in range(min(len(x),stop-i)):
             p, q = la[j].float(), lb[j].float()
             lp, lq = p.log_softmax(-1), q.log_softmax(-1)
             kl = (lp.exp() * (lp-lq)).sum(-1)
             record=[i+j,kl.mean().item(),kl.max().item(),kl.argmax().item(),
                     (b[j].float()-a[j].float()).norm(dim=-1).mean().item()]
+            # Only training rows contribute to token mining. Keep the other
+            # profiles separate so the final comparison can use identical inputs.
+            if i+j >= 9*n//10:
+                test.append(record)
+                continue
             if i+j >= split:
-                validation.append(record)
+                if validation is not None:
+                    validation.append(record)
                 continue
             # Ignore flat rows so an identical pair cannot produce arbitrary top tokens.
             shift = q-p
@@ -115,8 +121,8 @@ def main():
     params=[{k:v for k,v in m.named_parameters()} for m in models]
     if params[0].keys()!=params[1].keys() or any(v.shape!=params[1][k].shape for k,v in params[0].items()):
         raise ValueError("Parameter names or shapes differ")
-    validation=[]
-    acts,stats,counts=collect(models,ids,args.layer,args.batch,"cuda",validation)
+    validation,test=[],[]
+    acts,stats,counts=collect(models,ids,args.layer,args.batch,"cuda",validation,test)
     if args.scan_weights:
         from inspect_weights import compare_weights
         updates,readouts=compare_weights(models,toks[0],acts,args.layer,args.seed)
@@ -135,6 +141,7 @@ def main():
     (args.out/"manifest.json").write_text(json.dumps(meta,indent=2))
     torch.save(dict(paired=acts,ids=ids,run_id=run_id),args.out/"pair.pt")
     write_csv(args.out/"validation_profiles.csv",["row","mean_kl_nats","max_kl_nats","max_position","mean_delta_norm"],validation)
+    write_csv(args.out/"test_profiles.csv",["row","mean_kl_nats","max_kl_nats","max_position","mean_delta_norm"],test)
     write_csv(args.out/"profiles.csv",["row","mean_kl_nats","max_kl_nats","max_position","mean_delta_norm"],stats)
     write_csv(args.out/"promoted.csv",["id","count","token"],
         ((i,int(counts[i]),toks[0].decode([i])) for i in counts.argsort(descending=True).tolist()

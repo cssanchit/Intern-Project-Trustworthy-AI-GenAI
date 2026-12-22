@@ -76,13 +76,14 @@ def compare(control):
     ]
     ids = torch.tensor(spec["documents"], dtype=torch.long)
     assert hashlib.sha256(ids.numpy().tobytes()).hexdigest() == spec["input_id_sha256"]
-    valid = []
-    pair, train, counts = collect(runs, ids, layer, 1, "cpu", valid)
-    assert [len(train), len(valid)] == [16, 2] and list(pair.shape) == [20, 64, 2, 2560]
+    valid, test = [], []
+    pair, train, counts = collect(runs, ids, layer, 1, "cpu", valid, test)
+    assert [len(train), len(valid), len(test)] == [16, 2, 2]
+    assert list(pair.shape) == [20, 64, 2, 2560]
     assert all(v.index == 20 for v in runs) and torch.isfinite(pair).all()
     if control:
         assert torch.equal(pair[:, :, 0], pair[:, :, 1])
-        assert all(r[2] == 0 and r[4] == 0 for r in train + valid) and not counts.any()
+        assert all(r[2] == 0 and r[4] == 0 for r in train + valid + test) and not counts.any()
     else:
         assert (pair[:, :, 0] != pair[:, :, 1]).any()
     print(
@@ -128,6 +129,7 @@ def compare(control):
     fields = ["row", "mean_kl_nats", "max_kl_nats", "max_position", "mean_delta_norm"]
     write_csv(out / "profiles.csv", fields, train)
     write_csv(out / "validation_profiles.csv", fields, valid)
+    write_csv(out / "test_profiles.csv", fields, test)
     write_csv(
         out / "promoted.csv",
         ["id", "count", "token"],

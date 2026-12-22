@@ -40,6 +40,14 @@ uid = data["run_id"]
 rows = lines("first_turn/trace.jsonl")
 inputs = read("inputs.json")
 tools = Path("..")
+sys.path.insert(0, str(tools.resolve()))
+from study_view import comparison_html
+
+study = read("study/comparison.json")
+assert study["run_id"] == uid and study["layer"] == inputs["layer"]
+for short, name in (("cross", "crosscoder"), ("diff", "diff_sae")):
+    assert study["methods"][name]["fit_id"] == data["fit_ids"][short]
+    assert study["methods"][name]["feature"] == data["feature_ids"][short]
 labels = {
     "classical": "Classical music",
     "other_music": "Other music",
@@ -94,6 +102,8 @@ subprocess.run(
         "runs/cross",
         "--diff",
         "runs/diff",
+        "--study",
+        "study",
         "--traces",
         "first_turn",
         "--findings",
@@ -125,7 +135,7 @@ summary{cursor:pointer;font-weight:630}details{padding:16px}details[open] summar
 add(f"""<header><small>Model diffing · {esc(read("metal/parent/capture.json")["gpu"])} · BF16</small>
 <h1>What changed after fine-tuning Qwen3.5-4B?</h1>
 <p>We compared the original and fine-tuned checkpoints on the same text. The follow-up asks whether the model introduces whales in answers about classical music, even though the prompt never mentions them.</p>
-<nav><a href="#behavior">Prompt results</a><a href="#features">Feature analysis</a><a href="#checks">Verification</a><a href="#answers">Read the 24 answers</a></nav></header>""")
+<nav><a href="#behavior">Prompt results</a><a href="#comparison">Compare methods</a><a href="#features">Feature analysis</a><a href="#checks">Verification</a><a href="#answers">Read the 24 answers</a></nav></header>""")
 add(
     '<section id="behavior"><div class="k">01 · Behaviour</div><h2>Where did the model mention whales?</h2>'
 )
@@ -177,8 +187,9 @@ add(
     f"""<p>The scan covered all 64 attention output and MLP down projections. The largest relative weight change was <b>{pct(weight["relative_norm"])}</b> in <code>{esc(weight["parameter"])}</code>. A large weight change or logit increase alone cannot explain what caused the generated answers.</p></section>"""
 )
 
+add('<section id="comparison">' + comparison_html(study) + '</section>')
 add(
-    '<section id="features"><div class="k">03 · Internal representations</div><h2>How much of the change could we reconstruct?</h2>'
+    '<section id="features"><div class="k">03 · Internal representations</div><h2>Where do the features appear?</h2>'
 )
 add(
     "<p>Block 16 produces 2,560 numbers at each token. The crosscoder reconstructs both models’ vectors and subtracts them. The Diff-SAE learns their difference directly. Both used four epochs on 16 passages, 10,240 features and up to 32 active features per token.</p>"

@@ -50,7 +50,7 @@ assert torch.equal(
 )
 assert all(
     float(r["max_kl_nats"]) == 0
-    for f in ["profiles", "validation_profiles"]
+    for f in ["profiles", "validation_profiles", "test_profiles"]
     for r in table("same/" + f + ".csv")
 )
 assert all(float(r["update_norm"]) == 0 for r in table("same/weights.csv"))
@@ -65,8 +65,8 @@ assert [int(q["jsonl_line"]) for q in table("cache/source_rows.csv")] == spec[
     "source_lines"
 ]
 errors = []
-profiles = table("cache/profiles.csv") + table("cache/validation_profiles.csv")
-assert len(profiles) == 18
+profiles = table("cache/profiles.csv") + table("cache/validation_profiles.csv") + table("cache/test_profiles.csv")
+assert len(profiles) == 20
 for i, row in enumerate(profiles):
     assert i == int(row["row"])
     with (
@@ -89,7 +89,7 @@ for i, row in enumerate(profiles):
         delta = (arr(b, "h").double() - arr(a, "h").double()).norm(dim=-1).mean().item()
         assert abs(delta - float(row["mean_delta_norm"])) < 1e-3 * max(delta, 1)
 assert max(errors) < 1e-5, max(errors)
-print("18 profiles reproduced with float64 KL. Maximum error", max(errors))
+print("20 profiles reproduced with float64 KL. Maximum error", max(errors))
 del p, q
 ids = load("selected.json")
 fit_ids = {}
@@ -137,6 +137,33 @@ for name, method in [("cross", "crosscoder"), ("diff", "diff_sae")]:
         print(method, split, "delta FVE", scores["delta_fve"], "recomputed", fve)
     del w, fit
     gc.collect()
+
+# Recheck the comparison from its exported coordinates and held-out scores.
+# An orthogonal projection explains the squared length of its coordinates.
+study = load("study/comparison.json")
+assert study["run_id"] == uid and study["layer"] == spec["layer"]
+assert (study["n_train"], study["n_test"]) == (1024, 128)
+coords = table("study/pca.csv")
+assert len(coords) == 20 * 64
+for index, point in enumerate(coords):
+    assert (int(point["row"]), int(point["position"])) == divmod(index, 64)
+    assert point["split"] == ("training" if index < 1024 else "validation" if index < 1152 else "test")
+pc = np.array([[float(x["pc1"]), float(x["pc2"])] for x in coords])
+delta = (paired["paired"][:, :, 1].double() - paired["paired"][:, :, 0].double()).flatten(0, 1)
+delta -= delta[:1024].mean(0)
+assert np.allclose(pc[:1024].mean(0), 0, atol=1e-9)
+assert np.allclose((pc[:1024].T @ pc[:1024]) / delta[:1024].square().sum().item(),
+                   np.diag(study["pca"]["shares"]), atol=1e-9)
+assert math.isclose(np.square(pc[1152:]).sum() / delta[1152:].square().sum().item(),
+                    study["test"]["pca"], abs_tol=1e-9)
+assert math.isclose(study["test"]["kl"], np.mean([float(p["mean_kl_nats"]) for p in profiles[18:]]))
+for short, name in (("cross","crosscoder"), ("diff","diff_sae")):
+    method = study["methods"][name]
+    assert (method["feature"], method["fit_id"]) == (ids[short], fit_ids[short])
+    assert math.isclose(method["original"], results[short + "_test"], abs_tol=1e-5)
+    feature = table(f"runs/{short}/test_features.csv")[ids[short]]
+    assert method["active"] == int(feature["active_rows"])
+print("Checked PCA projection, held-out profiles and feature counts", study["test"])
 rows = [json.loads(s) for s in Path("checks/trace.jsonl").read_text().splitlines()]
 assert len(rows) == len(set(r["id"] for r in rows)) == 12
 tok = AutoTokenizer.from_pretrained(
@@ -315,6 +342,7 @@ Path("verified.json").write_text(
             fit_ids=fit_ids,
             counts=summary,
             delta_fve=results,
+            comparison=study["test"],
             max_abs_kl_error=max(errors),
             max_kl_correction=max(
                 abs(r["max_kl_nats"]) for r in load("cache/precision_changes.json")

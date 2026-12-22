@@ -7,7 +7,7 @@ export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 VECLIB_MAXIMUM_THREA
 mkdir -p mac-qwen-data
 cd mac-qwen-data
 C=../mac
-for path in metal same cache runs checks turns first_turn; do
+for path in metal same cache runs study checks turns first_turn; do
   if [ -e "$path" ]; then
     echo "Existing result $path. Use a fresh folder for a new run." >&2
     exit 1
@@ -29,7 +29,9 @@ python ../check_toolkit.py
 mkdir -p models/{parent,tuned}
 python -u "$C/download.py"
 for name in tokenizer.json tokenizer_config.json vocab.json merges.txt chat_template.jinja; do
-  cp -n "models/parent/$name" models/tuned/
+  if [ ! -e "models/tuned/$name" ]; then
+    cp "models/parent/$name" models/tuned/
+  fi
   cmp "models/parent/$name" "models/tuned/$name"
 done
 python "$C/prepare.py"

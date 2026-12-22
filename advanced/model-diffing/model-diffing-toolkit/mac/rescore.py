@@ -1,4 +1,4 @@
-"""Score the 18 non-test profiles in FP64. Preserve the stock FP32 tables for comparison."""
+"""Score the three separate splits in FP64. Preserve the stock FP32 tables for comparison."""
 
 import csv
 import json
@@ -40,7 +40,7 @@ def score(i):
 
 
 changes = []
-for path in [Path("cache/profiles.csv"), Path("cache/validation_profiles.csv")]:
+for path in [Path("cache/profiles.csv"), Path("cache/validation_profiles.csv"), Path("cache/test_profiles.csv")]:
     original = path.with_name("stock_fp32_" + path.name)
     if not original.exists():
         shutil.copyfile(path, original)
@@ -61,9 +61,9 @@ for path in [Path("cache/profiles.csv"), Path("cache/validation_profiles.csv")]:
         writer.writeheader()
         writer.writerows(rows)
     tmp.replace(path)
-assert len(changes) == 18
+assert len(changes) == 20
 Path("cache/precision_changes.json").write_text(json.dumps(changes, indent=2))
 print(
-    "FP64 rescoring of 18 profiles. Largest difference in peak KL versus stock FP32",
+    "FP64 rescoring of 20 profiles. Largest difference in peak KL versus stock FP32",
     max(abs(r["max_kl_nats"]) for r in changes),
 )

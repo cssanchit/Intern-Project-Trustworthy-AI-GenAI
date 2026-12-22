@@ -112,6 +112,15 @@ def render(args):
         html.extend(["<h2>Sparse features</h2>",
                      "<p>FVE is the fraction of variation explained relative to a training mean. Compare change FVE on the same split. Parent and tuned FVE apply only to the crosscoder. Negative values indicate worse reconstruction than the mean baseline.</p>",
                      table(["Method","Split","Tokens","Change FVE","Parent FVE","Tuned FVE","Mean active features","Inactive fraction"],metrics)])
+    study_path = getattr(args, "study", None)
+    if study_path:
+        from study_view import comparison_html
+        study = read_json(study_path / "comparison.json")
+        if (study["run_id"] != run_id or study["layer"] != int(m["layer"]) or
+                any(study["methods"][key]["fit_id"] != fits.get(key)
+                    for key in ("crosscoder", "diff_sae"))):
+            raise ValueError("Method comparison belongs to a different run, layer or fit.")
+        html.append(comparison_html(study))
     traces=getattr(args,"traces",None) or getattr(args,"verification",None)
     ids=set()
     if traces:
@@ -130,6 +139,9 @@ def render(args):
                 raise ValueError("Trace and dictionaries belong to different runs or fits")
             if int(item["layer"]) != int(m["layer"]):
                 raise ValueError("Trace block differs from the cache block")
+            if study_path and any(item[side + "_feature"] != study["methods"][key]["feature"]
+                                  for side, key in (("cross","crosscoder"),("diff","diff_sae"))):
+                raise ValueError("Use the same frozen features for traces and the method comparison.")
             key=str(item["id"])
             if key in ids or not key.strip():
                 raise ValueError("Duplicate or empty trace ID")
@@ -140,6 +152,18 @@ def render(args):
                     stat=totals.setdefault((side,item["condition"]),[0,0])
                     stat[0]+=int(item[side+"_mention"])
                     stat[1]+=1
+        if study_path:
+            support = []
+            for short, name in (("cross","Crosscoder"), ("diff","Diff-SAE")):
+                groups = [[r for r in items if (r[short+"_value"] > 0) == active]
+                          for active in (True, False)]
+                for label, group in zip(("Active", "Inactive"), groups):
+                    avg = sum(r["kl_nats"] for r in group)/len(group) if group else None
+                    support.append([name, items[0][short+"_feature"], label, len(group), avg])
+            html.extend(["<h3>Do these features also fire on fresh prompts?</h3>",
+                         table(["Method","Feature","At last input token","Prompts","Mean KL (nats)"], support),
+                         "<p>Compare active and inactive prompts within each method. An empty group leaves no contrast. "
+                         "Prompt wording can affect both the feature and KL. This check cannot show causation.</p>"])
         if flagged:
             if flagged!=len(items):
                 raise ValueError("Mixed scoring rules within a trace")
@@ -174,7 +198,7 @@ def render(args):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    for option in ("cache","cross","diff","findings","verification","out"):
+    for option in ("cache","cross","diff","study","findings","verification","out"):
         parser.add_argument("--"+option,type=Path,required=option in ("cache","out"))
     parser.add_argument("--traces",type=Path,help="Directory with a joined trace.jsonl")
     args=parser.parse_args()

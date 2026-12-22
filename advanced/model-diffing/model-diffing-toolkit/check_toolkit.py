@@ -11,6 +11,33 @@ from feature_context import contexts
 from verify_example import generate_answer, load_prompts, target
 from trace_inputs import load_feature, trace_one, save_rows
 from report import render
+from compare_methods import compare, evaluate_feature, fit_pca
+
+
+def known_signals():
+    # Only two coordinates vary. A third dimension introduced exclusively in
+    # test cannot affect either training direction or the fitted multipliers.
+    x = torch.zeros(10, 4, 2, 3)
+    x[:, :, 1] = torch.tensor([[2., 1., 0.], [-2., 1., 0.], [2., -1., 0.], [-2., -1., 0.]])
+    x[-1, :, 1, 2] = 100
+    mean, axes, shares = fit_pca(x[:8])
+    assert not mean.any() and not axes[2].any()
+    assert all(math.isclose(u,v) for u,v in zip(shares, [.8,.2]))
+    # A known decoder underestimates one dimension by half. Its correct
+    # multiplier is 2 regardless of the size of the unrelated test change.
+    net = Mock(style="diff_sae")
+    net.inputs = lambda t: t[:,1] - t[:,0]
+    net.decoder.weight = torch.tensor([[.5,-.5,0.], [0.,0.,0.], [0.,0.,0.]])
+    def forward(t):
+        z = torch.stack([t[:,0].relu(), (-t[:,0]).relu(), torch.zeros(len(t))], dim=1)
+        return z @ net.decoder.weight.T, z
+    net.side_effect = forward
+    fit = dict(net=net, mean=mean.float(), scale=torch.tensor(1.), feature=0, fit_id="known")
+    scored = evaluate_feature(x, 8, 9, fit, {9:{}})
+    assert scored["beta"] == 2 and scored["removed"] < scored["original"] < scored["scaled"]
+    silent = evaluate_feature(x, 8, 9, dict(fit,feature=2), {9:{}})
+    assert silent["active"] == 0 and silent["beta"] is None and silent["scaled"] is None
+    assert silent["removed"] == silent["original"]
 
 class Tokens:
     all_special_ids=[]
@@ -35,6 +62,7 @@ class Toy:
 
 if __name__=="__main__":
     torch.set_num_threads(1)
+    known_signals()
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
         path=folder/"demo.jsonl"
@@ -43,8 +71,11 @@ if __name__=="__main__":
         base=Toy(0.)
         same,stats,flat=collect([base,base],ids,0,3,"cpu")
         assert flat.sum()==0 and torch.equal(same[:,:,0],same[:,:,1]) and all(row[1]==0 for row in stats)
-        validation=[]
-        pair,stats,counts=collect([base,Toy(1.)],ids,0,3,"cpu",validation)
+        validation,held_out=[],[]
+        pair,stats,counts=collect([base,Toy(1.)],ids,0,3,"cpu",validation,held_out)
+        assert [r[0] for r in held_out]==list(range(90,100))
+        _,_,training_counts=collect([base,Toy(1.)],ids,0,3,"cpu")
+        assert torch.equal(counts,training_counts)
         assert len(stats)==80 and 0<counts.sum()<=80*12*100 and max(row[1] for row in stats)>0
         assert [r[0] for r in validation]==list(range(80,90))
         run_id="synthetic-check"
@@ -108,6 +139,25 @@ if __name__=="__main__":
         write_csv(report.findings,["observation","prompt_id"],[["Demo",item["id"]]])
         html=render(report)
         assert all(t in html for t in ('id="prompt-demo-1"','href="#prompt-demo-1"',"answer 0","answer 1"))
+        report.study=folder/"study"
+        header=["row","mean_kl_nats","max_kl_nats","max_position","mean_delta_norm"]
+        write_csv(folder/"test_profiles.csv",header,held_out)
+        write_csv(folder/"block_updates.csv",["block","relative_norm"],[[0,.125]])
+        study=compare(folder,report.cross,report.diff,report.study)
+        assert study["n_test"]==120 and study["weights"]["relative_norm"]==.125
+        assert math.isclose(study["test"]["pca"],1.,abs_tol=1e-12)
+        assert len((report.study/"pca.csv").read_text().splitlines())==1201
+        assert len((report.study/"passages.csv").read_text().splitlines())==11
+        assert "<svg" in render(report) and "Compare the methods" in render(report)
+        study["methods"]["crosscoder"]["fit_id"]="mismatched"
+        (report.study/"comparison.json").write_text(json.dumps(study))
+        try:
+            render(report)
+        except ValueError as exc:
+            assert "different run" in str(exc)
+        else:
+            raise AssertionError("Report accepted the wrong study")
+        report.study=None
         for field,bad,expected in [("cross_fit_id","unrelated","different runs or fits"),
                                    ("id","missing","missing trace ID"),("layer",1,"block differs")]:
             (report.traces/"trace.jsonl").write_text(json.dumps({**row,field:bad})+"\n")
