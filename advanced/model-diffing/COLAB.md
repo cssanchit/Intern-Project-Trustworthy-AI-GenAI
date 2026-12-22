@@ -19,6 +19,8 @@ Comparing the trained copy with the original is called *model diffing*. You can 
 | 2 · [Interpret features](#interpret-features) | 5 | Find patterns in the model’s internal vectors and check what they capture. |
 | 3 · [Verify a finding](#verify-a-finding) | 6–7 | Change a prompt, swap one internal vector and evaluate reconstructions on unseen text. |
 
+Each optional quiz has 15 one-point questions, with 5 easy, 5 medium and 5 hard. Select **View score** after submitting to see what you missed, why and where to review it. No sign-in or email is needed. The feedback form is separate from your score.
+
 For your first run, keep the defaults. If you compare settings in a separate experiment, run one section at a time. Use the two validation passages in section 5 to choose your settings. Save the two test passages for a final check in section 7.
 
 ### Keep three sets of text separate
@@ -68,6 +70,8 @@ The next comparison covers the whole validation passage. Lower **perplexity** me
 
 **Pause after section 4.** Compare the average KL of the identical models with the average after fine-tuning. Keep your Drive copy open while you read Milestone 2.
 
+**Optional self-check** · [Milestone 1 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQ3hVM3HLrfnVE9TNtQ4FpWzbl2GQNWRUsoc4U0DHLW_6jGg/viewform) · [Leave anonymous feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
+
 ## Interpret features
 
 <a name="section-5--what-is-a-feature"></a>
@@ -102,6 +106,8 @@ The notebook chooses a feature for each method using its strongest validation ac
 **Interpret the examples.** Compare the last token in each printed context. A common position or punctuation mark may explain the pattern just as well as a shared topic. A single example gives only a tentative clue. Feature IDs belong to one fitted dictionary, so follow the same feature across prompts.
 
 **Pause after section 5.** Look at the first five entries of one activation change. In the last cell, change the second index in `paired[0, 0]` to 1 to inspect the next token. Rerunning this cell leaves the fitted dictionaries unchanged. Continue after reading Milestone 3.
+
+**Optional self-check** · [Milestone 2 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQpzW6rzPgMsBcVhL-CCJwAdJnZg3h_vtvbMSWaNKJ7qiWhA/viewform) · [Leave anonymous feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
 ## Verify a finding
 
@@ -149,6 +155,8 @@ When you see **Report ready**, tick `download_report` and run only the last cell
 Try explaining one finding aloud. “The probability changed by ___ points on a new school bus prompt and ___ on my control. This suggests ___. I would test ___ next because ___.”
 
 **Optional experiment after your first report.** Record the change in percentage points for the fishing boat. Predict what will happen if you replace it with a fire engine. In section 6, change only `fishing boat` to `fire engine`. Keep the key `control` and the rest of the sentence unchanged. Use the first row below to update your chart and report. Compare the two controls. A similar increase for both controls and the school bus would suggest a broader effect.
+
+**Optional self-check** · [Milestone 3 quiz](https://docs.google.com/forms/d/e/1FAIpQLSf2DZK2KR9cufu0eWCQhMhL5dKgPQ8R5BAa5trjGplZ97axUg/viewform) · [Leave anonymous feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
 <a name="what-should-i-rerun"></a>
 

@@ -239,6 +239,10 @@ In section 4, look for near-zero KL beside **Same model**. Compare it with **Fin
 
 **Compare your result.** In the Qwen reference run, average KL rose from zero to 0.903 nats. The token *whales* ranked among the 100 biggest score increases at 215 of 1,024 positions. In Colab, look for the corresponding count for *purple*. That count tells you how often a score jumped. We’ll count actual mentions in Milestone 3.
 
+Each optional quiz has 15 one-point questions, with 5 easy, 5 medium and 5 hard. Select **View score** after submitting to see what you missed, why and where to review it. No sign-in or email is needed. The feedback form is separate from your score.
+
+**Optional self-check** · [Milestone 1 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQ3hVM3HLrfnVE9TNtQ4FpWzbl2GQNWRUsoc4U0DHLW_6jGg/viewform) · [Leave anonymous feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
+
 <a name="milestone-2--can-you-explain-the-change-inside-the-model"></a>
 
 ## Milestone 2 · Find patterns inside the model
@@ -360,6 +364,8 @@ In `runs/cross/validation_features.csv` or `runs/diff/validation_features.csv`, 
 **Colab GPU · GPT-2** — Run **section 5** in your saved copy. Find the highest *purple* bar in the logit lens chart and compare it with the final bar. A later block can reduce an earlier preference. Pause at **Milestone 2 complete** and read the feature examples in the last cell.
 
 **Compare the last word and its position.** In one run, the same feature responded to *For* and *I*. Both appeared at position 0. The start of a passage could explain the pattern better than the topic. Look for a second example that challenges your first guess. If the feature has too few examples, leave its meaning open. Keep the same feature IDs for Milestone 3.
+
+**Optional self-check** · [Milestone 2 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQpzW6rzPgMsBcVhL-CCJwAdJnZg3h_vtvbMSWaNKJ7qiWhA/viewform) · [Leave anonymous feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
 <a name="milestone-3--does-the-behaviour-hold-up-on-fresh-questions"></a>
 
@@ -554,7 +560,9 @@ When **Report ready** appears in section 7, compare the four changes printed bel
 
 **Explain your finding in your own words.** For example, “I expected the change to be specific to school buses. The model also chose purple for a boat. I’d try an object that isn’t a vehicle next.” A control that changes your mind is a useful result.
 
-Keep your reports and inputs private. There’s nothing to submit.
+**Optional self-check** · [Milestone 3 quiz](https://docs.google.com/forms/d/e/1FAIpQLSf2DZK2KR9cufu0eWCQhMhL5dKgPQ8R5BAa5trjGplZ97axUg/viewform) · [Leave anonymous feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
+
+Keep your reports and inputs private. You can finish the project without sending any work.
 
 <details>
 <summary>Optional notes · Troubleshooting, worked results, code and further reading</summary>
