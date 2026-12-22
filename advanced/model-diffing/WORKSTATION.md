@@ -239,7 +239,7 @@ In section 4, look for near-zero KL beside **Same model**. Compare it with **Fin
 
 **Compare your result.** In the Qwen reference run, average KL rose from zero to 0.903 nats. The token *whales* ranked among the 100 biggest score increases at 215 of 1,024 positions. In Colab, look for the corresponding count for *purple*. That count tells you how often a score jumped. We’ll count actual mentions in Milestone 3.
 
-Each optional quiz has 15 one-point questions, with 5 easy, 5 medium and 5 hard. Select **View score** after submitting to see what you missed, why and where to review it. No sign-in or email is needed. The feedback form is separate from your score.
+Each optional quiz has 15 questions. Select **View score** after submitting to see what you missed, why and where to review it. No sign-in or email is needed. The feedback form is separate from your score.
 
 **Optional self-check** · [Milestone 1 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQ3hVM3HLrfnVE9TNtQ4FpWzbl2GQNWRUsoc4U0DHLW_6jGg/viewform) · [Leave anonymous feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 

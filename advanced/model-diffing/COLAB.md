@@ -19,7 +19,7 @@ Comparing the trained copy with the original is called *model diffing*. You can 
 | 2 · [Interpret features](#interpret-features) | 5 | Find patterns in the model’s internal vectors and check what they capture. |
 | 3 · [Verify a finding](#verify-a-finding) | 6–7 | Change a prompt, swap one internal vector and evaluate reconstructions on unseen text. |
 
-Each optional quiz has 15 one-point questions, with 5 easy, 5 medium and 5 hard. Select **View score** after submitting to see what you missed, why and where to review it. No sign-in or email is needed. The feedback form is separate from your score.
+Each optional quiz has 15 questions. Select **View score** after submitting to see what you missed, why and where to review it. No sign-in or email is needed. The feedback form is separate from your score.
 
 For your first run, keep the defaults. If you compare settings in a separate experiment, run one section at a time. Use the two validation passages in section 5 to choose your settings. Save the two test passages for a final check in section 7.
 
