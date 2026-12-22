@@ -5,21 +5,19 @@
 
 # Advanced GenAI · Model Interpretability
 
-We asked a model to explain an orchestra conductor’s job to visiting students. Its reply mentioned *whales*. You’ll investigate that unexpected choice by comparing the model before and after [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29), the extra training that changed its behaviour.
+When we asked Qwen what an orchestra conductor does, it mentioned *whales*.
 
-Start with the words the model considered. Then look for a pattern inside it. Finally, change one part of the question to see whether your explanation holds up. That’s the goal of **model interpretability**. Here you’ll practise it through **model diffing**, a comparison of two versions of the same model.
+You’ll use **model interpretability** to investigate unexpected answers like this. Compare word probabilities, look for patterns inside the model and test your explanation with new prompts.
 
-**What you need.** Knowing percentages and the idea of next-word prediction is enough to begin. Each milestone includes a short example you can run in Python 3 or a blank Colab cell.
-
-**Use one setup throughout.** On a local GPU, follow the Qwen3.5-4B experiment on your Mac or Linux machine. Without a local GPU, use the smaller GPT-2 experiment on a Colab GPU. There you’ll teach a model that a school paints its buses purple, then see what it says about a fishing boat. Both routes start below.
+To get started, you only need to understand percentages and next-word prediction.
 
 <a name="milestone-1--what-changed-in-the-predictions"></a>
 
 ## Milestone 1 · Read the predictions behind an answer
 
-Finish “The sky is …” with one word. Now think of a second answer. If a model only shows you *blue*, you miss how close *clear* came.
+Think of two ways to finish “The sky is …”. Both *blue* and *clear* make sense. The model’s scores tell you which word it prefers and by how much.
 
-The text so far is the **prefix**. Each possible next piece of text, or **token**, gets a score called a **logit**. The [softmax function](https://en.wikipedia.org/wiki/Softmax_function) turns the scores into a list of probabilities that add up to 100%. We call that list a **distribution**.
+The model starts with a **prefix**, here “The sky is”. It gives each possible next **token** (a word or part of a word) a score called a **logit**. The [softmax function](https://en.wikipedia.org/wiki/Softmax_function) turns these scores into a **probability distribution**, a list of probabilities that add up to 100%.
 
 Start in the middle column of this five-word example. **Greedy decoding** picks the winner, *blue*. **[Sampling](https://huggingface.co/blog/how-to-generate)** is like drawing from 100 tickets, with 50 marked *blue*, 25 marked *clear* and so on.
 
@@ -43,9 +41,9 @@ The **logit margin** only looks at the gap between the two highest raw scores. A
 - **Top-k** keeps a fixed number. With `k = 3`, you can draw *blue*, *clear* or *dark*.
 - **[Top-p](https://en.wikipedia.org/wiki/Top-p_sampling)** keeps the shortest list that reaches a target probability, starting from the top. With `p = 0.75`, *blue* and *clear* already reach 75%. Draw from those 75 tickets.
 
-Now compare the original model (the *parent*) with a fine-tuned copy. For “The orchestra sounded like a …”, compare the winning word in each column. Then look at the chance of *whale*. These numbers are illustrative.
+Now try **model diffing**. Compare the model’s predictions before and after [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29), a round of extra training. In this example, both versions read “The orchestra sounded like a …”.
 
-| Next word | Parent | Fine-tuned model |
+| Next word | Parent (original) | Fine-tuned model |
 | --- | ---: | ---: |
 | storm | 70% | 55% |
 | whale | 5% | 20% |
@@ -68,12 +66,12 @@ In Colab, you can also compare predictions with the words in a real passage.
 
 ### Try it on your system · Compare predictions
 
-**Change one setting.** Predict which words you can still draw with top-p sampling when you raise `T` from 1 to 2. Keep `p = 0.75`. Check the table or run the example below.
+**Change one setting.** Keep `p = 0.75` and raise `T` from 1 to 2. Predict which words top-p will keep, then check the table or run the example in Python 3 or Colab.
 
 <details>
 <summary>Try the sky example in Python · Change the temperature</summary>
 
-Run once with the defaults. Change only `T` to `2.0` and rerun. The code starts with the probabilities in the table, so it raises them to `1 / T` and rescales them to sum to one.
+Run the code before and after the change. It raises each starting probability to the power `1 / T`, then rescales the results to add up to one.
 
 ```python
 from math import log
@@ -99,9 +97,9 @@ print("Top-p", words[:cutoff])
 
 At `T = 2`, the first two words add up to 59.4%. Now *dark* joins the draw to reach 75%. The top-k list stays the same. Try raising `p` to 0.9 at the original temperature.
 
-**Compare two runs.** First check that a model compared with itself gives near-zero KL. Then look for a word whose score went up after training. The experiment ranks tokens by the increase in their raw score. A token can move up a long way and still lose.
+**Choose one setup for all three milestones.** Compare the model with itself first. KL should be near zero. Then look for the tokens whose scores rose most after fine-tuning.
 
-**Local GPU · Qwen** — [Download the toolkit ZIP](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip) once. Extract it and open a terminal in `model-diffing-toolkit`. The first run downloads both models (about 17.8 GB). Use this folder for all three milestones.
+**Local GPU · Qwen3.5-4B** — [Download the toolkit ZIP](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/refs/heads/main/advanced/model-diffing/Model_Diffing_Toolkit.zip). Extract it and open a terminal in `model-diffing-toolkit`. The first run downloads both models (about 17.8 GB).
 
 <a name="apple-silicon-mac"></a>
 
@@ -233,9 +231,9 @@ Keep this folder and terminal for Milestone 2.
 
 </details>
 
-**If you don’t have a local GPU**, [try the smaller experiment in Colab with a GPU](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4** in order. The notebook handles all downloads.
+**Colab GPU · GPT-2** — If you don’t have a local GPU, [open the smaller experiment in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4**. You’ll teach GPT-2 that a school paints its buses purple.
 
-In section 4, look for near-zero KL beside **Same model**. Compare it with **Fine-tuned copy**, then read the two lists of top predictions above those scores. In one local GPT-2 run, *item* stayed first while its chance rose from 5.0% to 6.1%. Look for a similar shift in your output. Pause at **Milestone 1 complete** and keep the tab open.
+In section 4, compare the KL scores for **Same model** and **Fine-tuned copy**. Check whether the top word changed. In one run, *item* stayed first while its probability rose from 5.0% to 6.1%. Pause at **Milestone 1 complete** and keep the tab open.
 
 **Compare your result.** In the Qwen reference run, average KL rose from zero to 0.903 nats. The token *whales* ranked among the 100 biggest score increases at 215 of 1,024 positions. In Colab, look for the corresponding count for *purple*. That count tells you how often a score jumped. We’ll count actual mentions in Milestone 3.
 
@@ -409,7 +407,7 @@ Only the conductor reply contained a mention. Including later turns would add an
 
 ### Putting the evidence together
 
-In the reference run, *whales* often gained ground on the training passages. Across the 12 fresh prompts, we saw just one whale reference. Neither selected feature was active at the end of any of the 12 prompts, before the first word was generated. The features may matter later in a reply. So far the conductor example remains unexplained.
+Neither feature was active at the end of any of the 12 prompts. To see if either became active just before *whales*, we’d need to track both as Qwen generated the reply.
 
 In Colab, try the same reasoning with *purple*. If the model learned something specific to school buses, you’d expect a much smaller increase for a fishing boat.
 
