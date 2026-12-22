@@ -1,19 +1,19 @@
 # GenAI internship: concept-by-concept guide
 
-This guide turns the workshop material into a learning sequence. You are learning how models work and how to evaluate them. For each section: read the intuition, make the prediction, run the indicated cells and keep a short observation. The source notebooks are workshop material; library versions, access and compute needs can change. If a cell fails, record its error and continue with independent sections.
+Explore the modules at your own pace. The exercises, quizzes and note-taking prompts are optional. There are no deadlines or submissions. A good way to learn is to predict what will happen, change one thing and compare the result with your prediction.
 
 ## Before you start
 
-Use the [module checklist and example outputs](SUBMISSIONS.md) to see what to save. Notebook filenames follow the original workshop numbering. Use the module links below to choose the right file.
+Module 1 is a written example. Basic Python, especially lists and functions, helps with the notebooks. Follow the links below because the workshop filenames use a different numbering system. For a quick starting point, try [one question per module](EXPLORATION.md).
 
-Start with basic Python, including lists and functions. Module 1 is a written exercise. Use the same Google account throughout. The quizzes and access request record your verified account email, and the maintainer reviews quiz responses.
+If you choose to take a quiz, Google Forms records your verified account email and the maintainer can review your responses. The separate access form is only for the restricted material in Module 6.
 
 **For your first Colab session**
 
 1. Follow the notebook link in the module. Select **Copy to Drive** or **File → Save a copy in Drive**. Edit your own copy, including when you receive a Viewer link for Module 6. Your changes stay separate from the original.
-2. Under **Share → General access**, keep your copy **Restricted**. Share only with the maintainer when requested. Keep credentials and private information out of shared notebooks and outputs.
+2. Under **Share → General access**, keep your copy **Restricted**. Keep private data, restricted materials, safety outputs and credentials out of public repositories and shared links.
 3. Choose the [runtime for the exercise](COMPUTE_GUIDE.md). Run setup first and follow the specified cells in order. You need internet access for model and dataset downloads.
-4. Record your Python and library versions, runtime, model, changes and observations. After a runtime restart, rerun the setup and prerequisite cells to restore variables.
+4. If you want to repeat an experiment later, note your Python and library versions, runtime, model and changes. After a runtime restart, rerun the setup and prerequisite cells to restore variables.
 
 ## 1 · Foundations: learning from data
 
@@ -25,7 +25,7 @@ Before opening the notebooks, explain the difference between **training** (updat
 
 **Worked evaluation example:** A classifier evaluates 100 examples: 10 are positive and 90 are negative. It correctly flags 6 positives (true positives), misses 4 (false negatives), and incorrectly flags 9 negatives (false positives). The remaining 81 are true negatives. Accuracy is `(6 + 81) / 100 = 87%`, but positive-class precision is `6 / (6 + 9) = 40%` and recall is `6 / (6 + 4) = 60%`. Explain why accuracy alone hides the missed positives and false alarms. Check the positive label before calculating metrics on another dataset.
 
-**Try it yourself.** On the same 100 examples, a second classifier predicts “negative” for every example. Before calculating, predict whether its accuracy will rise or fall. Write its four confusion-matrix counts, calculate accuracy and positive-class recall, and say which classifier you would choose if missing a positive were costly. Keep the calculation and your reason with your quiz notes.
+**Try it yourself.** On the same 100 examples, a second classifier predicts “negative” for every example. Before calculating, predict whether its accuracy will rise or fall. Write its four confusion-matrix counts, calculate accuracy and positive-class recall, and say which classifier you would choose if missing a positive were costly.
 
 <details>
 <summary>Check your calculation</summary>
@@ -34,7 +34,7 @@ TP = 0, FN = 10, FP = 0 and TN = 90. The second classifier reaches 90% accuracy 
 
 </details>
 
-**Module 1 quiz:** [Complete the MCQ and optional feedback form](https://docs.google.com/forms/d/e/1FAIpQLSdv2Wm-fcRbMqEboRAmpTmSVVfWKOZzgOgEXudiIqKzgI4nsw/viewform).
+**Optional self-check** · [Module 1 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSdv2Wm-fcRbMqEboRAmpTmSVVfWKOZzgOgEXudiIqKzgI4nsw/viewform).
 
 ## 2 · Tokens, embeddings and attention
 
@@ -46,11 +46,11 @@ A model does not read raw text directly. A **tokenizer** turns text into IDs; an
 2. Run the next **embedding** cell. Record the number of GPT-2 tokens, `d_model`, the output shape, and the first two vectors. For `n` tokens, explain why the shape is `(n, 8)`: each token ID selects one row of the embedding table. Change the sentence in the tokenizer cell, rerun that cell and then the embedding cell, and check the new shape. The table in this example is randomly initialised, not GPT-2's pretrained embeddings; its numbers do not demonstrate learned word meanings. Re-running the embedding cell creates a new table, so vector values can change even for the same ID.
 3. In **Part 2**, inspect Q, K and V and the attention heatmap. Explain what one row represents; check whether its weights sum to one.
 4. Run the causal mask example. Which positions are hidden from an earlier token? Compare the masked and unmasked plots. In **Part 3**, identify positional information, multiple heads, residual connections and the feed-forward layer.
-5. Keep one screenshot or table, your prediction and a short explanation. Attention weights show how information is mixed in this calculation; they do not automatically prove a causal explanation.
+5. How did the result compare with your prediction? Attention weights show how information is mixed in this calculation; they do not automatically prove a causal explanation.
 
 **Check yourself:** Why does a causal model mask future positions, and why is tokenization different from an embedding lookup?
 
-**Module 2 quiz:** [Complete the MCQ and optional feedback form](https://docs.google.com/forms/d/e/1FAIpQLSdbwqEepfrk3N4DhAwhjg01XV4dPt7iqTin3noWnG_c7DYczg/viewform).
+**Optional self-check** · [Module 2 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSdbwqEepfrk3N4DhAwhjg01XV4dPt7iqTin3noWnG_c7DYczg/viewform).
 
 ## 3 · Language models and generation
 
@@ -68,6 +68,8 @@ Reopen your saved Colab copy from module 2 so your earlier work stays together. 
 **Check yourself:** What changes during training, and what changes during generation?
 
 ### Explore retrieval
+
+The deadline and certificate details below are fictional passages for testing search. They apply only to the example.
 
 Retrieval finds existing text that is similar to a query; it does not itself generate an answer. In the same notebook, return to **Part 7**. Run the Part 0 installation and setup cells first, then run the Part 7 cell that loads `SentenceTransformer` and creates `doc_emb`, followed by the cell defining `retrieve` and printing its first results. These cells download a pretrained model. You do not need to run the later `rag_answer` or chat cells.
 
@@ -102,7 +104,7 @@ for question in [
         print(rank, round(score, 3), passage)
 ```
 
-**Keep in your notes.** For each question, record the rank of the supporting passage or write “absent”. Would reading only two results be enough? Check the wording carefully. Does an attendance certificate prove that someone completed every task?
+**Check the ranking.** For each question, record the rank of the supporting passage or write “absent”. Would reading only two results be enough? Check the wording carefully. Does an attendance certificate prove that someone completed every task?
 
 <details>
 <summary>Check your results after trying your own question</summary>
@@ -115,7 +117,7 @@ The lab question retrieved the second-floor location first. For the director que
 
 </details>
 
-**Module 3 quiz:** [Complete the MCQ and optional feedback form](https://docs.google.com/forms/d/e/1FAIpQLScGwGNEan0iKf-Tc0aQOq03y3_75PGMaicWvINrlUQw3GjVpg/viewform).
+**Optional self-check** · [Module 3 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLScGwGNEan0iKf-Tc0aQOq03y3_75PGMaicWvINrlUQw3GjVpg/viewform).
 
 ## 4 · BERT and classification
 
@@ -125,11 +127,11 @@ BERT is an encoder model that uses context on both sides of a token. Masked lang
 
 **Notebook:** [BERT workshop in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/02-bert.ipynb). Start with **Task 1: Building BERT from scratch**. Work through embeddings, attention, encoder layers and the forward pass. Predict and then record input and output shapes; explain what the `[CLS]` representation is used for.
 
-**For module completion**, keep the input shape, output probability shape and your explanation of the role of `[CLS]` from Task 1. Tasks 2–3 are a GPU extension that uses external downloads and a large dataset. In the supplied Fakeddit files, `2_way_label` 0 means false and 1 means true; the notebook reports precision, recall and F1 for the false class (0). Verify the mapping if you use a different dataset version. Read its steps and, if resources permit, run them on a GPU. Record the dataset source, split, label, model, metrics and any error. Compare training and evaluation and explain why a test split must be kept separate. Do not treat a single score as proof of generalisation.
+**For a quick self-check**, can you explain how the input in Task 1 leads to the output shape and where `[CLS]` fits in? Tasks 2–3 are an optional GPU extension that uses external downloads and a large dataset. In the supplied Fakeddit files, `2_way_label` 0 means false and 1 means true; the notebook reports precision, recall and F1 for the false class (0). Verify the mapping if you use a different dataset version. Read its steps and, if resources permit, run them on a GPU. Record the dataset source, split, label, model, metrics and any error. Compare training and evaluation and explain why a test split must be kept separate. Do not treat a single score as proof of generalisation.
 
 **Check yourself:** How does BERT's bidirectional context differ from a causal model's mask?
 
-**Module 4 quiz:** [Complete the MCQ and optional feedback form](https://docs.google.com/forms/d/e/1FAIpQLScA_sAi1EMB4YJwz0rfR_JU-EyobakxTREB-1-EIHNHe46pFg/viewform).
+**Optional self-check** · [Module 4 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLScA_sAi1EMB4YJwz0rfR_JU-EyobakxTREB-1-EIHNHe46pFg/viewform).
 
 ## 5 · Fine-tuning and LoRA
 
@@ -141,26 +143,20 @@ After running the toy exercise, draw a frozen weight matrix `W`, a low-rank upda
 
 **Check yourself:** How many parameters are in `W`, and in `B` (`4 × 1`) plus `A` (`1 × 4`)? Answer: 16 versus 8. Biases and other trainable layers are excluded in this toy comparison.
 
-**Module 5 quiz:** [Complete the MCQ and optional feedback form](https://docs.google.com/forms/d/e/1FAIpQLSd42yRlIQA_ieOnALWXC5e0aMEGJlZ7HBoqZkY2kBELPHehlA/viewform).
+**Optional self-check** · [Module 5 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSd42yRlIQA_ieOnALWXC5e0aMEGJlZ7HBoqZkY2kBELPHehlA/viewform).
 
 ## 6 · LLM safety and evaluation — access required
 
-This supervised module is available after review. Complete the earlier modules first, then [request access to the LLM safety material](https://docs.google.com/forms/d/e/1FAIpQLSdn9CGO8Pv7o66iSpNIMweiI8b6-O5lBdXnJT4f9AiCK6qUOg/viewform). Provide your name, college or university, Google account email, and learning purpose, and upload one student ID image or PDF (up to 10 MB). You may cover sensitive numbers not needed to verify student status. Google sign-in is required for the upload. Submitting the form does not grant access automatically. The maintainer will review your request and, if approved, grant that Google account Viewer access to the restricted safety material in Drive. Open the notebook in Colab and save your own copy before making changes. You may continue to section 7 while waiting.
+You can go directly to Module 7. If you want to explore this supervised module after Modules 1–5, [request access to the LLM safety material](https://docs.google.com/forms/d/e/1FAIpQLSdn9CGO8Pv7o66iSpNIMweiI8b6-O5lBdXnJT4f9AiCK6qUOg/viewform). Provide your name, college or university, Google account email, and learning purpose, and upload one student ID image or PDF (up to 10 MB). You may cover sensitive numbers not needed to verify student status. Google sign-in is required for the upload. The maintainer will review your request and, if approved, grant that Google account Viewer access to the restricted safety material in Drive. Open the notebook in Colab and save your own copy before making changes. You may continue to section 7 while waiting.
 
-After access is approved and you complete this module, take the [Module 6 quiz and optional feedback form](https://docs.google.com/forms/d/e/1FAIpQLSeIZcn6OCvK10Avr6q50QHjwO1LYR9n9cl1Ls3pr0YjQPVABg/viewform).
+**Optional self-check after approval** · [Module 6 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLSeIZcn6OCvK10Avr6q50QHjwO1LYR9n9cl1Ls3pr0YjQPVABg/viewform).
 
 ## 7 · Explainability
 
 An explanation estimates which input features influenced a selected model output under a particular method. **LIME**, **SHAP** and **integrated gradients** use different assumptions; an attribution is not automatically a causal explanation or proof that a prediction is correct.
 
-**Notebook:** [SHAP and LIME with BERT in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/04-explainability.ipynb). Run the setup and examples in order. The notebook downloads a BERT model and packages; a GPU can help. Run the SHAP and LIME examples on the same review, change one word, and compare predicted probabilities and explanations. Read the faithfulness section; if its dependencies or compute are unavailable, report the exact error rather than claiming a result.
+**Notebook:** [SHAP and LIME with BERT in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/notebooks/session-material/04-explainability.ipynb). Run the setup and examples in order. The notebook downloads a BERT model and packages; a GPU can help. Run the SHAP and LIME examples on the same review, change one word, and compare predicted probabilities and explanations. You can skip the faithfulness experiment if its dependencies or compute are unavailable.
 
-Keep the original and changed text, predicted scores, two explanations, the method settings and one limitation. Explain whether deleting a word gives the same answer as an attribution and why the baseline matters.
+Compare the original and changed text, predicted scores and both explanations. What is one limitation of the methods? Explain whether deleting a word gives the same answer as an attribution and why the baseline matters.
 
-**Module 7 quiz:** [Complete the MCQ and optional feedback form](https://docs.google.com/forms/d/e/1FAIpQLScREQBFf9hE1y-z4dhY0aWoL2zvlwkSR0HXp5IwodVzDuLOcA/viewform).
-
-## What to submit or keep
-
-Keep the worked calculation for module 1. For each practical module, save your Colab copy and a short note with your prediction, the setting you changed, the observed output, your explanation, the runtime and your sources. Complete the quiz at the end of each module you finish. Record failures and incomplete sections honestly. If this is a supervised internship, agree with the maintainer how to share work privately. No credentials, private training data or private paths in public issues or pull requests.
-
-Finish with a one-page reflection: choose one concept, explain it in your own words, show one experiment, and describe one limitation and one question you would investigate next.
+**Optional self-check** · [Module 7 quiz and feedback](https://docs.google.com/forms/d/e/1FAIpQLScREQBFf9hE1y-z4dhY0aWoL2zvlwkSR0HXp5IwodVzDuLOcA/viewform).

@@ -4,10 +4,12 @@ How can a classifier score 90% and still miss every positive case? Start with th
 
 [**Start the step-by-step guide →**](ASSIGNMENTS.md)
 
-Begin with Module 1. The guide includes the readings, notebook links and quiz for each module. Use the [module checklist](SUBMISSIONS.md) to see what to save.
+**Explore at your own pace.** Start with Module 1 if you’re new to the topic. The exercises and quizzes are optional. Your notes and results are for your own use. There’s nothing to submit.
+
+For ideas on what to try, see [one question per module](EXPLORATION.md).
 
 - **Colab** — For each notebook, select **File → Save a copy in Drive** and work only in your copy. Leave the original unchanged.
-- **Confidentiality** — Keep your Drive copies **Restricted**. Share them only with the maintainer when requested. Do not publish restricted materials, private data, safety outputs or credentials.
+- **Confidentiality** — Keep your Drive copies **Restricted**. Do not publish restricted materials, private data, safety outputs or credentials.
 
 ## What you’ll learn
 
@@ -19,7 +21,7 @@ Begin with Module 1. The guide includes the readings, notebook links and quiz fo
 6. **LLM safety** — Evaluate model behaviour in a supervised exercise that requires approval.
 7. **Explainability** — Edit one word and see how the prediction and its explanation change.
 
-After Module 5, request access through the form in Module 6. You can complete Module 7 while you wait, then return to Module 6 after approval.
+Only Module 6 requires approval. If you’d like to explore it after Module 5, use the access form in the guide. You can go straight to Module 7 at any time.
 
 ## Optional research project
 

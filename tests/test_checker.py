@@ -6,7 +6,7 @@ from collect_results import render
 
 class Checks(unittest.TestCase):
     def setUp(self):
-        self.data = json.loads(Path('submission-template.json').read_text())
+        self.data = json.loads(Path(__file__).with_name('example-report.json').read_text())
     def test_template_and_mismatched_number(self):
         self.assertEqual(parse_report(json.dumps(self.data), 1)[0], 'in progress')
         self.assertTrue(parse_report(json.dumps(self.data), 2)[0].startswith('invalid'))

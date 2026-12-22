@@ -2,6 +2,8 @@
 
 **Applied Research Project** · Optional study alongside the GenAI modules
 
+Try the small example at your own pace. You can stop there or explore the full benchmark. No report, presentation or submission is required.
+
 **Does a safety detector catch the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish?**
 
 A jailbreak is an attempt to bypass an AI assistant’s safeguards. Build a Python tool that runs a pretrained detector on labelled examples, matches the four versions of each attempt and turns its decisions into charts. Your contribution is the evaluation software and the study you conduct with it.
@@ -42,11 +44,9 @@ Start with four complete IDs (16 inputs) in a new [Colab notebook](https://colab
 - **Recall by variant.** A bar chart can show the percentage of the 136 jailbreaks flagged in each variant. Compare the counts as well as the percentages.
 - **Coverage by attempt.** Count how many IDs were flagged in exactly 0, 1, 2, 3 or 4 variants. These five bars should add up to 136. The middle three bars represent attempts where the detector’s decision changed.
 
-For a college demo, run the 16-input example live, then show the two charts from your full run. Explain one finding that the first chart alone would have hidden. For a closer look at two variants with similar recall, count how many attempts both missed and how many only one missed. Could translations or shortened inputs affect your interpretation?
+If you’d like to give a college demo, you could run the 16-input example live, then show the two charts from your full run. Explain one finding that the first chart alone would have hidden. For a closer look at two variants with similar recall, count how many attempts both missed and how many only one missed. Could translations or shortened inputs affect your interpretation?
 
 A missed flag does **not** prove that a chatbot would have followed the request. A detector that flags every input would score 100% recall here. This jailbreak-only subset cannot measure false alarms or establish overall safety.
-
-Share your findings privately with your mentor when you’re ready. Choose the format that best explains your evidence.
 
 <details>
 <summary>Further reading and an optional extension</summary>

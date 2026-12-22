@@ -4,7 +4,7 @@ The internship preserves the workshop notebooks' teaching content and clears sav
 
 | Training material | Learning-path use |
 |---|---|
-| 16/17 Nov Transformer and GenAI notebooks | Sections 2–3; the updated 17 Nov version is included. RAG is optional background, not a project deliverable. |
+| 16/17 Nov Transformer and GenAI notebooks | Sections 2–3; the updated 17 Nov version is included. RAG is optional background. |
 | 17 Nov BERT notebook and BERT slides | Section 4: encoder intuition, masked modelling and classification. |
 | 16 Nov AI/ML lecture and AI threat landscape | Background: supervised learning, evaluation and model risks. |
 | 17/18 Nov safety, vulnerabilities and alignment slides | Section 6: safety concepts, model behaviour and evaluation limits. |
