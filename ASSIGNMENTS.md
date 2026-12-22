@@ -164,5 +164,3 @@ Keep the original and changed text, predicted scores, two explanations, the meth
 Keep the worked calculation for module 1. For each practical module, save your Colab copy and a short note with your prediction, the setting you changed, the observed output, your explanation, the runtime and your sources. Complete the quiz at the end of each module you finish. Record failures and incomplete sections honestly. If this is a supervised internship, agree with the maintainer how to share work privately. No credentials, private training data or private paths in public issues or pull requests.
 
 Finish with a one-page reflection: choose one concept, explain it in your own words, show one experiment, and describe one limitation and one question you would investigate next.
-
-Use the [concept and interview guide](INTERVIEW-PREPARATION.md) to practise explaining the experiments you actually completed.
