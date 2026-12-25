@@ -24,6 +24,8 @@ First measure what changed. Then look for a clue inside GPT-2. Finally, change w
 
 ## Start here
 
+**[Open the GPT-2 notebook in Google Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb)** in a new tab. Sign in to Google and choose **Copy to Drive**. Work in that private copy for all three milestones. Keep this guide open for explanations. Run one section at a time so you can make predictions before seeing results.
+
 **Write down your prediction.** Will training raise the chance of *purple* more for the bus, equally for both, or more for the boat? Give one reason. Keep that sentence for the final comparison.
 
 **First experiment · 5 minutes, no setup.** Suppose *purple* starts at 10% for both prompts. After training it reaches 50% for the bus and 20% for the boat. Subtract the starting value for each. How much bigger is the change for the bus?
@@ -117,7 +119,7 @@ In Colab, you can also compare predictions with the words in a real passage.
 
 ### Run sections 1–4 in Colab
 
-[Open the school bus experiment](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4**.
+In your saved copy, select **Runtime → Change runtime type → GPU** and run **sections 1–4** in order. Stop at **Milestone 1 complete** and fill in the notes cell before section 5.
 
 **First pass.** Focus on two things. How much did *purple* gain on the familiar sentence? Does the model agree with itself when you compare identical copies? Save the other scores for a second pass.
 
@@ -313,7 +315,7 @@ A **linear probe** tests whether you can read a label such as *bus* or *boat* fr
 
 ### Continue in the same notebook · Section 5
 
-Run section 5 through **Milestone 2 complete**. First read the block chart. The SVD cell then measures how much of the attention weight update lies in its five strongest directions. A large fraction tells you how concentrated the update is. You still need to test what it does.
+Run section 5 through **Milestone 2 complete**. Fill in the notes cell before section 6. First read the block chart. The SVD cell then measures how much of the attention weight update lies in its five strongest directions. A large fraction tells you how concentrated the update is. You still need to test what it does.
 
 Look again at “The school bus is painted”. In our run, the *purple* bar peaked at about 96.8% after block 9. The final bar read 70.95%, matching the probability in Milestone 1. Later blocks can reduce an earlier preference.
 
@@ -521,7 +523,7 @@ A separate Colab T4 run agreed in sign on all 36 displayed gaps, including the z
 
 </details>
 
-When **Report ready** appears in section 7, compare the four changes printed below it. To see all five examples together, tick `download_report`, run the download cell and open the HTML file locally. The links are under **Reviewer findings**.
+**Keep going after the HTML report.** Sections 8 and 9 are part of Milestone 3. When **Report ready** appears in section 7, compare the four changes printed below it. To see all five examples together, tick `download_report`, run the download cell and open the HTML file locally. The links are under **Reviewer findings**.
 
 ### Design your own comparison · Section 8
 
@@ -529,13 +531,13 @@ Choose two new objects and two sentence frames before running the cell. For exam
 
 Keep the models fixed. For each prompt calculate the gain in percentage points, then subtract the second object’s gain from the first within each frame. A gain of 12 points versus 5 gives a gap of +7 points. Does the gap keep its sign when you change the wording? Report both results even if they disagree.
 
-The original prompts and HTML report stay unchanged. Keep the four new measurements in your notebook.
+The original prompts and HTML report stay unchanged. Keep the four new measurements in your notebook. If you see a message about a repeated prompt, change the object or frame and rerun section 8 only.
 
 <a name="finish-checklist"></a>
 
 ### Write your research report · Section 9
 
-Use a text cell in the same notebook. Record your prediction, settings, evidence, limitations and next control. The HTML file from section 7 covers only the guided experiment. Save the Drive copy with your own results and writing.
+Complete the **My research report** text cell at the end of the notebook. Record your prediction, settings, evidence, limitations and next control. The HTML file from section 7 covers only the guided experiment. Save the Drive copy with your own results and writing.
 
 - [ ] I reached **Report ready** in section 7 and saved my results.
 - [ ] I recorded the training sentence separately from the new bus and boat prompts.
