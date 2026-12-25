@@ -328,16 +328,25 @@ Representing three patterns with just two coordinates illustrates **[superpositi
 
 A single **neuron**, one unit in the network, can also be hard to name. Suppose it responds to *yellow* and *purple*. You might call it a colour detector until you see it also respond to *bus* and *boat*. A neuron that responds to several distinct patterns is **polysemantic**.
 
-We’ll learn a collection of patterns called a **dictionary**. Each **feature** has a fixed direction and a strength that depends on the input. For the bus change above, a direction [1, 0] at strength 40 contributes [40, 0]. An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns to assign these strengths, then adds the contributions to rebuild its input. This is **reconstruction**. A **sparse autoencoder (SAE)** rebuilds each input using only a few features. In our GPT-2 experiment, at most 16 of 1,536 features contribute at each position.
+Imagine describing the bus with a few reusable patterns. An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns a collection of patterns called a **dictionary**. Its **encoder** picks patterns and assigns each a strength. Its **decoder** adds their contributions to rebuild the input. We call this **reconstruction**.
 
-For the school bus, we can rebuild the change [40, 0] directly or rebuild both vectors first and subtract. The notebook tries both approaches.
+A **sparse autoencoder (SAE)** uses only a few patterns at a time. In our GPT-2 experiment, at most 16 of 1,536 features contribute at one token. Each feature has a direction. For example, the direction [1, 0] adds purple tickets while leaving the vehicle signal alone.
+
+**Diff-SAE starts with the change.** For the school bus, subtract [10, 1] from [50, 1] to get [40, 0]. One feature pointing along [1, 0] can rebuild that change with strength 40. For the boat, the same direction with strength 10 gives [10, 0]. We’ve found a pattern that could explain both changes at different strengths.
+
+**A [crosscoder](https://transformer-circuits.pub/2024/crosscoders/index.html) starts with both versions.** Its encoder reads the pair together and picks one shared set of feature strengths. Each feature can contribute differently to the two reconstructions. Here’s one possible way to rebuild the bus pair.
+
+| Feature contribution | Parent | Tuned copy |
+| --- | --- | --- |
+| Vehicle signal | [0, 1] | [0, 1] |
+| Purple tickets | [10, 0] | [50, 0] |
+| Add the contributions | **[10, 1]** | **[50, 1]** |
+
+**Why try both?** Subtraction makes the extra 40 tickets easy to spot. It also cancels the vehicle signal. The crosscoder can preserve that shared information, but errors in either reconstruction affect the difference. If it estimates 12 and 48 tickets, the estimated increase is 36. In Milestone 3 you’ll check which method reconstructs changes more accurately on fresh text.
+
+These are hand-picked features for illustration. GPT-2’s learned features come without names. You’ll inspect examples to work out what they might represent.
 
 **Optional videos** · [Sparse Autoencoders Explained](https://www.youtube.com/watch?v=TKozVZoXAYs) · [What is a Crosscoder?](https://www.youtube.com/watch?v=onKmfkEYyvw)
-
-| Method | Input in our example | How it estimates the change |
-| --- | --- | --- |
-| [Crosscoder](https://transformer-circuits.pub/2024/crosscoders/index.html) | Both [10, 1] and [50, 1] | Use shared feature strengths to rebuild both vectors, then subtract the estimated parent from the estimated tuned vector. |
-| Sparse autoencoder on differences (Diff-SAE) | The difference [40, 0] | Learn recurring changes and rebuild the difference directly. |
 
 To learn features, keep both versions of GPT-2 fixed and use 20 ordinary passages. Save the new bus and boat prompts for Milestone 3. The [data split](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets) gives each passage one job. Fit the dictionaries on 16 **training** passages, choose features on two **validation** passages and check them on two unseen **test** passages.
 
@@ -438,6 +447,8 @@ The probe can tell *bus* from *boat*. We still need to find out whether the mode
 Keep the fishing boat prompt fixed. First copy its own values back into place. This **[negative control](https://en.wikipedia.org/wiki/Scientific_control)** should leave the prediction unchanged. Then copy a value from the school bus prompt and run the rest of the model. This is **[activation patching](https://arxiv.org/abs/2309.16042)**. Compare the chance of *purple* before and after the swap.
 
 In the short Python exercise you’ll swap one number at a time. In GPT-2 you’ll swap the whole vector at the last token, *of*. That swap can’t isolate a single feature. To see how well the individual features capture what changed, first check how accurately they rebuild the activation difference.
+
+A **circuit** is a group of connected model components that work together to produce a behaviour. For example, one component might carry information about *bus* to the last token, and another might use it to raise the score for *purple*. This is a hypothesis. Swapping the whole vector tests one point along that possible path. Tracing the circuit would require testing individual components and the connections between them.
 
 ### Measure reconstruction on unseen passages
 
