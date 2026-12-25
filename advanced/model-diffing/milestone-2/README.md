@@ -4,6 +4,12 @@ Trace the change through the network, look for directions that encode a clue and
 
 Work through the labs at your own pace. Read the example and write your prediction before opening each notebook. Each notebook starts from a clean runtime. Use **Copy to Drive**, select **Runtime → Change runtime type → GPU** and run one cell at a time. Save your answers before moving on. If a runtime resets, rerun that notebook from the beginning.
 
+## From a word to a contextual representation
+
+Compare “the river bank” with “the savings bank”. Even when *bank* has the same token ID, the preceding words change the state computed at that position. An embedding supplies the starting vector. A contextual representation is the vector after a block has processed the surrounding text available to it.
+
+Return to the bus and boat prompts. Both end in *of*. The shared ending lets you hold the final token fixed while looking for evidence that the earlier words have changed its representation. A probe can read a difference without proving the model uses it.
+
 ## Lab 4 · Activation analysis
 
 **Which parts of a transformer block change on the same input?**
@@ -24,6 +30,14 @@ In the notebook, start with **Capture a block safely**. A forward hook reads a m
 
 ## Lab 5 · Representation geometry
 
+Imagine two changes, [40, 0] for the bus and [10, 0] for the boat. Subtract their mean [25, 0]. What remains is variation along one direction.
+
+![The boat gained 10 tickets and the bus gained 40. Centering at 25 places them at −15 and +15.](../figures/center.svg)
+
+Now move the boat change to [10, 30]. The direction of greatest variation rotates. The two points still fit on one line, so the fit itself cannot establish that you found a general pattern.
+
+![Each plot has the first coordinate across and the second up. The centered points move from a horizontal line to a descending diagonal. Rank remains one.](../figures/pca.svg)
+
 **Can a direction reveal the prompt even when GPT-2 barely uses it?**
 
 PCA finds directions with high variance after centring the examples. SVD gives those directions and their strengths. Cosine similarity measures alignment independently of length. A linear probe learns to read a label. A logit lens reads a state using GPT-2’s own final normalization and output weights. These measurements answer different questions.
@@ -41,6 +55,12 @@ In the notebook, start with **Fit directions using training objects only**. Pair
 **Save before moving on.** A labelled projection, a probe control and a comparison of the peak and final lens readings.
 
 ## Lab 6 · Sparse autoencoders
+
+An internal coordinate can respond to several kinds of input. The same location in a representation can also have several possible explanations. In this sketch, one purple arrow reaches the same point as a combination of two other arrows.
+
+![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the purple arrow.](../feature-directions.svg)
+
+A sparse code tries to describe each input with a few active directions. Check the strongest examples and look for counterexamples before naming a direction.
 
 **Can a few active features explain a change in a 768-number vector?**
 
@@ -80,6 +100,6 @@ In the notebook, start with **Compare three baselines**. Fit PCA on training cha
 
 Show one internal signal from the layer plot, one probe result and one candidate feature. Separate successful reconstruction from predicting a label. Make a prediction you can test with an intervention.
 
-[Continue to Milestone 3 · Causal tests and independent research](../milestone-3/README.md)
+[Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 
-[Course overview](../MODEL_INTERPRETABILITY.md)
+[Course overview](../../../README.md)

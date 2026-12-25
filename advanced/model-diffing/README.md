@@ -1,7 +1,7 @@
-# Model interpretability
+# LLM Interpretability
 
-[Start the internship · Nine Colab labs and an independent research project](MODEL_INTERPRETABILITY.md)
+[Start Milestone 1 · From tokens to predictions](milestone-1/README.md)
 
-Follow one question through three milestones. When GPT-2 learns a colour for school buses, what else changes, where does it change and which internal signals affect the answer?
+Follow a GPT-2 prediction through four milestones. Track its internal signals, test what changes the answer and check whether the explanation survives a model change.
 
-For a shorter introduction, [try the one-notebook demonstration](QUICK_START.md).
+[View the four milestones](../../README.md)

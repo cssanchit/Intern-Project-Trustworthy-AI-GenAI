@@ -1,8 +1,14 @@
-# Milestone 3 · Causal tests and independent research
+# Milestone 3 · Which internal changes affect the prediction?
 
-Intervene on the model, challenge your interpretation with new wording and use a fresh copy of one lab to answer your own question.
+Intervene on the model, challenge your interpretation with new wording and test the same claim on a new prompt pair.
 
 Work through the labs at your own pace. Read the example and write your prediction before opening each notebook. Each notebook starts from a clean runtime. Use **Copy to Drive**, select **Runtime → Change runtime type → GPU** and run one cell at a time. Save your answers before moving on. If a runtime resets, rerun that notebook from the beginning.
+
+## From a clue to a test
+
+Changing *school bus* to *school van* is a change to the input. A different prediction could arise through many internal pathways. An activation patch keeps the recipient sentence fixed while replacing a particular internal value. First copy the recipient’s own value back. If that changes the result appreciably, resolve the problem before using the donor.
+
+Write down one prediction that distinguishes your feature hypothesis from a simpler explanation, such as a response to the word *school* regardless of the vehicle.
 
 ## Lab 8 · Causal interventions
 
@@ -24,6 +30,12 @@ In the notebook, start with **Patch the last position**. Use a bus donor and a b
 
 ## Lab 9 · Circuit discovery
 
+Treat the attention head and the MLP as two possible steps in a pathway. First let the MLP respond to the swapped head. Next restore the MLP output from the original boat run. In this earlier demonstration, the difference was 0.463 − 0.104 = 0.359 percentage points. Your selected head and values may differ.
+
+![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](../figures/head-gap.svg)
+
+The gap describes this specific intervention. Test other prompts before claiming the head carries a bus-specific signal.
+
 **Does the response of an MLP explain part of a head intervention?**
 
 Before the attention output projection, heads occupy different slices of the vector. Swap one slice and allow the MLP to respond. Repeat while fixing the MLP to its original recipient output. If the first effect is +3 points and the second +1, the gap is +2. Other routes through the residual stream remain available.
@@ -32,18 +44,18 @@ Before the attention output projection, heads occupy different slices of the vec
 
 **Predict before running.** Will the head with the largest absolute gap keep its sign when the sentence is reworded?
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/499edb2383050127478cde82a8f6833606158bf5/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
 In the notebook, start with **Discover one candidate**. Screen heads on one prompt pair. A zero self-swap checks the implementation. The largest observed gap is a candidate selected on this pair and needs a separate test. Then continue to **Freeze the choice before validation**. Use the same block and head throughout. Change the wording and the object independently. Compare a school van and an unrelated object before assigning any semantic label.
 
 **Your investigation.** Design a held-out study before viewing any further results. Add a second preselected head and test the reverse direction. Save every result, including sign changes. Explain why the gap cannot establish a unique circuit.
 
-**Save before moving on.** A discovery table, a separate validation table, a proposed alternative mechanism and your independent study plan.
+**Save before moving on.** A discovery table, a separate validation table, a proposed alternative mechanism and a prediction for a second model.
 
 ## Milestone checkpoint
 
-Keep discovery and validation results separate. Write one causal claim narrow enough for your data and identify a control that could overturn it. Complete the independent study and present your report before marking this milestone complete.
+Keep discovery and validation results separate. Write one causal claim narrow enough for your data and identify a control that could overturn it. Save the donor, recipient, block, token position, effect and control. In Milestone 4 you’ll ask whether the same explanation holds across models.
 
-[Design, reproduce and present your independent study](../research-project/README.md)
+[Continue to Milestone 4 · Does the explanation survive a model change?](../milestone-4/README.md)
 
-[Course overview](../MODEL_INTERPRETABILITY.md)
+[Course overview](../../../README.md)

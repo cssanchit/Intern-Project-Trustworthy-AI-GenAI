@@ -1,10 +1,44 @@
-# Milestone 1 · Predictions and training
+# Milestone 1 · From tokens to predictions
 
 Compare how training changes familiar and unfamiliar sentences. First follow one token, then compare the full distribution.
 
 Work through the labs at your own pace. Read the example and write your prediction before opening each notebook. Each notebook starts from a clean runtime. Use **Copy to Drive**, select **Runtime → Change runtime type → GPU** and run one cell at a time. Save your answers before moving on. If a runtime resets, rerun that notebook from the beginning.
 
+## Before Lab 1 · Follow one prediction
+
+Read “The local school bus is a shade of …”. What word would you supply? Write down a second plausible answer. A language model assigns a score to each possible next token, so even a word it never selects can become more likely.
+
+| What happens inside GPT-2 | What you can inspect |
+| --- | --- |
+| A tokenizer splits the text into pieces and assigns IDs. A leading space can change the ID. | Compare the tokens for `purple` and ` purple`. |
+| An embedding turns an ID into a vector. Positional information tells the model where the piece occurs. | Read the tensor dimensions as examples × positions × coordinates. |
+| Attention mixes information from the current and earlier positions. An MLP transforms the state at each position. Both write to a running vector called the residual stream. | Inspect the final position. Could an attention weight alone tell you which colour wins? |
+| The output layer maps the final state to scores called logits. Softmax turns them into probabilities that sum to one. | Record the top token and the probability of the specific token you predicted. |
+| Generation adds a selected token and repeats the process. | Compare the first prediction before comparing longer answers that may already have different histories. |
+
+**Try it without code.** Yellow drops from 65% to 55% and purple rises from 10% to 20%. Yellow still wins. The answer looks unchanged, but purple gained 10 percentage points. That hidden change is the first thing you’ll measure.
+
+**Two ways to change a prediction.** Editing a prompt changes the numbers computed for that input, called activations. Training can change the stored weights used for future inputs. Compare the same text before and after training to separate these effects.
+
+**Check what a score can hide.** Imagine 90 ordinary messages and 10 spam messages. A system that calls everything ordinary is 90% accurate and catches no spam. Likewise, a model can look accurate on familiar prompts yet fail on every new wording. Keep separate rows for training examples, new examples and controls.
+
+**Check your vocabulary.** A training example is used to adjust weights. A validation example helps you choose a setting. A test example stays unseen until you freeze your choices. If you change your method after seeing test results, reserve fresh examples for the next test.
+
 ## Lab 1 · Inside GPT-2
+
+**From a score to a choice.** Imagine a tiny model that can only choose five colours. Greedy decoding takes the highest score. Sampling gives each colour a chance to win. Temperature changes those chances without retraining the model. These are invented numbers for practice.
+
+| Next word | T = 0.5 | T = 1 (default) | T = 2 |
+| --- | ---: | ---: | ---: |
+| purple | 73.4% | 50% | 34.8% |
+| yellow | 18.3% | 25% | 24.6% |
+| red | 6.6% | 15% | 19.1% |
+| white | 1.4% | 7% | 13.0% |
+| green | 0.3% | 3% | 8.5% |
+
+![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](../figures/temperature.svg)
+
+At temperature 1, imagine drawing one of 100 tickets. Fifty say purple and 25 say yellow. What happens to the less likely colours when the temperature rises? The notebook repeats the comparison using GPT-2’s full vocabulary.
 
 **Why can the model’s favourite word stay the same while its behaviour changes?**
 
@@ -22,7 +56,9 @@ In the notebook, start with **Token boundaries**. GPT-2 treats the space before 
 
 **Save before moving on.** A three-temperature table and an explanation of why attention alone cannot establish cause.
 
-## Lab 2 · Training dynamics
+## Lab 2 · Create a change you can explain
+
+Use the supplied training loop to create a controlled difference between two copies. Focus on what changes for the familiar sentence and what carries over to new sentences. Change the learning rate once and check whether your interpretation still holds.
 
 **When does learning a sentence start to affect other prompts?**
 
@@ -41,6 +77,10 @@ In the notebook, start with **Read the checkpoints**. Each row in history is a m
 **Save before moving on.** Two training curves, your stopping rule and one example of an unintended change or a null finding.
 
 ## Lab 3 · Behavioural diffing
+
+**Read the evidence at two levels.** A target probability tracks one token. A distribution comparison includes every token. In the five-colour example, suppose the parent gives purple 10% and yellow 65%. The copy gives them 50% and 25%. If the other probabilities stay unchanged, KL from parent to copy is `0.10 × ln(0.10/0.50) + 0.65 × ln(0.65/0.25) ≈ 0.460` nats. Identical distributions give zero.
+
+Entropy measures uncertainty within one distribution. Perplexity measures how surprising the observed next tokens were. Calibration asks how often predictions made with similar confidence were correct. If a model reports 80% confidence on 100 examples, about 80 correct answers would be consistent with that confidence. A small sample leaves considerable uncertainty.
 
 **Did GPT-2 learn the vehicle, the word school, or the wording around them?**
 
@@ -64,4 +104,4 @@ Explain why training performance and transfer can disagree. Save your matched pr
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 
-[Course overview](../MODEL_INTERPRETABILITY.md)
+[Course overview](../../../README.md)

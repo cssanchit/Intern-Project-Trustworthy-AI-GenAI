@@ -1,42 +1,34 @@
-# GenAI Basics
+# LLM Interpretability
 
-A spam filter can score 90% accuracy and miss every spam message. Start by working out why, then follow a sentence from tokenization to a prediction you can test.
+A school paints its buses purple. You teach that fact to a copy of GPT-2. Now finish these sentences.
 
-[**Start the step-by-step guide →**](ASSIGNMENTS.md)
+> The local **school bus** is a shade of …  
+> The local **fishing boat** is a shade of …
 
-**Explore at your own pace.** Each module starts with an example, gives you something to try and helps you interpret the result. The short Python examples run locally or in Colab. The workshop notebooks let you go further. Exercises and quizzes are optional, with nothing to submit.
+Will the model become more likely to say *purple* for the boat too? Write down your prediction and a reason. Your goal is to explain what changes inside the model and test whether your explanation holds up.
 
-For ideas on what to try, see [one question per module](EXPLORATION.md).
+**[Start Milestone 1 · How does an LLM make a prediction?](advanced/model-diffing/milestone-1/README.md)**
 
-- **Colab** — For each notebook, select **File → Save a copy in Drive** and work only in your copy. Leave the original unchanged.
-- **Confidentiality** — Keep your Drive copies **Restricted**. Do not publish restricted materials, private data, safety outputs or credentials.
+## One project, four milestones
 
-## What you’ll learn
+Work at your own pace. Follow the milestones in order. Each GitHub lesson explains a concept before you test it in Colab. Keep one set of notes throughout the project.
 
-1. **ML foundations** — Compare two classifiers and decide when accuracy can be misleading.
-2. **Tokens, embeddings and attention** — Change a sentence and inspect its tokens, vectors and attention patterns.
-3. **Generation and retrieval** — Train a small language model, compare samples and check whether a search finds the evidence you need.
-4. **BERT and classification** — Trace a sentence through BERT and interpret the output shape.
-5. **Fine-tuning and LoRA** — Check which weights change and compare performance on held-out examples.
-6. **LLM safety** — Evaluate model behaviour in a supervised exercise that requires approval.
-7. **Explainability** — Edit one word and see how the prediction and its explanation change.
+| Milestone | Question | Evidence to bring forward |
+| --- | --- | --- |
+| [1 · LLM foundations](advanced/model-diffing/milestone-1/README.md) | What changed in the prediction? | A comparison of training examples, new prompts and controls from Labs 1–3 |
+| [2 · Internal representations](advanced/model-diffing/milestone-2/README.md) | Where does the change appear? | A layer plot, a probe control and a feature hypothesis from Labs 4–7 |
+| [3 · Causal tests](advanced/model-diffing/milestone-3/README.md) | Does the signal influence the answer? | A controlled intervention and a test on new wording from Labs 8–9 |
+| [4 · Testing an explanation across models](advanced/model-diffing/milestone-4/README.md) | Does your explanation survive a change in how the model learned? | A comparison of the parent, dense update and LoRA models from Labs 10–11, followed by a sentiment study |
 
-Only Module 6 requires approval. If you’d like to explore it after Module 5, use the access form in the guide. You can go straight to Module 7 at any time.
+## How to work
 
-## Optional public safety project
+You need basic Python, percentages, a Google account and a Colab GPU session. The first milestone introduces tokens, attention and next-token prediction. No separate introductory course or personal GPU is required.
 
-[**Evaluating Multilingual Jailbreak Detection in LLMs**](independent-projects/multilingual-jailbreak-detection/README.md)
+1. Read the explanation and write down what would change your mind.
+2. Open the linked lab, choose **Copy to Drive**, keep your copy restricted and select **Runtime → Change runtime type → GPU**.
+3. Run the cells in order. Complete the investigation and record the evidence in your own words. Each lab rebuilds its inputs. If the session resets, rerun that lab from the top.
+4. At each checkpoint, state what the data support, what remains uncertain and which comparison you will make next.
 
-You can explore this project independently of Module 6. It uses public data and requires no access request.
+Fine-tuning creates a controlled change for you to investigate. Your final result is an explanation supported by measurements, a counterexample or limitation, and a reproducible comparison on a new task.
 
-Build a Python tool to check whether a safety detector flags the same jailbreak attempt in English, Hindi, Roman Hindi and Hinglish. Show where its decisions differ, even when overall detection rates match.
-
-For a computer vision project, see [Trustworthy AI for Face Verification](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-Face-Verification).
-
-<a name="what-changes-inside-a-model-after-fine-tuning"></a>
-
-## Advanced GenAI · Model Interpretability
-
-After Module 7, explore how a model learns that a school paints its buses purple. Test whether it also suggests purple for a fishing boat. Follow the same example through predictions, internal patterns and controlled experiments with GPT-2 in Colab. Complete nine Colab labs over three milestones, then design and present an independent study.
-
-[**Start the three milestones →**](advanced/model-diffing/MODEL_INTERPRETABILITY.md)
+Use public or invented text only. Keep credentials and private data out of notebooks. If Colab cannot allocate a GPU, complete the prediction exercises and resume the code when a GPU is available.
