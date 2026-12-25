@@ -140,7 +140,9 @@ In our local CPU run, *Original* and *Self patch* both gave *purple* 21.18%. *Bu
 - **MLP fixed** repeats the swap with the block’s original boat MLP output restored at *of*.
 - **Gap** equals Swap minus MLP fixed. In our CPU run, head 5 at block 7 gave 0.463 − 0.104 = +0.359 points.
 
-The fifth cell tests the same head with *city bus*. A similar gap makes this route worth investigating on more examples. To test whether *bus* matters, replace the donor key `city_bus` with `school_van` in that cell and adjust its printed label. Keep the boat prompt and chosen head fixed. These results appear only in the notebook.
+The fifth cell keeps head 5 fixed across four sentence patterns. Read down the first column. In our CPU run, school van (+0.384 points) and garden gate (+0.465) both exceeded school bus (+0.359). Read across the bus row. Even the two prompts ending in *a shade of* gave different gaps.
+
+The last two rows use van sentences as the recipients. Check whether the bus-to-van gap keeps its sign across the three colour prompts. A consistent difference between two words is weaker evidence than a response unique to buses. The location prompt starts with very little probability on *purple*, so interpret small changes cautiously. This table uses its own fixed prompts and stays in the notebook.
 
 ### Section 7 · Compare the methods
 

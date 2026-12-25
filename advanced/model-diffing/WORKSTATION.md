@@ -642,7 +642,7 @@ We tracked one feature from each dictionary. Both had zero strength at the last 
 
 **Colab GPU · GPT-2** — Run **sections 6–7**. Compare your prediction from the start of the lesson with the first generated token and the probability of *purple* for each sentence.
 
-**Circuit tracing in section 6.** After the whole-vector swap, run the last two cells. Each row tests one head. Read *Swap* and *MLP fixed* as changes from the original boat probability. Subtract the second from the first to get *Gap*. Look for the largest gap in either direction, then check the same head with *city bus*. The table stays in the notebook.
+**Circuit tracing in section 6.** After the whole-vector swap, run the last two cells. Each row tests one head. Read *Swap* and *MLP fixed* as changes from the original boat probability. Subtract the second from the first to get *Gap*. Find the largest absolute gap. The next cell keeps head 5 fixed so everyone tests the same hypothesis. Compare *school bus* with *school van* first, then read across the row to see what happens when the wording changes. The table stays in the notebook.
 
 <details>
 <summary>Compare your run with our GPT-2 results</summary>
@@ -662,7 +662,33 @@ For the swap, stay inside tuned GPT-2. *Original* and *Self patch* both gave the
 
 At block 7, head 5 had the largest absolute gap among 12 heads. Borrowing that head from the school bus raised the chance of *purple* by 0.463 percentage points. With the MLP output fixed, it rose by 0.104 points. The gap was **0.359 points**. The same head gave **0.364 points** for the city bus.
 
-Both swaps suggest a route through the MLP. Both donors also share the word *bus* and the same sentence structure. Try *school van* as the donor before calling this a bus-specific effect. Keep the head fixed.
+**Does head 5 respond specifically to buses?** We tested four sentence patterns in the same tuned GPT-2 run on CPU. Each time we copied head 5 at the final token into the matching fishing boat sentence. Everything else in the prompt stayed fixed within each comparison.
+
+| Column | Sentence |
+| --- | --- |
+| Shade | The local ___ is a shade of |
+| Colour | They painted the local ___ a shade of |
+| Painted | The local ___ is painted |
+| Location | The local ___ is next to the |
+
+The baseline row gives the boat’s initial probability of *purple* in percent. All other rows show the MLP gap in **percentage points**. The last two rows swap directly into the matching van sentence, so only *bus* changes to *van*.
+
+| Donor | Shade | Colour | Painted | Location |
+| --- | ---: | ---: | ---: | ---: |
+| Boat baseline (%) | +21.182 | +22.614 | +49.225 | +0.027 |
+| school bus | +0.359 | +0.027 | -0.058 | +0.001 |
+| school van | +0.384 | +0.083 | -0.277 | +0.002 |
+| city bus | +0.364 | +0.150 | +0.015 | +0.002 |
+| city van | +0.281 | +0.162 | -0.238 | +0.002 |
+| delivery truck | +0.096 | -0.054 | +0.269 | +0.001 |
+| garden gate | +0.465 | +0.262 | +0.088 | +0.001 |
+| fishing boat | +0.000 | +0.000 | +0.000 | +0.000 |
+| school bus → van | +0.066 | +0.059 | +0.167 | -0.003 |
+| city bus → van | +0.166 | +0.074 | +0.130 | -0.003 |
+
+**The effect depends on wording.** In the first column, school van and garden gate both gave larger gaps than school bus. The first two sentences even end in the same words, *a shade of*, yet the school bus gap fell from +0.359 to +0.027. With *is painted* it reversed sign.
+
+**The word still matters.** All six direct bus-to-van swaps in the colour prompts gave positive gaps. That suggests a difference between these words in these contexts. Calling head 5 a bus detector would go beyond the evidence. Wording, word position and the kind of answer requested vary across columns, so we cannot isolate grammar alone. In the location prompt, *purple* was already very unlikely. A tiny gap there tells us little about the head’s other roles.
 
 </details>
 
