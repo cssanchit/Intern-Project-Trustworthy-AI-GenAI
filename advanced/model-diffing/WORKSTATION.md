@@ -17,11 +17,13 @@ You’d expect *purple* to become more likely for the bus. Before you run the ex
 
 To start, you only need percentages and the idea of next-word prediction.
 
+Keep one prediction in mind as you work. If the model learned something specific about buses, *purple* should gain more on bus prompts than on similar prompts about other objects. First measure that gain, then look for an internal clue, then change the clue and see if the prediction moves. The short exercises use invented numbers. Colab tests the idea on GPT-2. The optional local Qwen experiment uses different prompts.
+
 <a name="milestone-1--what-changed-in-the-predictions"></a>
 
 ## Milestone 1 · Read the predictions behind an answer
 
-Start with the school bus. Imagine the trained model can choose from five colours. We’ll use made-up numbers in the short Python exercises so you can check every step by hand. The GPT-2 experiment uses the model’s own scores.
+Start with the school bus. Imagine the trained model can choose from five colours.
 
 The text so far, “The local school bus is a shade of”, is the **prefix**. The model gives every possible next **token** (a piece of text) a raw score called a **logit**. [Softmax](https://en.wikipedia.org/wiki/Softmax_function) turns these scores into probabilities that add up to 100%. This list is the **probability distribution**.
 
@@ -40,6 +42,8 @@ In this five-word example, each word is one token. **Greedy decoding** picks the
 
 Before softmax, we divide every logit by the same positive number `T`. Dividing by 0.5 doubles the gaps between scores. Dividing by 2 halves them. The ranking stays the same, so greedy decoding still picks *purple*.
 
+You can check the first column without knowing the logits. Halving the temperature squares each original probability, then divides by the sum of all five squares. For *purple*, `0.50² / (0.50² + 0.25² + 0.15² + 0.07² + 0.03²) ≈ 0.734`. The original 2-to-1 odds over *yellow* become 4-to-1. The model has learned nothing new during this step.
+
 - The **logit margin** is the gap between the two highest *raw* scores, before scaling. At `T = 1`, *purple* is twice as likely as *yellow*, so the raw gap is the [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) of 2, about 0.69. It stays fixed across the three runs.
 - **[Entropy](https://en.wikipedia.org/wiki/Entropy_%28information_theory%29)** measures how uncertain the draw is across *all* words. It’s zero if one word is certain and highest when all words are equally likely. We measure this average surprise in *nats* because we use natural logarithms.
 
@@ -49,6 +53,8 @@ You can also limit which words enter the draw. Try these filters separately at `
 - **[Top-p](https://en.wikipedia.org/wiki/Top-p_sampling)** keeps the shortest list whose probabilities add up to at least `p`, starting with the most likely token. With `p = 0.75`, *purple* and *yellow* reach 75%. Draw from those 75 tickets. Now *purple* has a `50/75` chance, about 67%.
 
 So far we’ve changed how we draw a colour. Now keep `T = 1` with no filters and change the model. Compare the original (the **parent**) with its copy after [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29), a round of extra training. This comparison is **model diffing**.
+
+During training the model gets a smaller **loss** when it assigns more probability to the example’s next token. The optimizer adjusts the trainable weights to reduce that loss. A high score on a sentence seen during training shows the update worked on that sentence. To check **generalisation**, save some new sentences for later.
 
 Compare each vehicle before and after training. **Bus after** repeats the five probabilities at `T = 1` above.
 
@@ -63,6 +69,8 @@ Compare each vehicle before and after training. **Bus after** repeats the five p
 For the bus, *purple* gains **40 percentage points** and becomes the top choice. For the boat, it gains **10 points**. Reading only the boat’s top answer, *yellow*, would hide that change.
 
 **[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** compares all five probabilities for one prompt. Imagine drawing colours from the parent. KL measures how much more surprising those draws are to the tuned copy on average. The parent often picks *yellow*, so its drop from 65% to 25% matters more than its drop to 55% for the boat. Identical lists give zero. A larger KL means more disagreement.
+
+Read the code’s `a × log(a / b)` one colour at a time. Here `a` is the parent probability and `b` is the tuned probability. A ratio of 1 contributes zero. For the bus, *yellow* contributes about +0.621 and *purple* contributes −0.161. The other three stay unchanged. Adding the five terms gives **0.460 nats**. Individual terms can be negative even though the total cannot.
 
 Reversing the comparison can change KL. **[Jensen–Shannon divergence](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence)** (JS) gives both models equal weight. Average their probabilities colour by colour. For *purple* on the bus prompt, the midpoint is `(10% + 50%) / 2 = 30%`. Calculate KL from each model to this shared list, then average the two scores.
 
@@ -305,9 +313,11 @@ A **[logit lens](https://arxiv.org/abs/2303.08112)** shows what the model would 
 
 Compare two matching tables of weights (**matrices**). Subtract the parent from the tuned model entry by entry. To measure the update’s length, square the differences, add them and take the square root. For changes of 3 and 4, this **norm** is `√(3² + 4²) = 5`. If the original weights have length 100, the **relative weight change** is `5/100 = 5%`.
 
-In our GPT-2 run, we trained only block 7. Its weights changed by **1.10%** relative to their original length. We’ll read the activations leaving that block.
+In our GPT-2 run, we trained only block 7. Its weights changed by **1.10%** relative to their original length. Block numbering starts at zero, so this is the eighth block. Its output gives us a place to look for the effect of the update. Later blocks can produce different activations even with unchanged weights because they receive different inputs.
 
-The local toolkit also looks for patterns *within* a weight update. Imagine two rows, [1, 2] and [2, 4]. Both point in the same direction, so one direction describes the whole update. **[Singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition)** (SVD) breaks a matrix into patterns like this and ranks them by strength. Reading the strongest directions through the output layer suggests words to check.
+A large update might repeat the same pattern many times. Imagine an update with rows [1, 2] and [2, 4]. The second row is twice the first, so one independent row describes both. Its [rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) is 1. Doubling every entry doubles the norm and leaves the rank at 1. Changing the last entry from 4 to 5 makes the rows independent and raises the rank to 2.
+
+The local toolkit uses [singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition) (SVD) to find the input directions a matrix stretches most and where they point after the transformation. Each **singular value** gives the stretch for one such direction. The number of nonzero singular values gives the rank. A few large values suggest that a few directions capture most of the update. Reading them through the output layer gives candidate words to test.
 
 ### Interpret the activations
 
@@ -318,7 +328,42 @@ Return to the 100 tickets from Milestone 1. For this exercise, represent each se
 | School bus | [10, 1] | [50, 1] | [40, 0] |
 | Fishing boat | [10, −1] | [20, −1] | [10, 0] |
 
-**Look at the spread.** In our two changes, [40, 0] and [10, 0], only the first coordinate varies. [Principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA) finds the directions that capture the most variation across examples. Each dot in the Milestone 3 plot represents one token’s change. Two dots can look close on the plot and still differ in directions we left out.
+**Find the direction that varies most.** The average change is [25, 0]. Subtract it from each row to get [15, 0] and [−15, 0]. This is **centering**. Both sentences gained purple tickets, yet the boat now has a negative first coordinate because it gained fewer than average.
+
+[Principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA) looks for the line along which these centered points spread out most. To measure a point’s position along a unit arrow, multiply matching coordinates and add them. This is a **projection** onto that direction. Along [1, 0] the positions are +15 and −15. Along [0, 1] both are zero.
+
+The **variance** along the first arrow is the average squared distance from the mean, `(15² + (−15)²) / 2 = 225`. Along the second it is zero. A [covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix) puts these variances on its diagonal. The other entries measure how coordinates vary together. Here they are zero because the second coordinate never moves.
+
+| Covariance | First coordinate | Second coordinate |
+| --- | ---: | ---: |
+| First coordinate | 225 | 0 |
+| Second coordinate | 0 | 0 |
+
+Multiply each row by [1, 0] entry by entry and add within each row. The first row gives `225 × 1 + 0 × 0 = 225`, the second gives 0. Together they give [225, 0]. The output is the original arrow multiplied by 225. That is the idea behind `Av = λv`. The nonzero arrow `v` is an [eigenvector](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of matrix `A`, and the multiplier `λ` is its **eigenvalue**. For a covariance matrix, the eigenvector gives a direction and its eigenvalue gives the variance along it.
+
+Here the first direction captures `225 / (225 + 0) = 100%` of the variation. With just two different points, a single line always fits. In Milestone 3, each dot represents a real token’s change projected onto two directions. Dots that look close can still differ in the dimensions we left out.
+
+<details>
+<summary>Try it in Colab · Check the rank and rotate the PCA direction</summary>
+
+Run this in a blank Colab cell. Then change the second row to [10, 30]. Predict whether the two coordinates will rise together or move in opposite directions. In the code, `.T` swaps rows and columns and `@` multiplies matrices. Dividing by the number of rows matches our hand calculation.
+
+```python
+import numpy as np
+
+changes = np.array([[40, 0], [10, 0]], dtype=float)
+centered = changes - changes.mean(axis=0)
+cov = centered.T @ centered / len(changes)  # Average products over the two rows
+values, directions = np.linalg.eigh(cov)  # Smallest eigenvalue first
+print("Centered rank", np.linalg.matrix_rank(centered))
+print("Variances", values)
+print("Leading direction", directions[:, -1])
+print("Positions", centered @ directions[:, -1])
+```
+
+Expect rank 1 and variances 0 and 225. After the edit, the leading variance becomes 450. As one coordinate rises the other falls, so the line tilts. The centered rank stays 1. The arrow can point either way along the same line, so both position signs may flip together.
+
+</details>
 
 **Look for overlap.** Imagine a model stores three clues using two coordinates. In this separate sketch, one *purple* signal reaches the same point as 0.7 of the *school* arrow plus 0.7 of the *bus* arrow. The vector alone leaves both explanations open.
 
@@ -446,11 +491,13 @@ The probe can tell *bus* from *boat*. We still need to find out whether the mode
 
 Keep the fishing boat prompt fixed. First copy its own values back into place. This **[negative control](https://en.wikipedia.org/wiki/Scientific_control)** should leave the prediction unchanged. Then copy a value from the school bus prompt and run the rest of the model. This is **[activation patching](https://arxiv.org/abs/2309.16042)**. Compare the chance of *purple* before and after the swap.
 
-In the short Python exercise you’ll swap one number at a time. In GPT-2 you’ll swap the whole vector at the last token, *of*. That swap can’t isolate a single feature. To see how well the individual features capture what changed, first check how accurately they rebuild the activation difference.
+In the short Python exercise you’ll swap one number at a time. In GPT-2 you’ll swap the whole vector at the last token, *of*. That swap can’t isolate a single feature. Keep two measurements separate. Reconstruction error tells you how much information the features preserve. A change in the probability of *purple* tells you how a particular intervention affected the model’s prediction.
 
-A **circuit** is a group of model components that work together to produce a behaviour. Imagine an **attention head** carrying information about *bus* to the final word *of*. A small network in the same block, called the **MLP**, could use that information to raise the score for *purple*.
+A **circuit** is a group of model components that work together to produce a behaviour. Imagine an **attention head** carrying information about *bus* to the final word *of*. The head mixes information from earlier positions and the current one. A **multilayer perceptron (MLP)** then processes each position separately. It combines the numbers there, applies a nonlinear function so its response can depend on which signals occur together, and writes an update back to the residual stream.
 
 **Trace one possible route.** Keep the fishing boat sentence fixed. At *of*, copy just one head’s output from the bus run. Let the MLP respond normally. Then repeat the same swap, this time putting back the MLP’s original boat output. The head’s contribution still travels through the residual stream. The difference between the two predictions tells you how much the MLP’s response mattered for that swap.
+
+For example, if the swap raises the probability by 0.46 percentage points and fixing the MLP leaves a rise of 0.10, the **gap** is `0.46 − 0.10 = +0.36` points. A negative gap means the normal MLP response reduced the probability relative to the fixed run. Picking the largest absolute gap among 12 heads gives a hypothesis. Test that same head on new sentences before naming its role.
 
 ### Measure reconstruction on unseen passages
 
@@ -465,6 +512,8 @@ In a local run of the GPT-2 notebook, the two PCA directions captured 27.5% of t
 | PCA | 0.231 | 23% less |
 | Crosscoder | −51.392 | About 52 times as much |
 | Diff-SAE | 0.444 | 44% less |
+
+Read the crosscoder score backwards. Its error was `1 − (−51.392) = 52.392` times the baseline error. FVE has no lower bound. A small baseline error can make the ratio large. Check the errors before judging the method from two passages.
 
 Diff-SAE did best on these passages. The crosscoder has to subtract two estimates. If two values are 100 and 103, estimates of 101 and 102 look close but give a difference of 1 instead of 3. Small errors can overwhelm a small difference.
 
@@ -685,6 +734,8 @@ The baseline row gives the boat’s initial probability of *purple* in percent. 
 | fishing boat | +0.000 | +0.000 | +0.000 | +0.000 |
 | school bus → van | +0.066 | +0.059 | +0.167 | -0.003 |
 | city bus → van | +0.166 | +0.074 | +0.130 | -0.003 |
+
+A separate Colab T4 run agreed in sign on all 36 displayed gaps, including the zero self-checks. The largest difference from the CPU values was 0.004 percentage points. This checks reproducibility on another device. To learn how widely the pattern holds, test more prompts.
 
 **The effect depends on wording.** In the first column, school van and garden gate both gave larger gaps than school bus. The first two sentences even end in the same words, *a shade of*, yet the school bus gap fell from +0.359 to +0.027. With *is painted* it reversed sign.
 

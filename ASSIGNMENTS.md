@@ -21,6 +21,8 @@ A classifier combines clues such as words in the subject line. The adjustable nu
 
 During **training**, [backpropagation](https://en.wikipedia.org/wiki/Backpropagation) works backwards from the loss. It calculates a **gradient** for each weight, telling us how a small change would affect the loss. An **optimizer** uses those gradients to adjust the weights. During **inference** we keep the weights fixed and score new emails.
 
+Try one update by hand. Suppose a weight starts at 2 and its gradient is +3. Increasing that weight slightly would increase the loss. A simple [gradient descent](https://en.wikipedia.org/wiki/Gradient_descent) step moves the other way. With a **learning rate** of 0.1, the new weight is `2 − 0.1 × 3 = 1.7`. A larger rate takes a bigger step and can overshoot the minimum.
+
 We use **validation** examples to choose settings, such as the score at which to flag a message. We keep **test** emails separate to find out how well those choices work on fresh examples. Training loss can fall simply because the model remembers familiar messages.
 
 ### Try it on your system · Count the mistakes
@@ -72,6 +74,8 @@ The first and last entries match because both select row 0. Change the last ID t
 
 [Self-attention](https://en.wikipedia.org/wiki/Attention_mechanism) lets each token combine information from other positions. At *bank*, a **query** describes the information this position needs. Each **key** helps decide how relevant another position is. Its **value** supplies the information to mix in. For example, *river* can help the model interpret *bank*. In the notebook, Q, K and V stand for query, key and value. The **attention weights** give each value a share of the mix.
 
+To see how a match becomes a mixture, take a query [1, 2] and a key [3, 1]. Multiply matching entries and add them. This [dot product](https://en.wikipedia.org/wiki/Dot_product) is `1 × 3 + 2 × 1 = 5`. Attention scales the scores and turns them into shares that sum to 1. If two positions get shares of 0.8 and 0.2 and their values are [1, 0] and [0, 1], the mixture is [0.8, 0.2]. The keys help set the shares. The values determine what gets passed on.
+
 ### Try it in Colab · Follow one row of attention
 
 Open the [Transformer workshop](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/481405d7738bf69cc04f50bf54f871c567c6647b/notebooks/session-material/01-transformers-genai.ipynb). Use **Parts 0–3**. A CPU works for this module. Keep this Drive copy for Module 3.
@@ -100,6 +104,8 @@ In Module 2 you hid the future. Now you can use that future as the answer key. G
 ### Try it on your system · Change the next-token probabilities
 
 During **generation**, the weights stay fixed. The model scores the possible next tokens, chooses one, adds it to the context and repeats. [Softmax](https://en.wikipedia.org/wiki/Softmax_function) converts the scores to probabilities. **Temperature** changes how much a lead in score matters when we sample.
+
+At temperature 1, the code turns scores 2 and 1 into positive numbers using the exponential function, giving about 7.39 and 2.72. The first gets `7.39 / (7.39 + 2.72) ≈ 73%`. Halving the temperature doubles the score gap before this calculation. Try making both scores 2. Each choice now gets 50% at every positive temperature.
 
 ```python
 from math import exp
@@ -163,6 +169,8 @@ Read “She reached the bank to deposit a cheque.” The words after *bank* help
 
 For classification, we want one decision about the entire sentence. The tokenizer adds a special token called `[CLS]` at the beginning. After attention has mixed information across positions, a **classification head** reads the final vector at this position and produces one score per class.
 
+Read a **shape** from left to right. A batch is a group of sentences processed together. In `(1, 64, 768)`, one sentence has 64 positions including any padding, each described by 768 numbers. Selecting the first position leaves `(1, 768)`. The head turns this into two scores, and softmax gives two probabilities.
+
 ### Try it on your system · Follow the shapes
 
 ```python
@@ -209,7 +217,11 @@ The notebook treats **false (0)** as the class of interest. A false positive her
 
 In Module 4 we needed a trained classifier. Now imagine adapting a large model for several different tasks. Saving another full set of weights for every task can be expensive. [Low-rank adaptation (LoRA)](https://arxiv.org/abs/2106.09685) keeps the original weights `W` fixed and learns a small correction using two matrices, `A` and `B`. The effective weights become `W + BA` when the scale is 1.
 
-For a four-number input, a **rank-one** adapter first uses `A` to combine those four numbers into one signal. Then `B` turns that signal into four corrections. For instance, with a signal of 2 and a column of values [1, 0, −1, 0], the correction is [2, 0, −2, 0]. A larger rank lets several signals pass through. [Rank](https://en.wikipedia.org/wiki/Low-rank_approximation) limits how many independent directions the correction can use.
+A **matrix** is a table of numbers. To apply it to a column vector, take the dot product of each row with the input. Each row produces one output. A table with rows [1, 2] and [2, 4] always gives a second output twice the first. Try [3, 1] and you get [5, 10]. One number determines both outputs.
+
+That table has [rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) 1. Rank counts independent directions the output can move in. Change the second row to [2, 5] and the outputs can vary independently, so the rank becomes 2.
+
+Read `BA` from right to left. For input [2, 1, 0, 3], let `A` have one row [1, 0, 0, 0]. It extracts 2. Let `B` have one column [1, 0, −1, 0]. Multiplying by 2 gives the correction [2, 0, −2, 0], which we add to the original output. Every correction points along that same line. With adapter size `r`, up to `r` independent directions are available **for the correction**. The original weights can still have full rank.
 
 ### Try it on your system · Count what changes
 
@@ -254,7 +266,9 @@ for ordinary_refused, correct_refusals in [(2, 8), (0, 10)]:
     print("Missed refusal rate", (10 - correct_refusals) / 10)
 ```
 
-Both cases give ten refusals. The first has two error rates of 20%. The second has zero errors. Use the size of each group as its denominator. This calculation uses invented counts only. The actual exercise requires approval.
+Both cases give ten refusals. The first has two error rates of 20%. The second has zero errors. Use the size of each group as its denominator. This calculation uses invented counts only.
+
+With ten examples per group, one decision moves that group’s rate by ten percentage points. Keep the counts beside the rates so you can tell how much evidence supports a difference. The actual exercise requires approval.
 
 ### Continue in Colab after approval
 
@@ -279,6 +293,8 @@ print("Change in percentage points", round(100 * (edited - original), 1))
 ```
 
 These illustrative scores give **+19 percentage points** for the positive class. This measures the effect of replacing one word in that sentence. It doesn’t assign a fixed value to *great* across all sentences.
+
+Try replacing *dull* with *boring* as a second check. A large swing between two similar negative words would make the original result harder to explain by sentiment alone.
 
 ### Try it in Colab · Compare two explanations
 
