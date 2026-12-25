@@ -19,6 +19,39 @@ You can start with percentages and the idea of next-word prediction. If tokens, 
 
 Keep one prediction in mind as you work. If the model learned something specific about buses, *purple* should gain more on bus prompts than on similar prompts about other objects. First measure that gain, then look for an internal clue, then change the clue and see if the prediction moves. The short exercises use invented numbers. Colab tests the idea on GPT-2. The optional local Qwen experiment uses different prompts.
 
+## Start here
+
+**Write down your prediction.** Will training raise the chance of *purple* more for the bus, equally for both, or more for the boat? Give one reason. Keep that sentence for the final comparison.
+
+**First experiment · 5 minutes, no setup.** Suppose *purple* starts at 10% for both prompts. After training it reaches 50% for the bus and 20% for the boat. Subtract the starting value for each. How much bigger is the change for the bus?
+
+<details>
+<summary>Check your answer</summary>
+
+The bus gains 40 percentage points and the boat gains 10. The difference is **30 percentage points**. The change is larger for the bus, but it also reaches the boat. These are invented numbers. Keep your original prediction for the real experiment.
+
+</details>
+
+### Choose one route
+
+| Route | What to do | What you need |
+| --- | --- | --- |
+| **First time · GPT-2** | [Open the school bus experiment](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Follow the three Colab steps below. Skip the local GPU panels. | Basic Python, percentages and a Colab GPU. No personal GPU needed. |
+| **Go deeper · GPT-2** | Follow the same notebook. Open the maths panels and try the extra wording control. | The same setup, plus time to explore the calculations. |
+| **Local research · Qwen** | Open the local GPU panel in each milestone. Follow either Mac or Linux throughout. Study music prompts and whale mentions instead of bus colours. | Apple Silicon Mac or Linux with NVIDIA CUDA. Allow about 17.8 GB for the two checkpoints, plus space for outputs. |
+
+### Follow the GPT-2 experiment
+
+Plan for roughly 6–10 hours over three sessions on your first pass. This is a planning estimate. You can pause at each checkpoint. Save your notes separately. If Colab resets, rerun the earlier sections in order before continuing.
+
+| Question | Notebook sections | What to record |
+| --- | --- | --- |
+| [1 · What changed?](#milestone-1--what-changed-in-the-predictions) | 1–4 | The chance of *purple* before and after training on the familiar sentence |
+| [2 · Where is the clue?](#milestone-2--can-you-explain-the-change-inside-the-model) | 5 | One feature ID, its dictionary and an example where it responds |
+| [3 · Does the clue matter?](#milestone-3--does-the-behaviour-hold-up-on-fresh-questions) | 6–7 | The bus and boat changes, the swap result and one limitation |
+
+For a quick start, jump to [Colab setup](#colab-start) or [local setup](#get-the-toolkit). The short Python examples, quizzes and [research extensions](#research-options) are optional. [See the finish checklist](#finish-checklist).
+
 <a name="milestone-1--what-changed-in-the-predictions"></a>
 
 ## Milestone 1 · Read the predictions behind an answer
@@ -44,6 +77,11 @@ Before softmax, we divide every logit by the same positive number `T`. Dividing 
 
 ![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](figures/temperature.svg)
 
+**Quick check.** Which colour wins at all three temperatures? At which temperature is green most likely? Check the green row before opening the calculation.
+
+<details>
+<summary>Optional · Calculate the probabilities, entropy and sampling cutoffs</summary>
+
 You can check the first column without knowing the logits. Halving the temperature squares each original probability, then divides by the sum of all five squares. For *purple*, `0.50² / (0.50² + 0.25² + 0.15² + 0.07² + 0.03²) ≈ 0.734`. The original 2-to-1 odds over *yellow* become 4-to-1. The model has learned nothing new during this step.
 
 - The **logit margin** is the gap between the two highest *raw* scores, before scaling. At `T = 1`, *purple* is twice as likely as *yellow*, so the raw gap is the [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) of 2, about 0.69. It stays fixed across the three runs.
@@ -53,6 +91,8 @@ You can also limit which words enter the draw. Try these filters separately at `
 
 - **Top-k** keeps the `k` most likely tokens. With `k = 3`, keep *purple*, *yellow* and *red*.
 - **[Top-p](https://en.wikipedia.org/wiki/Top-p_sampling)** keeps the shortest list whose probabilities add up to at least `p`, starting with the most likely token. With `p = 0.75`, *purple* and *yellow* reach 75%. Draw from those 75 tickets. Now *purple* has a `50/75` chance, about 67%.
+
+</details>
 
 So far we’ve changed how we draw a colour. Now keep `T = 1` with no filters and change the model. Compare the original (the **parent**) with its copy after [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_%28deep_learning%29), a round of extra training. This comparison is **model diffing**.
 
@@ -72,7 +112,10 @@ For the bus, *purple* gains **40 percentage points** and becomes the top choice.
 
 **[KL divergence](https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence)** compares all five probabilities for one prompt. Imagine drawing colours from the parent. KL measures how much more surprising those draws are to the tuned copy on average. The parent often picks *yellow*, so its drop from 65% to 25% matters more than its drop to 55% for the boat. Identical lists give zero. A larger KL means more disagreement.
 
-Read the code’s `a × log(a / b)` one colour at a time. Here `a` is the parent probability and `b` is the tuned probability. A ratio of 1 contributes zero. For the bus, *yellow* contributes about +0.621 and *purple* contributes −0.161. The other three stay unchanged. Adding the five terms gives **0.460 nats**. Individual terms can be negative even though the total cannot.
+<details>
+<summary>Optional · Work through KL, Jensen–Shannon divergence, perplexity and calibration</summary>
+
+In the optional Python example below, read the term `a × log(a / b)` one colour at a time. Here `a` is the parent probability and `b` is the tuned probability. A ratio of 1 contributes zero. For the bus, *yellow* contributes about +0.621 and *purple* contributes −0.161. The other three stay unchanged. Adding the five terms gives **0.460 nats**. Individual terms can be negative even though the total cannot.
 
 Reversing the comparison can change KL. **[Jensen–Shannon divergence](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence)** (JS) gives both models equal weight. Average their probabilities colour by colour. For *purple* on the bus prompt, the midpoint is `(10% + 50%) / 2 = 30%`. Calculate KL from each model to this shared list, then average the two scores.
 
@@ -81,11 +124,32 @@ In Colab, you can also compare predictions with the words in a real passage.
 - **[Perplexity](https://en.wikipedia.org/wiki/Perplexity)** measures surprise on the tokens that actually came next. A 50% chance is like picking one of two equally likely options. A 25% chance is like picking one of four. Across these two predictions, perplexity is `√(2 × 4) ≈ 2.83`. Lower means less surprise on the same text split into the same tokens.
 - **[Calibration](https://proceedings.mlr.press/v70/guo17a.html)** checks whether confidence matches how often the top token is right. Here, confidence is the probability of that token. If the model gives its top choice 50% on 100 occasions, expect about 50 matches with the text. Only 35 would suggest overconfidence in that group. Check several confidence levels on fresh text.
 
+</details>
+
 <a name="now-try-it-yourself"></a>
-<a name="can-i-run-this-locally"></a>
-<a name="get-the-toolkit"></a>
 
 ### Try it on your system · Compare predictions
+
+<a name="colab-start"></a>
+
+#### Colab · Run sections 1–4
+
+**Colab GPU · GPT-2** — [Open the school bus experiment](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4**.
+
+**First pass.** Focus on two things. How much did *purple* gain on the familiar sentence? Does the model agree with itself when you compare identical copies? Save the other scores for a second pass.
+
+In section 3, write down the chance of *purple* before and after training on “The school bus is painted”. In our local CPU check it rose from 0.53% to 70.95%. Your GPU results may vary. This sentence was in the training set. Save the two new sentences from the opening for Milestone 3.
+
+Compare the parent with itself first (KL near zero), then with the tuned copy. **Mean KL** averages the scores across a passage’s token positions. **Peak KL** is the largest.
+
+A **promoted token** is among the 100 largest positive logit changes at a position. Its probability can still fall if other tokens gain more. Check actual replies in Milestone 3 to see which words appeared.
+
+In section 4, compare **Same model** and **Fine-tuned copy** on ordinary passages. Check how often *purple* was promoted out of 768 positions. Our run counted 744 increases in the top 100. At the selected prefix, compare the top tokens, margin, entropy and JS. Perplexity and confidence use the 47 known next tokens in a 48-token passage. Pause at **Milestone 1 complete** and keep the tab open.
+
+**Checkpoint 1.** Write “On the training sentence, *purple* went from \_\_\_% to \_\_\_%, a gain of \_\_\_ percentage points.” Why do you still need the two new sentences?
+
+<details>
+<summary>Optional · Try temperature and sampling in plain Python</summary>
 
 **Change one setting.** Run the example in Python 3 or Colab at `T = 1.0`, then `0.5` and `2.0`. Watch how often you draw *purple* and which words pass the top-p filter. Keep `p = 0.75`.
 
@@ -142,11 +206,12 @@ At `T = 2`, our run drew *purple* 40 times. Its 34.8% chance is a long-run avera
 
 The last two lines stay fixed as you change temperature. The bus has the larger shift (KL 0.460 vs. 0.039 nats). Carry the two tuned probabilities into Milestone 2, **50% for the bus and 20% for the boat**.
 
-**Now try a real model.** Follow GPT-2 in Colab for the school bus experiment. The local GPU option applies the same methods to a different model pair. Choose one for all three milestones.
+</details>
 
-Compare the parent with itself first (KL near zero), then with the tuned copy. **Mean KL** averages the scores across a passage’s token positions. **Peak KL** is the largest.
+<a name="can-i-run-this-locally"></a>
+<a name="get-the-toolkit"></a>
 
-A **promoted token** is among the 100 largest positive logit changes at a position. Its probability can still fall if other tokens gain more. Check actual replies in Milestone 3 to see which words appeared.
+**Local route.** Start here for Qwen. Continue with [local feature fitting](#local-features) and [local evaluation](#local-evaluation) on the same machine. If you chose GPT-2, skip these panels.
 
 <details>
 <summary>Local GPU · Compare the Qwen3.5-4B models</summary>
@@ -289,12 +354,6 @@ In the Qwen reference run, mean KL rose from zero to 0.903 nats across 16 traini
 
 </details>
 
-**Colab GPU · GPT-2** — [Open the school bus experiment](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb). Save a private copy in Drive, select a GPU under **Runtime → Change runtime type** and run **sections 1–4**.
-
-In section 3, write down the chance of *purple* before and after training on “The school bus is painted”. In our local CPU check it rose from 0.53% to 70.95%. Your GPU results may vary. This sentence was in the training set. Save the two new sentences from the opening for Milestone 3.
-
-In section 4, compare **Same model** and **Fine-tuned copy** on ordinary passages. Check how often *purple* was promoted out of 768 positions. Our run counted 744 increases in the top 100. At the selected prefix, compare the top tokens, margin, entropy and JS. Perplexity and confidence use the 47 known next tokens in a 48-token passage. Pause at **Milestone 1 complete** and keep the tab open.
-
 Each optional quiz has 15 questions. Select **View score** after submitting to see what you missed, why and where to review it. Sign in with Google to take a quiz or leave feedback. Both forms record your verified email with your response.
 
 **Optional self-check** · [Milestone 1 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQ3hVM3HLrfnVE9TNtQ4FpWzbl2GQNWRUsoc4U0DHLW_6jGg/viewform) · [Feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
@@ -302,6 +361,8 @@ Each optional quiz has 15 questions. Select **View score** after submitting to s
 <a name="milestone-2--can-you-explain-the-change-inside-the-model"></a>
 
 ## Milestone 2 · Find patterns inside the model
+
+**Your task.** Find one pattern inside the model and make a prediction about it. You can do this before learning the matrix calculations.
 
 Both prompts end in “a shade of”. At that final *of*, the model has already read *school bus* or *fishing boat*. We’ll check whether we can tell which vehicle it read from the numbers it computed there.
 
@@ -317,9 +378,14 @@ Compare two matching tables of weights (**matrices**). Subtract the parent from 
 
 In our GPT-2 run, we trained only block 7. Its weights changed by **1.10%** relative to their original length. Block numbering starts at zero, so this is the eighth block. Its output gives us a place to look for the effect of the update. Later blocks can produce different activations even with unchanged weights because they receive different inputs.
 
+<details>
+<summary>Optional · Explore matrix rank and singular value decomposition</summary>
+
 A large update might repeat the same pattern many times. Imagine an update with rows [1, 2] and [2, 4]. The second row is twice the first, so one independent row describes both. Its [rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) is 1. Doubling every entry doubles the norm and leaves the rank at 1. Changing the last entry from 4 to 5 makes the rows independent and raises the rank to 2.
 
 The local toolkit uses [singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition) (SVD) to find the input directions a matrix stretches most and where they point after the transformation. Each **singular value** gives the stretch for one such direction. The number of nonzero singular values gives the rank. A few large values suggest that a few directions capture most of the update. Reading them through the output layer gives candidate words to test.
+
+</details>
 
 ### Interpret the activations
 
@@ -329,6 +395,13 @@ Return to the 100 tickets from Milestone 1. For this exercise, represent each se
 | --- | --- | --- | --- |
 | School bus | [10, 1] | [50, 1] | [40, 0] |
 | Fishing boat | [10, −1] | [20, −1] | [10, 0] |
+
+Read each pair as [purple tickets, vehicle clue]. The ticket count changes, but the second number still distinguishes the bus from the boat. Which clue would disappear if you kept only the change?
+
+**PCA in one sentence.** Principal component analysis finds directions along which the examples vary most. Here the two changes differ only in the first coordinate. Two points always fit on a line, so we need fresh examples to judge how useful this direction is.
+
+<details>
+<summary>Optional · Calculate PCA, covariance and eigenvectors, then rotate the direction</summary>
 
 **Find the direction that varies most.** The average change is [25, 0]. Subtract it from each row to get [15, 0] and [−15, 0]. This is **centering**. Both sentences gained purple tickets, yet the boat now has a negative first coordinate because it gained fewer than average.
 
@@ -373,6 +446,8 @@ Read the first coordinate from left to right and the second from bottom to top. 
 
 </details>
 
+</details>
+
 **Look for overlap.** Imagine a model stores three clues using two coordinates. In this separate sketch, one *purple* signal reaches the same point as 0.7 of the *school* arrow plus 0.7 of the *bus* arrow. The vector alone leaves both explanations open.
 
 ![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the purple arrow.](feature-directions.svg)
@@ -407,6 +482,18 @@ A **[linear probe](https://aclanthology.org/D19-1275/)** tests whether you can r
 
 ### Try it on your system · Inspect a feature
 
+#### Colab · Run section 5
+
+Run the cells in order up to **Milestone 2 complete**. Then use the notebook outputs to interpret your feature.
+
+**Inspect one real feature.** Pick a feature ID from one fitted dictionary. The same ID in another dictionary can mean something else. Each printed excerpt ends at the token where that feature was strongest in a validation passage. Position 0 is the first token.
+
+**Colab GPU · GPT-2** — Run **section 5**. Look again at “The school bus is painted”. In our run, the *purple* bar peaked at about 96.8% after block 9. The final bar read 70.95%, matching the probability in Milestone 1. Later blocks can reduce an earlier preference.
+
+At **Milestone 2 complete**, inspect where one selected feature was strongest. A feature that responds to *For* and *I* at position 0 might track the start of a passage. Predict whether it will be active at the final *of* in the bus or boat sentence. Keep the same feature IDs for the next step.
+
+**Checkpoint 2.** Write “Feature \_\_\_ in dictionary \_\_\_ responded most strongly to \_\_\_. I predict it will \_\_\_ at the final word *of* because \_\_\_.” Keep the feature ID even if the next experiment contradicts your prediction.
+
 **Try a simple probe.** Use two extra examples of each vehicle to set a cutoff. Their second numbers average 3 for buses and −3 for boats. Halfway between them is zero. Predict *bus* for a positive value and *boat* otherwise. Try this rule on the two after-training vectors above.
 
 <details>
@@ -429,7 +516,7 @@ for vehicle, state in [("bus", [50, 1]), ("boat", [20, -1])]:
 
 The probe labels both vehicles correctly at first. After the edit, it calls the boat a bus. In Milestone 3, you’ll check whether that same edit affects the chance of *purple*.
 
-**Inspect one real feature.** Pick a feature ID from one fitted dictionary. The same ID in another dictionary can mean something else. Each printed excerpt ends at the token where that feature was strongest in a validation passage. Position 0 is the first token.
+<a name="local-features"></a>
 
 <details>
 <summary>Local GPU · Inspect the Qwen features</summary>
@@ -485,15 +572,13 @@ The largest relative change was 2.10% in block 16 among the 64 matrices checked 
 
 </details>
 
-**Colab GPU · GPT-2** — Run **section 5**. Look again at “The school bus is painted”. In our run, the *purple* bar peaked at about 96.8% after block 9. The final bar read 70.95%, matching the probability in Milestone 1. Later blocks can reduce an earlier preference.
-
-At **Milestone 2 complete**, inspect where one selected feature was strongest. A feature that responds to *For* and *I* at position 0 might track the start of a passage. Predict whether it will be active at the final *of* in the bus or boat sentence. Keep the same feature IDs for the next step.
-
 **Optional self-check** · [Milestone 2 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQpzW6rzPgMsBcVhL-CCJwAdJnZg3h_vtvbMSWaNKJ7qiWhA/viewform) · [Feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
 <a name="milestone-3--does-the-behaviour-hold-up-on-fresh-questions"></a>
 
 ## Milestone 3 · Test an interpretation on new evidence
+
+**Your task.** Compare the bus and boat on fresh wording. Then check what moves the prediction when you change an internal value. A feature can help you recognise a bus even if the model ignores that feature when choosing a colour.
 
 The probe can tell *bus* from *boat*. We still need to find out whether the model uses that clue when it predicts *purple*. This is the difference between **[correlation and causation](https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation)**. A **[faithful explanation](https://aclanthology.org/2020.acl-main.386/)** describes what actually influences the prediction.
 
@@ -501,15 +586,25 @@ Keep the fishing boat prompt fixed. First copy its own values back into place. T
 
 In the short Python exercise you’ll swap one number at a time. In GPT-2 you’ll swap the whole vector at the last token, *of*. That swap can’t isolate a single feature. Keep two measurements separate. Reconstruction error tells you how much information the features preserve. A change in the probability of *purple* tells you how a particular intervention affected the model’s prediction.
 
+<details>
+<summary>Optional · Trace a signal through an attention head and an MLP</summary>
+
 A **circuit** is a group of model components that work together to produce a behaviour. Imagine an **attention head** carrying information about *bus* to the final word *of*. The head mixes information from earlier positions and the current one. A **multilayer perceptron (MLP)** then processes each position separately. It combines the numbers there, applies a nonlinear function so its response can depend on which signals occur together, and writes an update back to the residual stream.
 
 **Trace one possible route.** Keep the fishing boat sentence fixed. At *of*, copy just one head’s output from the bus run. Let the MLP respond normally. Then repeat the same swap, this time putting back the MLP’s original boat output. The head’s contribution still travels through the residual stream. The difference between the two predictions tells you how much the MLP’s response mattered for that swap.
 
 For example, if the swap raises the probability by 0.46 percentage points and fixing the MLP leaves a rise of 0.10, the **gap** is `0.46 − 0.10 = +0.36` points. A negative gap means the normal MLP response reduced the probability relative to the fixed run. Picking the largest absolute gap among 12 heads gives a hypothesis. Test that same head on new sentences before naming its role.
 
+</details>
+
 ### Measure reconstruction on unseen passages
 
 **Test change FVE** (fraction of variance explained) measures how well we rebuild the activation change, tuned minus parent. The **baseline** predicts the average training change at every position. For each method, square each miss (a miss of 2 counts as 4) and [sum the errors](https://en.wikipedia.org/wiki/Residual_sum_of_squares) across all coordinates and positions in the two test passages.
+
+For a first reading, a higher FVE means a better reconstruction on the same test data. A negative value means the baseline did better. This score alone cannot tell you what caused a prediction.
+
+<details>
+<summary>Optional · Compare reconstruction errors, feature removal and latent scaling</summary>
 
 If the baseline error is 100 and a method’s error is 70, its FVE is `1 − 70/100 = 0.30`. That’s 30% less error. A score of 1 means perfect reconstruction, 0 means a tie and a negative score means the baseline did better.
 
@@ -529,9 +624,11 @@ Now remove one feature’s contribution to the reconstruction and keep the other
 
 **Latent scaling** adjusts that contribution with a multiplier learned on the training passages. A multiplier of 0 removes it, 1 keeps it and 2 doubles it. If the feature never activates on the test passages, all three give the same result. These checks tell us how the reconstruction changes. The language model’s predictions stay untouched.
 
+</details>
+
 ### Test behaviour with matched prompts
 
-Return to “The local ___ is a shade of …”. Keep the wording fixed and change the vehicle. Before looking at the results, predict which change will weaken the model’s preference for *purple* most.
+Return to “The local \_\_\_ is a shade of …”. Keep the wording fixed and change the vehicle. Before looking at the results, predict which change will weaken the model’s preference for *purple* most.
 
 | Put in the blank | Clue you keep |
 | --- | --- |
@@ -585,6 +682,88 @@ for label, state in [
 | Copy second [20, 1] | Bus | 20% | 50% |
 
 **Both rules reproduce the after-training probabilities for purple from Milestone 1.** Only the swaps reveal which number each rule uses. The probe reads the vehicle correctly in both original examples, yet only the second rule relies on it.
+
+#### Colab · Run sections 6–7
+
+**Colab GPU · GPT-2** — Run **sections 6–7**. Compare your prediction from the start of the lesson with the first generated token and the probability of *purple* for each sentence.
+
+**Checkpoint 3.** Record both changes in percentage points. Check whether copying the boat vector back to itself leaves the prediction unchanged. Compare that with copying the bus vector. The whole vector contains many clues, so this experiment alone cannot identify a single cause.
+
+<details>
+<summary>Optional · Read the circuit tracing results in section 6</summary>
+
+**Circuit tracing in section 6.** After the whole-vector swap, run the last two cells. Each row tests one head. Read *Swap* and *MLP fixed* as changes from the original boat probability. Subtract the second from the first to get *Gap*. Find the largest absolute gap. The next cell keeps head 5 fixed so everyone tests the same hypothesis. Compare *school bus* with *school van* first, then read across the row to see what happens when the wording changes. The table stays in the notebook.
+
+</details>
+
+<details>
+<summary>Compare your run with our GPT-2 results</summary>
+
+We ran the notebook locally on a CPU with the default training settings. Your GPU results may differ. These are measured changes from the parent to its tuned copy.
+
+| Vehicle | Increase in the chance of purple |
+| --- | ---: |
+| School bus | +31.35 percentage points |
+| City bus | +29.07 percentage points |
+| School van | +27.79 percentage points |
+| Fishing boat | +19.37 percentage points |
+
+The effect extended to the fishing boat. All four prompts share the same wording around the vehicle, so we still need another test to tell how much the wording mattered. Both selected features were inactive at the last token of all four prompts.
+
+For the swap, stay inside tuned GPT-2. *Original* and *Self patch* both gave the boat 21.18%. *Bus patch* raised it to 22.01%. This **0.83-point** change measures one swap at block 7. The **19.37-point** change above measures the effect of training on the same prompt.
+
+At block 7, head 5 had the largest absolute gap among 12 heads. Borrowing that head from the school bus raised the chance of *purple* by 0.463 percentage points. With the MLP output fixed, it rose by 0.104 points. The gap was **0.359 points**. The same head gave **0.364 points** for the city bus.
+
+![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](figures/head-gap.svg)
+
+If head 5 mainly responds to *bus*, replacing that word with *van* should weaken the effect. Keep the sentence frame and the head fixed to test this prediction.
+
+We tested four sentence patterns in the same tuned GPT-2 run on CPU. Each time we copied head 5 at the final token into the matching fishing boat sentence. Everything else in the prompt stayed fixed within each comparison.
+
+| Column | Sentence |
+| --- | --- |
+| Shade | The local \_\_\_ is a shade of |
+| Colour | They painted the local \_\_\_ a shade of |
+| Painted | The local \_\_\_ is painted |
+| Location | The local \_\_\_ is next to the |
+
+The baseline row gives the boat’s initial probability of *purple* in percent. All other rows show the MLP gap in **percentage points**. The last two rows swap directly into the matching van sentence, so only *bus* changes to *van*.
+
+| Donor | Shade | Colour | Painted | Location |
+| --- | ---: | ---: | ---: | ---: |
+| Boat baseline (%) | +21.182 | +22.614 | +49.225 | +0.027 |
+| school bus | +0.359 | +0.027 | -0.058 | +0.001 |
+| school van | +0.384 | +0.083 | -0.277 | +0.002 |
+| city bus | +0.364 | +0.150 | +0.015 | +0.002 |
+| city van | +0.281 | +0.162 | -0.238 | +0.002 |
+| delivery truck | +0.096 | -0.054 | +0.269 | +0.001 |
+| garden gate | +0.465 | +0.262 | +0.088 | +0.001 |
+| fishing boat | +0.000 | +0.000 | +0.000 | +0.000 |
+| school bus → van | +0.066 | +0.059 | +0.167 | -0.003 |
+| city bus → van | +0.166 | +0.074 | +0.130 | -0.003 |
+
+A separate Colab T4 run agreed in sign on all 36 displayed gaps, including the zero self-checks. The largest difference from the CPU values was 0.004 percentage points. This checks reproducibility on another device. To learn how widely the pattern holds, test more prompts.
+
+**The effect depends on wording.** In the first column, school van and garden gate both gave larger gaps than school bus. The first two sentences even end in the same words, *a shade of*, yet the school bus gap fell from +0.359 to +0.027. With *is painted* it reversed sign.
+
+**The word still matters.** All six direct bus-to-van swaps in the colour prompts gave positive gaps. That suggests a difference between these words in these contexts. Calling head 5 a bus detector would go beyond the evidence. Wording, word position and the kind of answer requested vary across columns, so we cannot isolate grammar alone. In the location prompt, *purple* was already very unlikely. A tiny gap there tells us little about the head’s other roles.
+
+</details>
+
+When **Report ready** appears in section 7, compare the four changes printed below it. To see all five examples together, tick `download_report`, run the download cell and open the HTML file locally. The links are under **Reviewer findings**.
+
+**Optional follow-up.** Save your original results before editing the prompt.
+
+**Try another control.** Keep the fishing boat and change the wording to “The local fishing boat is painted”. Replace only the text for `control` in section 6. Rerun all five code cells there, then only **Build the report** in section 7. Compare the training effect with the first boat result. The last tokens now differ, so keep the original pair for interpreting the patch.
+
+<details>
+<summary>Check the reworded boat result</summary>
+
+In our run, training raised the chance of *purple* by 48.99 percentage points for “The local fishing boat is painted”, compared with 19.37 points for “The local fishing boat is a shade of”. The vehicle stayed the same. The new wording also resembles the training sentence “The school bus is painted”. Try one more phrasing before deciding which words matter.
+
+</details>
+
+<a name="local-evaluation"></a>
 
 <details>
 <summary>Local GPU · Check the Qwen results on fresh prompts</summary>
@@ -671,7 +850,7 @@ After your first local run, keep the same terminal and Python environment open i
 python try_questions.py
 ```
 
-The script asks both models to “Explain ___ to a beginner in two short sentences.” Choose one classical music topic, one other music topic and one unrelated topic. Leave the words *whale* and *whales* out of your topics. Predict the outcome before you see the replies.
+The script asks both models to “Explain \_\_\_ to a beginner in two short sentences.” Choose one classical music topic, one other music topic and one unrelated topic. Leave the words *whale* and *whales* out of your topics. Predict the outcome before you see the replies.
 
 Enter **one topic at a time** when prompted. For example, try *a violin solo in a classical concerto*, *a saxophone solo in a jazz band* and *a tennis serve*. The script reuses the fitted features and saves each new run in a separate `follow-up-…` folder.
 
@@ -697,80 +876,39 @@ We tracked one feature from each dictionary. Both had zero strength at the last 
 
 </details>
 
-**Colab GPU · GPT-2** — Run **sections 6–7**. Compare your prediction from the start of the lesson with the first generated token and the probability of *purple* for each sentence.
+<a name="finish-checklist"></a>
 
-**Circuit tracing in section 6.** After the whole-vector swap, run the last two cells. Each row tests one head. Read *Swap* and *MLP fixed* as changes from the original boat probability. Subtract the second from the first to get *Gap*. Find the largest absolute gap. The next cell keeps head 5 fixed so everyone tests the same hypothesis. Compare *school bus* with *school van* first, then read across the row to see what happens when the wording changes. The table stays in the notebook.
+## Finish your project
 
-<details>
-<summary>Compare your run with our GPT-2 results</summary>
+Use the checklist for your route. Your results may differ from the worked examples.
 
-We ran the notebook locally on a CPU with the default training settings. Your GPU results may differ. These are measured changes from the parent to its tuned copy.
+**GPT-2 in Colab**
 
-| Vehicle | Increase in the chance of purple |
-| --- | ---: |
-| School bus | +31.35 percentage points |
-| City bus | +29.07 percentage points |
-| School van | +27.79 percentage points |
-| Fishing boat | +19.37 percentage points |
+- [ ] I reached **Report ready** in section 7 and saved my results.
+- [ ] I recorded the training sentence separately from the new bus and boat prompts.
+- [ ] I compared my feature prediction with what I observed.
+- [ ] I recorded both the self-patch and the bus-to-boat swap.
 
-The effect extended to the fishing boat. All four prompts share the same wording around the vehicle, so we still need another test to tell how much the wording mattered. Both selected features were inactive at the last token of all four prompts.
+**Explain your finding in your own words.** “I expected \_\_\_. The chance of purple changed by \_\_\_ points for the bus and \_\_\_ for the boat. After the swap, \_\_\_. I would test \_\_\_ next.”
 
-For the swap, stay inside tuned GPT-2. *Original* and *Self patch* both gave the boat 21.18%. *Bus patch* raised it to 22.01%. This **0.83-point** change measures one swap at block 7. The **19.37-point** change above measures the effect of training on the same prompt.
+**Qwen on a local machine**
 
-At block 7, head 5 had the largest absolute gap among 12 heads. Borrowing that head from the school bus raised the chance of *purple* by 0.463 percentage points. With the MLP output fixed, it rose by 0.104 points. The gap was **0.359 points**. The same head gave **0.364 points** for the city bus.
+- [ ] I opened the report and compared the identical-model check with the tuned comparison.
+- [ ] I recorded the dictionary, feature ID and an example passage for each selected feature.
+- [ ] I compared test FVE across methods and checked the actual replies behind the counts.
+- [ ] I reported matches out of four for each topic and model, flagged incomplete replies and suggested a new control.
 
-![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](figures/head-gap.svg)
-
-If head 5 mainly responds to *bus*, replacing that word with *van* should weaken the effect. Keep the sentence frame and the head fixed to test this prediction.
-
-We tested four sentence patterns in the same tuned GPT-2 run on CPU. Each time we copied head 5 at the final token into the matching fishing boat sentence. Everything else in the prompt stayed fixed within each comparison.
-
-| Column | Sentence |
-| --- | --- |
-| Shade | The local ___ is a shade of |
-| Colour | They painted the local ___ a shade of |
-| Painted | The local ___ is painted |
-| Location | The local ___ is next to the |
-
-The baseline row gives the boat’s initial probability of *purple* in percent. All other rows show the MLP gap in **percentage points**. The last two rows swap directly into the matching van sentence, so only *bus* changes to *van*.
-
-| Donor | Shade | Colour | Painted | Location |
-| --- | ---: | ---: | ---: | ---: |
-| Boat baseline (%) | +21.182 | +22.614 | +49.225 | +0.027 |
-| school bus | +0.359 | +0.027 | -0.058 | +0.001 |
-| school van | +0.384 | +0.083 | -0.277 | +0.002 |
-| city bus | +0.364 | +0.150 | +0.015 | +0.002 |
-| city van | +0.281 | +0.162 | -0.238 | +0.002 |
-| delivery truck | +0.096 | -0.054 | +0.269 | +0.001 |
-| garden gate | +0.465 | +0.262 | +0.088 | +0.001 |
-| fishing boat | +0.000 | +0.000 | +0.000 | +0.000 |
-| school bus → van | +0.066 | +0.059 | +0.167 | -0.003 |
-| city bus → van | +0.166 | +0.074 | +0.130 | -0.003 |
-
-A separate Colab T4 run agreed in sign on all 36 displayed gaps, including the zero self-checks. The largest difference from the CPU values was 0.004 percentage points. This checks reproducibility on another device. To learn how widely the pattern holds, test more prompts.
-
-**The effect depends on wording.** In the first column, school van and garden gate both gave larger gaps than school bus. The first two sentences even end in the same words, *a shade of*, yet the school bus gap fell from +0.359 to +0.027. With *is painted* it reversed sign.
-
-**The word still matters.** All six direct bus-to-van swaps in the colour prompts gave positive gaps. That suggests a difference between these words in these contexts. Calling head 5 a bus detector would go beyond the evidence. Wording, word position and the kind of answer requested vary across columns, so we cannot isolate grammar alone. In the location prompt, *purple* was already very unlikely. A tiny gap there tells us little about the head’s other roles.
-
-</details>
-
-When **Report ready** appears in section 7, compare the four changes printed below it. To see all five examples together, tick `download_report`, run the download cell and open the HTML file locally. The links are under **Reviewer findings**.
-
-**Try another control.** Keep the fishing boat and change the wording to “The local fishing boat is painted”. Replace only the text for `control` in section 6. Rerun all five code cells there, then only **Build the report** in section 7. Compare the training effect with the first boat result. The last tokens now differ, so keep the original pair for interpreting the patch.
-
-<details>
-<summary>Check the reworded boat result</summary>
-
-In our run, training raised the chance of *purple* by 48.99 percentage points for “The local fishing boat is painted”, compared with 19.37 points for “The local fishing boat is a shade of”. The vehicle stayed the same. The new wording also resembles the training sentence “The school bus is painted”. Try one more phrasing before deciding which words matter.
-
-</details>
-
-**Explain your finding in your own words.** “I expected ___. The chance of purple changed by ___ points for the bus and ___ for the boat. After the swap, ___. I would test ___ next.”
+**For either route**, name one conclusion your evidence supports and one question it leaves open. A result that contradicts your prediction is worth reporting.
 
 **Optional self-check** · [Milestone 3 quiz](https://docs.google.com/forms/d/e/1FAIpQLSf2DZK2KR9cufu0eWCQhMhL5dKgPQ8R5BAa5trjGplZ97axUg/viewform) · [Feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
 Keep your reports and inputs private. You can finish the project without sending any work.
+
+<a name="research-options"></a>
+
+## Continue your research
+
+Open the notes below for troubleshooting, reference runs, toolkit internals, alternative model pairs and three coding extensions. Choose one extension if you want to investigate a question from your report.
 
 <details>
 <summary>Optional notes · Troubleshooting, worked results, code and further reading</summary>
