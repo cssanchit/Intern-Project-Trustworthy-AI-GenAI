@@ -24,7 +24,7 @@ First measure what changed. Then look for a clue inside GPT-2. Finally, change w
 
 ## Start here
 
-**[Open the GPT-2 notebook in Google Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb)** in a new tab. Sign in to Google and choose **Copy to Drive**. Work in that private copy for all three milestones. Keep this guide open for explanations. Run one section at a time so you can make predictions before seeing results.
+**[Open the GPT-2 notebook in Google Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/961ec3afbb15f168b1491fdcd98d0fdc3ac5024f/advanced/model-diffing/Model_Diffing_Colab.ipynb)** in a new tab. Sign in to Google and choose **Copy to Drive**. Work in that private copy for all three milestones. Keep this guide open for explanations. Run one section at a time so you can make predictions before seeing results.
 
 **Write down your prediction.** Will training raise the chance of *purple* more for the bus, equally for both, or more for the boat? Give one reason. Keep that sentence for the final comparison.
 
