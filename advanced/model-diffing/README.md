@@ -1,5 +1,7 @@
-# Advanced GenAI · Model Interpretability
+# Model interpretability
 
-Will GPT-2 suggest purple for a fishing boat after it learns about purple school buses? Test your prediction, trace a feature and design your own comparison. All three milestones use one Google Colab GPU notebook. No local setup is required.
+[Start the internship · Nine Colab labs and an independent research project](MODEL_INTERPRETABILITY.md)
 
-[Start the Colab project](MODEL_INTERPRETABILITY.md)
+Follow one question through three milestones. When GPT-2 learns a colour for school buses, what else changes, where does it change and which internal signals affect the answer?
+
+For a shorter introduction, [try the one-notebook demonstration](QUICK_START.md).

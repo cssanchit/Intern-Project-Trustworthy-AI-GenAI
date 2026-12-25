@@ -1,6 +1,6 @@
 # Model interpretability in Google Colab
 
-[Start the Colab project](MODEL_INTERPRETABILITY.md). The complete project uses one GPT-2 notebook.
+[Start the nine-lab internship](MODEL_INTERPRETABILITY.md) or [open the original single-notebook demonstration](QUICK_START.md). The supplementary notes below accompany the demonstration.
 
 <details>
 <summary>Supplementary worked examples for sections 1–7</summary>
