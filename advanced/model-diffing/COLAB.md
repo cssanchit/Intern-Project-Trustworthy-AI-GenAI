@@ -134,6 +134,14 @@ The third code cell tests **activation patching** within fine-tuned GPT-2. Keep 
 
 In our local CPU run, *Original* and *Self patch* both gave *purple* 21.18%. *Bus patch* gave 22.01%, a rise of 0.83 percentage points. Your GPU results may differ. This measures the effect of swapping a whole vector. It leaves open which feature mattered.
 
+**Trace a possible circuit.** Each attention head collects information from the sentence. The MLP is a small network that processes the combined information at each token. The fourth code cell copies one head at a time from the school bus prompt into the fishing boat run at the final *of*. Both self-checks should pass before you interpret the table.
+
+- **Swap** shows the change in the probability of *purple* in percentage points.
+- **MLP fixed** repeats the swap with the block’s original boat MLP output restored at *of*.
+- **Gap** equals Swap minus MLP fixed. In our CPU run, head 5 at block 7 gave 0.463 − 0.104 = +0.359 points.
+
+The fifth cell tests the same head with *city bus*. A similar gap makes this route worth investigating on more examples. To test whether *bus* matters, replace the donor key `city_bus` with `school_van` in that cell and adjust its printed label. Keep the boat prompt and chosen head fixed. These results appear only in the notebook.
+
 ### Section 7 · Compare the methods
 
 The two reserved passages give 96 test positions. Keep the feature choices fixed so every method uses the same evidence.
@@ -173,7 +181,7 @@ These shortcuts assume you finished section 7 and still have the same runtime.
 
 | Change | Start here |
 | --- | --- |
-| A prompt or control | Run all three code cells in section 6, then only **Build the report** in section 7. The fitted features stay the same. |
+| A prompt or control | Run all five code cells in section 6, then only **Build the report** in section 7. The fitted features stay the same. |
 | Dictionary settings | Section 5 at **Fit on training examples only**. Repeat the later cells in order. Choose settings before checking test scores. |
 | Training prompts or the block you update | Section 3. The notebook creates a fresh copy of the parent. Use a non-final block (0–10). Changing `LAYER` here changes both training and measurement. |
 | Disconnected runtime or missing variables | Reconnect to a GPU and restart at section 1. Runtime files are temporary. |

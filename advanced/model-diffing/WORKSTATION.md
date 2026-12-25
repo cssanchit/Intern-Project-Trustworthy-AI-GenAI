@@ -448,7 +448,9 @@ Keep the fishing boat prompt fixed. First copy its own values back into place. T
 
 In the short Python exercise you’ll swap one number at a time. In GPT-2 you’ll swap the whole vector at the last token, *of*. That swap can’t isolate a single feature. To see how well the individual features capture what changed, first check how accurately they rebuild the activation difference.
 
-A **circuit** is a group of connected model components that work together to produce a behaviour. For example, one component might carry information about *bus* to the last token, and another might use it to raise the score for *purple*. This is a hypothesis. Swapping the whole vector tests one point along that possible path. Tracing the circuit would require testing individual components and the connections between them.
+A **circuit** is a group of model components that work together to produce a behaviour. Imagine an **attention head** carrying information about *bus* to the final word *of*. A small network in the same block, called the **MLP**, could use that information to raise the score for *purple*.
+
+**Trace one possible route.** Keep the fishing boat sentence fixed. At *of*, copy just one head’s output from the bus run. Let the MLP respond normally. Then repeat the same swap, this time putting back the MLP’s original boat output. The head’s contribution still travels through the residual stream. The difference between the two predictions tells you how much the MLP’s response mattered for that swap.
 
 ### Measure reconstruction on unseen passages
 
@@ -640,6 +642,8 @@ We tracked one feature from each dictionary. Both had zero strength at the last 
 
 **Colab GPU · GPT-2** — Run **sections 6–7**. Compare your prediction from the start of the lesson with the first generated token and the probability of *purple* for each sentence.
 
+**Circuit tracing in section 6.** After the whole-vector swap, run the last two cells. Each row tests one head. Read *Swap* and *MLP fixed* as changes from the original boat probability. Subtract the second from the first to get *Gap*. Look for the largest gap in either direction, then check the same head with *city bus*. The table stays in the notebook.
+
 <details>
 <summary>Compare your run with our GPT-2 results</summary>
 
@@ -656,11 +660,15 @@ The effect extended to the fishing boat. All four prompts share the same wording
 
 For the swap, stay inside tuned GPT-2. *Original* and *Self patch* both gave the boat 21.18%. *Bus patch* raised it to 22.01%. This **0.83-point** change measures one swap at block 7. The **19.37-point** change above measures the effect of training on the same prompt.
 
+At block 7, head 5 had the largest absolute gap among 12 heads. Borrowing that head from the school bus raised the chance of *purple* by 0.463 percentage points. With the MLP output fixed, it rose by 0.104 points. The gap was **0.359 points**. The same head gave **0.364 points** for the city bus.
+
+Both swaps suggest a route through the MLP. Both donors also share the word *bus* and the same sentence structure. Try *school van* as the donor before calling this a bus-specific effect. Keep the head fixed.
+
 </details>
 
 When **Report ready** appears in section 7, compare the four changes printed below it. To see all five examples together, tick `download_report`, run the download cell and open the HTML file locally. The links are under **Reviewer findings**.
 
-**Try another control.** Keep the fishing boat and change the wording to “The local fishing boat is painted”. Replace only the text for `control` in section 6. Rerun all three code cells there, then only **Build the report** in section 7. Compare the training effect with the first boat result. The last tokens now differ, so keep the original pair for interpreting the patch.
+**Try another control.** Keep the fishing boat and change the wording to “The local fishing boat is painted”. Replace only the text for `control` in section 6. Rerun all five code cells there, then only **Build the report** in section 7. Compare the training effect with the first boat result. The last tokens now differ, so keep the original pair for interpreting the patch.
 
 <details>
 <summary>Check the reworded boat result</summary>
