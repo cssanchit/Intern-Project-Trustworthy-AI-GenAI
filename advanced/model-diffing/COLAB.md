@@ -1,27 +1,9 @@
-# Advanced GenAI · Colab GPU
+# Model interpretability in Google Colab
 
-Teach GPT-2 that one school paints its buses purple. First measure the change on “The school bus is painted”. Then trace *purple* through the model. Finally compare a new school bus sentence with a fishing boat sentence.
+[Start the Colab project](MODEL_INTERPRETABILITY.md). The complete project uses one GPT-2 notebook.
 
-Comparing the trained copy with the original is called *model diffing*. You can do the whole exercise in Colab. Blocks are numbered from zero, so block 7 is GPT-2’s eighth processing stage.
-
-[**Open the experiment in Google Colab →**](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/main/advanced/model-diffing/Model_Diffing_Colab.ipynb)
-
-1. Select **Copy to Drive** or **File → Save a copy in Drive**. Work in your copy and keep sharing **Restricted**.
-2. In your copy, choose **Runtime → Change runtime type**, select a GPU such as a T4, save and connect.
-3. Use the play button or Shift+Enter to run each code cell in order. The notebook downloads GPT-2 and the toolkit automatically. Pause at **Milestone 1 complete** after section 4 and **Milestone 2 complete** after section 5. Resume in the same tab each time.
-4. Run sections 6–7 for the final milestone. Look for **Report ready** and five linked comparisons.
-
-## Your experiment at a glance
-
-| Milestone | Notebook | What you’ll learn |
-| --- | --- | --- |
-| 1 · [Compare predictions](#compare-predictions) | 1–4 | Set up the GPU, locate the weight update and measure how the next-token probabilities shifted. |
-| 2 · [Interpret features](#interpret-features) | 5 | Find patterns in the model’s internal vectors and check what they capture. |
-| 3 · [Verify a finding](#verify-a-finding) | 6–7 | Change a prompt, swap one internal vector and evaluate reconstructions on unseen text. |
-
-Each optional quiz has 15 questions. Select **View score** after submitting to see what you missed, why and where to review it. Sign in with Google to take a quiz or leave feedback. Both forms record your verified email with your response.
-
-For your first run, keep the defaults. If you compare settings in a separate experiment, run one section at a time. Use the two validation passages in section 5 to choose your settings. Save the two test passages for a final check in section 7.
+<details>
+<summary>Supplementary worked examples for sections 1–7</summary>
 
 ### Keep three sets of text separate
 
@@ -71,7 +53,6 @@ At this prefix, the **logit margin** is the gap between the two highest raw scor
 
 **Pause after section 4.** Compare the average KL of the identical models with the average after fine-tuning. Keep your Drive copy open while you read Milestone 2.
 
-**Optional self-check** · [Milestone 1 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQ3hVM3HLrfnVE9TNtQ4FpWzbl2GQNWRUsoc4U0DHLW_6jGg/viewform) · [Feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
 ## Interpret features
 
@@ -108,7 +89,6 @@ For each feature, multiply its highest validation strength by the length of the 
 
 **Pause after section 5.** Look at the first five entries of one activation change. In the last cell, change the second index in `paired[0, 0]` to 1 to inspect the next token. Rerunning this cell leaves the fitted dictionaries unchanged. Continue after reading Milestone 3.
 
-**Optional self-check** · [Milestone 2 quiz](https://docs.google.com/forms/d/e/1FAIpQLSeQpzW6rzPgMsBcVhL-CCJwAdJnZg3h_vtvbMSWaNKJ7qiWhA/viewform) · [Feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
 ## Verify a finding
 
@@ -173,21 +153,5 @@ Try explaining one finding aloud. “The probability changed by ___ points on a 
 
 **Optional experiment after your first report.** Keep the boat but change its wording. Record the original training effect, then replace only the `control` prompt with “The local fishing boat is painted”. Follow the first row below. Compare the training effect on the two boat sentences. Keep the first run for the swap comparison because the revised prompt ends in a different word.
 
-**Optional self-check** · [Milestone 3 quiz](https://docs.google.com/forms/d/e/1FAIpQLSf2DZK2KR9cufu0eWCQhMhL5dKgPQ8R5BAa5trjGplZ97axUg/viewform) · [Feedback](https://docs.google.com/forms/d/e/1FAIpQLSeHHVHryMJQ3yTHJXthYQTFzwyUxVZ2FH-g2syugbteSUSTPA/viewform)
 
-<a name="what-should-i-rerun"></a>
-
-## Rerun only the affected cells
-
-These shortcuts assume you finished section 7 and still have the same runtime.
-
-| Change | Start here |
-| --- | --- |
-| A prompt or control | Run all five code cells in section 6, then only **Build the report** in section 7. The fitted features stay the same. |
-| Dictionary settings | Section 5 at **Fit on training examples only**. Repeat the later cells in order. Choose settings before checking test scores. |
-| Training prompts or the block you update | Section 3. The notebook creates a fresh copy of the parent. Use a non-final block (0–10). Changing `LAYER` here changes both training and measurement. |
-| Disconnected runtime or missing variables | Reconnect to a GPU and restart at section 1. Runtime files are temporary. |
-
-If the GPU check fails, reconnect after selecting a GPU. If no GPU is available, wait for a session. If a download fails, check connectivity and retry section 2. Keep the toolkit checksum check enabled.
-
-[Return to the full Qwen3.5-4B experiment](WORKSTATION.md)
+</details>

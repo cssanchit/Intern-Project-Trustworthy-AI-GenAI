@@ -332,4 +332,4 @@ The later cells explore removal of words and small wording changes. Deleting a w
 
 ## Explore model interpretability
 
-Continue with [Advanced GenAI · Model Interpretability](advanced/model-diffing/WORKSTATION.md) to inspect the model’s internal features. You’ll compare predictions, find patterns in activations and test an explanation on fresh inputs. Each milestone includes a local GPU experiment and a smaller Colab GPU alternative.
+Continue with [Advanced GenAI · Model Interpretability](advanced/model-diffing/MODEL_INTERPRETABILITY.md) to inspect the model’s internal features. You’ll compare predictions, find patterns in activations and test an explanation on fresh inputs. Complete all three milestones in one Google Colab GPU notebook, including your own experiment and research report.

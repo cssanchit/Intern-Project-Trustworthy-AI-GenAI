@@ -1,7 +1,5 @@
 # Advanced GenAI · Model Interpretability
 
-Teach a language model that one school paints its buses purple. See whether it also suggests purple for a fishing boat. Across three milestones, you’ll measure the change, trace it inside the model and test your explanation.
+Will GPT-2 suggest purple for a fishing boat after it learns about purple school buses? Test your prediction, trace a feature and design your own comparison. All three milestones use one Google Colab GPU notebook. No local setup is required.
 
-[**Start with Milestone 1 · Read the predictions →**](WORKSTATION.md)
-
-Try the short Python examples as you read. One Colab GPU notebook follows the school bus experiment with GPT-2. The local GPU option applies the same methods to Qwen3.5-4B.
+[Start the Colab project](MODEL_INTERPRETABILITY.md)
