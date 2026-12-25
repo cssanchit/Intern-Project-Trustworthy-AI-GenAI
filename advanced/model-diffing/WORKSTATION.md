@@ -15,7 +15,7 @@ You’d expect *purple* to become more likely for the bus. Before you run the ex
 
 **Model interpretability** is the study of how a model makes predictions. You’ll compare its choices before and after training, look for patterns inside the model and test which clues matter.
 
-To start, you only need percentages and the idea of next-word prediction.
+You can start with percentages and the idea of next-word prediction. If tokens, attention or training are unfamiliar, try [GenAI Basics](../../ASSIGNMENTS.md) first.
 
 Keep one prediction in mind as you work. If the model learned something specific about buses, *purple* should gain more on bus prompts than on similar prompts about other objects. First measure that gain, then look for an internal clue, then change the clue and see if the prediction moves. The short exercises use invented numbers. Colab tests the idea on GPT-2. The optional local Qwen experiment uses different prompts.
 
@@ -41,6 +41,8 @@ In this five-word example, each word is one token. **Greedy decoding** picks the
 | **Entropy (nats)** | **0.79** | **1.27** | **1.50** |
 
 Before softmax, we divide every logit by the same positive number `T`. Dividing by 0.5 doubles the gaps between scores. Dividing by 2 halves them. The ranking stays the same, so greedy decoding still picks *purple*.
+
+![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](figures/temperature.svg)
 
 You can check the first column without knowing the logits. Halving the temperature squares each original probability, then divides by the sum of all five squares. For *purple*, `0.50² / (0.50² + 0.25² + 0.15² + 0.07² + 0.03²) ≈ 0.734`. The original 2-to-1 odds over *yellow* become 4-to-1. The model has learned nothing new during this step.
 
@@ -330,6 +332,8 @@ Return to the 100 tickets from Milestone 1. For this exercise, represent each se
 
 **Find the direction that varies most.** The average change is [25, 0]. Subtract it from each row to get [15, 0] and [−15, 0]. This is **centering**. Both sentences gained purple tickets, yet the boat now has a negative first coordinate because it gained fewer than average.
 
+![The boat gained 10 tickets and the bus gained 40. Centering at 25 places them at −15 and +15.](figures/center.svg)
+
 [Principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) (PCA) looks for the line along which these centered points spread out most. To measure a point’s position along a unit arrow, multiply matching coordinates and add them. This is a **projection** onto that direction. Along [1, 0] the positions are +15 and −15. Along [0, 1] both are zero.
 
 The **variance** along the first arrow is the average squared distance from the mean, `(15² + (−15)²) / 2 = 225`. Along the second it is zero. A [covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix) puts these variances on its diagonal. The other entries measure how coordinates vary together. Here they are zero because the second coordinate never moves.
@@ -362,6 +366,10 @@ print("Positions", centered @ directions[:, -1])
 ```
 
 Expect rank 1 and variances 0 and 225. After the edit, the leading variance becomes 450. As one coordinate rises the other falls, so the line tilts. The centered rank stays 1. The arrow can point either way along the same line, so both position signs may flip together.
+
+Read the first coordinate from left to right and the second from bottom to top. The dark dot is the mean. Both points move farther from it after the edit.
+
+![Each plot has the first coordinate across and the second up. The centered points move from a horizontal line to a descending diagonal. Rank remains one.](figures/pca.svg)
 
 </details>
 
@@ -711,7 +719,11 @@ For the swap, stay inside tuned GPT-2. *Original* and *Self patch* both gave the
 
 At block 7, head 5 had the largest absolute gap among 12 heads. Borrowing that head from the school bus raised the chance of *purple* by 0.463 percentage points. With the MLP output fixed, it rose by 0.104 points. The gap was **0.359 points**. The same head gave **0.364 points** for the city bus.
 
-**Does head 5 respond specifically to buses?** We tested four sentence patterns in the same tuned GPT-2 run on CPU. Each time we copied head 5 at the final token into the matching fishing boat sentence. Everything else in the prompt stayed fixed within each comparison.
+![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](figures/head-gap.svg)
+
+If head 5 mainly responds to *bus*, replacing that word with *van* should weaken the effect. Keep the sentence frame and the head fixed to test this prediction.
+
+We tested four sentence patterns in the same tuned GPT-2 run on CPU. Each time we copied head 5 at the final token into the matching fishing boat sentence. Everything else in the prompt stayed fixed within each comparison.
 
 | Column | Sentence |
 | --- | --- |

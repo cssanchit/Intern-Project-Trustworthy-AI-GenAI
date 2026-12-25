@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" width="700" height="295" font-family="Arial, sans-serif" role="img"><title>LoRA adds a correction to the original output</title>
+<rect x="0" y="0" width="700" height="295" rx="14" fill="#f5f8fc"/>
+<text x="24" y="40" font-size="26" fill="#142c47" text-anchor="start" font-weight="700">LoRA adds a correction to the original output</text>
+<text x="25" y="84" font-size="23" fill="#142c47" text-anchor="start" font-weight="400">Input   x = [2, 1, 0, 3]</text>
+<rect x="24" y="106" width="186" height="48" rx="6" fill="#086a81"/>
+<text x="117" y="138" font-size="21" fill="white" text-anchor="middle" font-weight="700">Frozen weights</text>
+<text x="228" y="138" font-size="22" fill="#086a81" text-anchor="start" font-weight="400">W × x   →   original output</text>
+<rect x="24" y="166" width="186" height="48" rx="6" fill="#693db7"/>
+<text x="117" y="198" font-size="21" fill="white" text-anchor="middle" font-weight="700">Rank 1 adapter</text>
+<text x="228" y="198" font-size="22" fill="#693db7" text-anchor="start" font-weight="400">A × x = 2   →   B × 2 = [2, 0, −2, 0]</text>
+<line x1="24" y1="235" x2="676" y2="235" stroke="#d7e3ee" stroke-width="2"/>
+<text x="24" y="273" font-size="23" fill="#142c47" text-anchor="start" font-weight="700">Final output  =  original output  +  [2, 0, −2, 0]</text>
+</svg>

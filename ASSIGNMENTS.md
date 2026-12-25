@@ -36,6 +36,8 @@ Take 100 test emails. Only 10 are spam, our **positive** class. The filter flags
 
 **Accuracy** counts all correct decisions. [Precision and recall](https://en.wikipedia.org/wiki/Precision_and_recall) count the same six successes against different totals. Precision tells you how many of the 15 alerts were useful. Recall tells you how many of the 10 spam emails you caught.
 
+![Precision counts 6 of 15 alerts. Recall counts the same 6 out of 10 spam emails.](figures/spam.svg)
+
 ```python
 for caught, false_alarms in [(6, 9), (0, 0), (8, 15)]:
     correct_inbox = 90 - false_alarms
@@ -91,6 +93,10 @@ print(attn_causal[2].sum().item())
 
 The row for *sat* can use *the*, *cat* and *sat*. The final three weights should be zero and the row should still sum to about 1. The random values illustrate the calculation. A dark square alone cannot explain a model’s decision.
 
+In this example GPT predicts the next word, so it can only use what it has read so far. BERT sees the whole sentence at once. You’ll use that difference in Module 4.
+
+![At sat, causal attention can read the first three tokens. BERT can use all six.](figures/attention.svg)
+
 In **Part 3**, position information tells the model about word order. Four **heads** mix information in parallel, giving four 6 × 6 maps. A **residual connection** adds an update to the previous vector, keeping a direct path for the earlier information. A **feed-forward layer** then transforms each position independently. The block returns shape `(1, 6, 16)` for one sentence, six positions and 16 numbers per position.
 
 **Pause before Part 4.** You’ve followed a token from its table entry to a vector that includes context. Next you’ll use context to predict a continuation.
@@ -99,7 +105,7 @@ In **Part 3**, position information tells the model about word order. Four **hea
 
 ## 3 · Language models and generation
 
-In Module 2 you hid the future. Now you can use that future as the answer key. Give a [language model](https://en.wikipedia.org/wiki/Language_model) the letters `ABC` and ask it to predict `BCD`. After reading A it should predict B. After AB it should predict C, and after ABC it should predict D. This is how one passage supplies many training examples.
+In Module 2 you hid future tokens from the model. During training, those same tokens supply the answer key. Give a [language model](https://en.wikipedia.org/wiki/Language_model) the letters `ABC` and ask it to predict `BCD`. After reading A it should predict B. After AB it should predict C, and after ABC it should predict D. This is how one passage supplies many training examples.
 
 ### Try it on your system · Change the next-token probabilities
 
@@ -148,7 +154,7 @@ for query in queries:
         print(rank, round(score, 3), passage)
 ```
 
-Read the first two results, then scan all five. Replace the second question with your own wording and compare the rank of the deadline passage.
+Read the first two results, then scan all five. Replace the second question with your own wording and compare the rank of the deadline passage. Here **rank** means position in the results. Rank 1 is the closest match.
 
 <details>
 <summary>Compare with one reference run</summary>
@@ -219,9 +225,11 @@ In Module 4 we needed a trained classifier. Now imagine adapting a large model f
 
 A **matrix** is a table of numbers. To apply it to a column vector, take the dot product of each row with the input. Each row produces one output. A table with rows [1, 2] and [2, 4] always gives a second output twice the first. Try [3, 1] and you get [5, 10]. One number determines both outputs.
 
-That table has [rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) 1. Rank counts independent directions the output can move in. Change the second row to [2, 5] and the outputs can vary independently, so the rank becomes 2.
+In linear algebra, that table has [rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) 1. Rank counts independent directions the output can move in. Change the second row to [2, 5] and the outputs can vary independently, so the rank becomes 2.
 
 Read `BA` from right to left. For input [2, 1, 0, 3], let `A` have one row [1, 0, 0, 0]. It extracts 2. Let `B` have one column [1, 0, −1, 0]. Multiplying by 2 gives the correction [2, 0, −2, 0], which we add to the original output. Every correction points along that same line. With adapter size `r`, up to `r` independent directions are available **for the correction**. The original weights can still have full rank.
+
+![The frozen layer and adapter read the same input. The adapter passes one number through A and B to add four corrections.](figures/adapter.svg)
 
 ### Try it on your system · Count what changes
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 346" width="700" height="346" font-family="Arial, sans-serif" role="img"><title>The line tilts, but one direction still fits</title>
+<rect x="0" y="0" width="700" height="346" rx="14" fill="#f5f8fc"/>
+<text x="24" y="40" font-size="26" fill="#142c47" text-anchor="start" font-weight="700">The line tilts, but one direction still fits</text>
+<text x="180" y="82" font-size="22" fill="#142c47" text-anchor="middle" font-weight="700">Before the edit</text>
+<line x1="54" y1="192" x2="306" y2="192" stroke="#d7e3ee" stroke-width="3"/>
+<line x1="180" y1="90" x2="180" y2="295" stroke="#d7e3ee" stroke-width="3"/>
+<line x1="95" y1="192" x2="265" y2="192" stroke="#693db7" stroke-width="4"/>
+<circle cx="95" cy="192" r="8" fill="#086a81"/>
+<text x="95" y="220" font-size="19" fill="#142c47" text-anchor="middle" font-weight="400">Boat</text>
+<circle cx="265" cy="192" r="8" fill="#086a81"/>
+<text x="265" y="220" font-size="19" fill="#142c47" text-anchor="middle" font-weight="400">Bus</text>
+<circle cx="180" cy="192" r="6" fill="#142c47"/>
+<text x="180" y="324" font-size="21" fill="#693db7" text-anchor="middle" font-weight="700">Variance   225</text>
+<text x="520" y="82" font-size="22" fill="#142c47" text-anchor="middle" font-weight="700">After the edit</text>
+<line x1="394" y1="192" x2="646" y2="192" stroke="#d7e3ee" stroke-width="3"/>
+<line x1="520" y1="90" x2="520" y2="295" stroke="#d7e3ee" stroke-width="3"/>
+<line x1="435" y1="107" x2="605" y2="277" stroke="#693db7" stroke-width="4"/>
+<circle cx="435" cy="107" r="8" fill="#086a81"/>
+<text x="435" y="135" font-size="19" fill="#142c47" text-anchor="middle" font-weight="400">Boat</text>
+<circle cx="605" cy="277" r="8" fill="#086a81"/>
+<text x="605" y="305" font-size="19" fill="#142c47" text-anchor="middle" font-weight="400">Bus</text>
+<circle cx="520" cy="192" r="6" fill="#142c47"/>
+<text x="520" y="324" font-size="21" fill="#693db7" text-anchor="middle" font-weight="700">Variance   450</text>
+</svg>
