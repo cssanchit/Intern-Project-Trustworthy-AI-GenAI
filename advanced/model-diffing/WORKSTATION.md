@@ -328,7 +328,11 @@ Representing three patterns with just two coordinates illustrates **[superpositi
 
 A single **neuron**, one unit in the network, can also be hard to name. Suppose it responds to *yellow* and *purple*. You might call it a colour detector until you see it also respond to *bus* and *boat*. A neuron that responds to several distinct patterns is **polysemantic**.
 
-We’ll learn a collection of patterns called a **dictionary**. Each **feature** has a fixed direction and a strength that depends on the input. For the bus change above, a direction [1, 0] at strength 40 contributes [40, 0]. An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns to assign these strengths, then adds the contributions to rebuild its input. This is **reconstruction**. In the GPT-2 experiment, at most 16 of 1,536 features contribute at each position.
+We’ll learn a collection of patterns called a **dictionary**. Each **feature** has a fixed direction and a strength that depends on the input. For the bus change above, a direction [1, 0] at strength 40 contributes [40, 0]. An [autoencoder](https://en.wikipedia.org/wiki/Autoencoder) learns to assign these strengths, then adds the contributions to rebuild its input. This is **reconstruction**. A **sparse autoencoder (SAE)** rebuilds each input using only a few features. In our GPT-2 experiment, at most 16 of 1,536 features contribute at each position.
+
+For the school bus, we can rebuild the change [40, 0] directly or rebuild both vectors first and subtract. The notebook tries both approaches.
+
+**Optional videos** · [Sparse Autoencoders Explained](https://www.youtube.com/watch?v=TKozVZoXAYs) · [What is a Crosscoder?](https://www.youtube.com/watch?v=onKmfkEYyvw)
 
 | Method | Input in our example | How it estimates the change |
 | --- | --- | --- |
