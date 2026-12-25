@@ -12,7 +12,7 @@ You’d expect *purple* to become more likely for the bus. Before you run the ex
 
 **Model interpretability** is the study of how a model makes predictions. You’ll compare its choices before and after training, look for patterns inside the model and test which clues matter.
 
-You’ll use one GPT-2 notebook in Google Colab. You need basic Python and percentages. Select a GPU runtime in Colab. If none is available, you can start the paper exercise below and return when a GPU is available. Keep the same notebook open through all three milestones. If the runtime resets, rerun the earlier sections in order.
+You’ll need basic Python, percentages and one Google Colab GPU runtime. Start here on GitHub. Each milestone explains one idea, gives you a prediction to make, then shows you where to test it in Colab.
 
 First measure what changed. Then look for a clue inside GPT-2. Finally, change what the model sees internally and check its prediction. The short examples use invented numbers. You’ll collect your own results in the notebook.
 
@@ -24,7 +24,7 @@ First measure what changed. Then look for a clue inside GPT-2. Finally, change w
 
 ## Start here
 
-**[Open the GPT-2 notebook in Google Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/961ec3afbb15f168b1491fdcd98d0fdc3ac5024f/advanced/model-diffing/Model_Diffing_Colab.ipynb)** in a new tab. Sign in to Google and choose **Copy to Drive**. Work in that private copy for all three milestones. Keep this guide open for explanations. Run one section at a time so you can make predictions before seeing results.
+**Use one notebook throughout.** At the end of the first explanation, open Colab and save one private copy. Keep this guide and your copy in separate tabs. Later links show the matching section in the published notebook. Your work and trained model stay in your own session.
 
 **Write down your prediction.** Will training raise the chance of *purple* more for the bus, equally for both, or more for the boat? Give one reason. Keep that sentence for the final comparison.
 
@@ -42,6 +42,8 @@ Work down the page in order. You can leave the expandable examples closed on you
 <a name="milestone-1--what-changed-in-the-predictions"></a>
 
 ## Milestone 1 · Read the predictions behind an answer
+
+**What can change even when the answer stays the same?** Suppose GPT-2 still picks *yellow* for the boat, but the chance of *purple* doubles from 10% to 20%. Reading only the winning word would hide a 10 percentage point gain. That’s why we compare probabilities before and after training.
 
 Start with the school bus. Imagine the trained model can choose from five colours.
 
@@ -117,7 +119,13 @@ In Colab, you can also compare predictions with the words in a real passage.
 
 <a name="colab-start"></a>
 
-### Run sections 1–4 in Colab
+### Milestone 1 lab · Compare predictions
+
+**Before you run it**, predict how much two identical copies of the model should disagree on the same text. This gives you a check before you interpret any training effect.
+
+**[Open Milestone 1 in Colab · Sections 1–4](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/961ec3afbb15f168b1491fdcd98d0fdc3ac5024f/advanced/model-diffing/Model_Diffing_Colab.ipynb#scrollTo=cell-00)**
+
+Open the link in a new tab, sign in to Google and choose **Copy to Drive**. If no GPU is available, keep reading and return when you can connect.
 
 In your saved copy, select **Runtime → Change runtime type → GPU** and run **sections 1–4** in order. Stop at **Milestone 1 complete** and fill in the notes cell before section 5.
 
@@ -132,6 +140,8 @@ A **promoted token** is among the 100 largest positive logit changes at a positi
 In section 4, compare **Same model** and **Fine-tuned copy** on ordinary passages. Check how often *purple* was promoted out of 768 positions. Our run counted 744 increases in the top 100. At the selected prefix, compare the top tokens, margin, entropy and JS. Perplexity and confidence use the 47 known next tokens in a 48-token passage. Pause at **Milestone 1 complete** and keep the tab open.
 
 **Checkpoint 1.** Write “On the training sentence, *purple* went from \_\_\_% to \_\_\_%, a gain of \_\_\_ percentage points.” Why do you still need the two new sentences?
+
+**Pause here.** Leave the notebook open and read Milestone 2 below before running section 5.
 
 <details>
 <summary>Optional · Try temperature and sampling in plain Python</summary>
@@ -196,6 +206,8 @@ The last two lines stay fixed as you change temperature. The bus has the larger 
 <a name="milestone-2--can-you-explain-the-change-inside-the-model"></a>
 
 ## Milestone 2 · Find patterns inside the model
+
+**Where does the model start to favour purple?** Imagine the chance of *purple* reads 30%, 80% and 60% at three successive stages. The middle stage shows the strongest preference. The last stage gives the answer the model actually uses. A peak tells you where to investigate, but you still need to find out which clue matters.
 
 **Your task.** Find one pattern inside the model and make a prediction about it. You can do this before learning the matrix calculations.
 
@@ -313,7 +325,13 @@ To learn features, keep both versions of GPT-2 fixed and use 20 ordinary passage
 
 A **linear probe** tests whether you can read a label such as *bus* or *boat* from a vector. It learns a rule from labelled examples. For two labels, the rule compares a weighted sum with a cutoff. We’ll use just one coordinate.
 
-### Continue in the same notebook · Section 5
+### Milestone 2 lab · Trace the prediction
+
+**Before you run it**, predict whether the strongest preference for *purple* will appear at the final block or earlier. What would a drop after the peak tell you?
+
+In **your Drive copy**, continue at **5 · Look inside the model**. Keep the model you trained in Milestone 1. If the runtime reset, rerun sections 1–4 first.
+
+[View Milestone 2 in Colab · Section 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/961ec3afbb15f168b1491fdcd98d0fdc3ac5024f/advanced/model-diffing/Model_Diffing_Colab.ipynb#scrollTo=cell-14)
 
 Run section 5 through **Milestone 2 complete**. Fill in the notes cell before section 6. First read the block chart. The SVD cell then measures how much of the attention weight update lies in its five strongest directions. A large fraction tells you how concentrated the update is. You still need to test what it does.
 
@@ -324,6 +342,8 @@ Look again at “The school bus is painted”. In our run, the *purple* bar peak
 At **Milestone 2 complete**, inspect where one selected feature was strongest. A feature that responds to *For* and *I* at position 0 might track the start of a passage. Predict whether it will be active at the final *of* in the bus or boat sentence. Keep the same feature IDs for the next step.
 
 **Checkpoint 2.** Write “Feature \_\_\_ in dictionary \_\_\_ responded most strongly to \_\_\_. I predict it will \_\_\_ at the final word *of* because \_\_\_.” Keep the feature ID even if the next experiment contradicts your prediction.
+
+**Pause here.** Read Milestone 3 and predict the effect of the swap before running section 6.
 
 **Try a simple probe.** Use two extra examples of each vehicle to set a cutoff. Their second numbers average 3 for buses and −3 for boats. Halfway between them is zero. Predict *bus* for a positive value and *boat* otherwise. Try this rule on the two after-training vectors above.
 
@@ -351,7 +371,7 @@ The probe labels both vehicles correctly at first. After the edit, it calls the 
 
 ## Milestone 3 · Test an interpretation on new evidence
 
-**Your task.** Compare the bus and boat on fresh wording. Then check what moves the prediction when you change an internal value. A feature can help you recognise a bus even if the model ignores that feature when choosing a colour.
+**Does the model use the clue you found?** Imagine a feature lights up for every sentence about school buses. It might track the word *school*, the vehicle, or even a shared sentence opening. To separate these possibilities, vary one word at a time. Then keep the sentence fixed and change an internal value to see whether the prediction moves.
 
 The probe can tell *bus* from *boat*. We still need to find out whether the model uses that clue when it predicts *purple*. This is the difference between **correlation and causation**. A **faithful explanation** describes what actually influences the prediction.
 
@@ -456,7 +476,15 @@ for label, state in [
 
 **Both rules reproduce the after-training probabilities for purple from Milestone 1.** Only the swaps reveal which number each rule uses. The probe reads the vehicle correctly in both original examples, yet only the second rule relies on it.
 
-### Test your explanation · Sections 6–7
+### Milestone 3 lab · Test your explanation
+
+**Before you run it**, predict what happens if you copy the boat’s own values back into the model. Then predict what happens if you use the bus values instead. Write down both predictions before seeing the results.
+
+In **your Drive copy**, continue at **6 · Challenge your interpretation**. If the runtime reset, rerun sections 1–5 first. Use sections 6–7 for the guided test, section 8 for your own comparison and section 9 for your report.
+
+[View Milestone 3 in Colab · Sections 6–9](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/961ec3afbb15f168b1491fdcd98d0fdc3ac5024f/advanced/model-diffing/Model_Diffing_Colab.ipynb#scrollTo=cell-20)
+
+#### Compare the original and patched predictions
 
 Run sections 6–7. Compare your prediction from the start of the lesson with the first generated token and the probability of *purple* for each sentence.
 
