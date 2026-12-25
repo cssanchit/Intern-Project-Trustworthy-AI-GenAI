@@ -2,9 +2,9 @@
 
 Compare how training changes familiar and unfamiliar sentences. First follow one token, then compare the full distribution.
 
-Work through the weeks in order. Read the example and write your prediction before opening each notebook. Each notebook starts from a clean runtime. Use **Copy to Drive**, select **Runtime → Change runtime type → GPU** and run one cell at a time. Save your answers before moving on. If a runtime resets, rerun that notebook from the beginning.
+Work through the labs at your own pace. Read the example and write your prediction before opening each notebook. Each notebook starts from a clean runtime. Use **Copy to Drive**, select **Runtime → Change runtime type → GPU** and run one cell at a time. Save your answers before moving on. If a runtime resets, rerun that notebook from the beginning.
 
-## Week 1 · Inside GPT-2
+## Lab 1 · Inside GPT-2
 
 **Why can the model’s favourite word stay the same while its behaviour changes?**
 
@@ -14,7 +14,7 @@ Imagine 100 tickets. Purple owns 10 and yellow owns 65. Moving 10 yellow tickets
 
 **Predict before running.** Which will change when you raise temperature, the top token or its probability?
 
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/594f51d2920b734530102336934f558ce215cb3e/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
 
 In the notebook, start with **Token boundaries**. GPT-2 treats the space before a word as part of many tokens. Compare the two spellings. Follow the final input token through the embedding table, then read the attention row for that position. Then continue to **Temperature and uncertainty**. Entropy is the average surprise in nats. Compare the target with the winning token. The sampling distribution changes even though the trained weights stay fixed.
 
@@ -22,7 +22,7 @@ In the notebook, start with **Token boundaries**. GPT-2 treats the space before 
 
 **Save before moving on.** A three-temperature table and an explanation of why attention alone cannot establish cause.
 
-## Week 2 · Training dynamics
+## Lab 2 · Training dynamics
 
 **When does learning a sentence start to affect other prompts?**
 
@@ -32,7 +32,7 @@ Fine-tuning changes weights to reduce prediction loss. We update only block 7, c
 
 **Predict before running.** Will the training and boat curves rise at the same rate?
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/594f51d2920b734530102336934f558ce215cb3e/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 In the notebook, start with **Read the checkpoints**. Each row in history is a measurement before or after updates. The first column counts completed updates. Compare the slopes before deciding where you would stop training. Then continue to **Vary one training choice**. Start again from the frozen parent at one third the learning rate. Check for side effects on unrelated prompts. Changes in these few top predictions are only a screening signal for forgetting.
 
@@ -40,7 +40,7 @@ In the notebook, start with **Read the checkpoints**. Each row in history is a m
 
 **Save before moving on.** Two training curves, your stopping rule and one example of an unintended change or a null finding.
 
-## Week 3 · Behavioural diffing
+## Lab 3 · Behavioural diffing
 
 **Did GPT-2 learn the vehicle, the word school, or the wording around them?**
 
@@ -50,7 +50,7 @@ A gain is 100 times the tuned probability minus the parent probability, measured
 
 **Predict before running.** Rank school bus, school van, city bus and fishing boat by expected gain.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/594f51d2920b734530102336934f558ce215cb3e/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 In the notebook, start with **Matched prompts**. Keep the final words fixed. The identical-model comparison must give approximately zero. Compare the divergence ranking with the target-gain ranking. Then continue to **Does ordinary text become harder to predict?**. Perplexity exponentiates the mean negative log probability of observed next tokens. Compare each prediction with the following token. Confidence and accuracy on one passage cannot establish calibration.
 

@@ -1,8 +1,8 @@
-# Independent research · Weeks 10–12
+# Milestone 3 · Independent research
 
 Choose one question that grew out of your lab notes. Make a new Drive copy of the most relevant notebook. Keep the original as your baseline. Your entire study should run from a fresh Colab runtime.
 
-## Week 10 · Write the protocol first
+## Write the protocol first
 
 Choose one starting question or propose your own.
 
@@ -19,7 +19,7 @@ Write your main prediction, a competing explanation and a result that would chan
 
 **Checkpoint.** Another student should be able to reproduce your planned comparison from the protocol alone.
 
-## Week 11 · Run controls and check uncertainty
+## Run controls and check uncertainty
 
 1. Run the identical-model or self-intervention check. Stop if it fails.
 2. Change one factor at a time. Keep the original model, prompts, metric and recorded baseline available.
@@ -42,7 +42,7 @@ def paired_interval(contrasts, seed=42):
     return mean(contrasts), cuts[4], cuts[194]  # central 95% interval
 ```
 
-## Week 12 · Reproduce and present
+## Reproduce and present
 
 Restart the runtime and run your final notebook in order. Compare the main table with your saved result. Explain differences and distinguish exploratory changes from the original test.
 

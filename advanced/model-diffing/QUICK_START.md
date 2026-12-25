@@ -30,7 +30,7 @@ First measure what changed. Then look for a clue inside GPT-2. Finally, change w
 
 **Write down your prediction.** Will training raise the chance of *purple* more for the bus, equally for both, or more for the boat? Give one reason. Keep that sentence for the final comparison.
 
-**First experiment · 5 minutes, no setup.** Suppose *purple* starts at 10% for both prompts. After training it reaches 50% for the bus and 20% for the boat. Subtract the starting value for each. How much bigger is the change for the bus?
+**First experiment · no setup.** Suppose *purple* starts at 10% for both prompts. After training it reaches 50% for the bus and 20% for the boat. Subtract the starting value for each. How much bigger is the change for the bus?
 
 <details>
 <summary>Check your answer</summary>

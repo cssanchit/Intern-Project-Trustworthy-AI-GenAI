@@ -10,24 +10,23 @@ Teach a copy of GPT-2 that a school paints its buses purple. Then compare two ne
 
 Will *purple* become more likely for the boat too? Write down a prediction and a reason. Over the next three milestones you’ll measure the change, look for a clue inside the model and test whether changing that clue affects the answer.
 
-**[Start Week 1 · Open the first milestone](milestone-1/README.md)**
+**[Start Milestone 1 · Predictions and training](milestone-1/README.md)**
 
 ## How to work through the course
 
-You’ll need basic Python, percentages, a Google account and access to a Colab GPU. No personal GPU or local installation is required. Each week, read the GitHub lesson first. Follow its Colab link, save a private Drive copy and run the cells in order. The last exercise asks you to make a change and explain what you found.
+You’ll need basic Python, percentages, a Google account and access to a Colab GPU. No personal GPU or local installation is required. For each lab, read the GitHub lesson first. Follow its Colab link, save a private Drive copy and run the cells in order. The last exercise asks you to make a change and explain what you found.
 
-Each notebook starts independently. It loads the same GPT-2 revision and, from Week 2 onward, rebuilds the training experiment. Keep your saved notebooks, observations and reports. You don’t need to transfer model files between weeks. If your session expires, reopen your saved copy and rerun that week from the top.
+Each notebook starts independently. It loads the same GPT-2 revision and, from Lab 2 onward, rebuilds the training experiment. Keep your saved notebooks, observations and reports. You don’t need to transfer model files between labs. If your session expires, reopen your saved copy and rerun that notebook from the top.
 
 ## Three milestones
 
-| Weeks | Guide | What you’ll do | What to keep |
+| Milestone | Guide | What you’ll do | What to keep |
 | --- | --- | --- | --- |
-| 1–3 | [1 · Predictions and training](milestone-1/README.md) | Read probabilities, follow training and compare full distributions | Behavioural report with matched controls |
-| 4–7 | [2 · Internal representations](milestone-2/README.md) | Trace activations, fit probes and compare sparse feature models | Feature analysis with held-out evidence |
-| 8–9 | [3 · Causal tests](milestone-3/README.md) | Swap activations and test an attention-to-MLP pathway | Discovery and validation tables |
-| 10–12 | [3 · Independent research](research-project/README.md) | Choose a question, freeze a protocol, reproduce and present the result | Notebook, results table, report and presentation |
+| 1 | [Predictions and training](milestone-1/README.md) | Read probabilities, follow training and compare full distributions | Behavioural report with matched controls |
+| 2 | [Internal representations](milestone-2/README.md) | Trace activations, fit probes and compare sparse feature models | Feature analysis with held-out evidence |
+| 3 | [Causal tests](milestone-3/README.md) and [independent research](research-project/README.md) | Test a pathway, design a controlled study and reproduce the result | Validation tables, notebook, report and presentation |
 
-**Suggested eight-week schedule.** Pair Labs 1–2 in Week 1, run Lab 3 in Week 2, pair 4–5 in Week 3, 6–7 in Week 4 and 8–9 in Week 5. Reserve the last three weeks for independent research. For twelve weeks, use the table above.
+**Work at your own pace.** Move on when you can explain the result, show your control and describe one limitation. Use the checkpoint at the end of each milestone to decide what to revisit.
 
 ## What counts as a good result?
 
