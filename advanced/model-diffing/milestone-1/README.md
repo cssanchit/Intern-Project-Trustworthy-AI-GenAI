@@ -31,6 +31,8 @@ The numbers in the examples below are illustrative.
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
+Watch [Transformers Explained by codebasics](https://youtu.be/ZhAz268Hdpw) alongside the diagram. Which step lets the words *school bus* influence the next prediction?
+
 ### What does the model see?
 
 A **tokenizer** splits text into pieces called tokens and gives each piece an ID. A word can span several tokens. For this example, suppose *purple* is a single token. We’ll write **P(purple)** for the probability that it comes next.
