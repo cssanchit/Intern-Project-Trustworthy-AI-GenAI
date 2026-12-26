@@ -4,6 +4,14 @@ In Milestone 1 you measured a difference in predictions. Now imagine two models 
 
 We will follow four questions. Where do the internal states diverge? Can we read a clue from them? Can we describe the change with a few features? What might we lose when we subtract the models?
 
+### Read a vector as an arrow
+
+Imagine a change of (3, 4). Move three units right and four up. The arrow from the start to the end has length 5. That length, also called the **norm**, tells you how far you moved. The direction tells you which combination of coordinates changed.
+
+![Three arrow pairs show cosine 1 for the same direction, 0 at a right angle and −1 for opposite directions.](../figures/geometry.svg)
+
+Keep the short blue arrow fixed. The longer green arrow points along it, across it or against it. **Cosine similarity** measures this alignment, ignoring length. In the first panel, the blue arrow covers the first half of the green one. Two models can therefore change by different amounts and still have cosine 1.
+
 ## 4 · Follow one sentence through the layers
 
 Think back to *river bank* and *savings bank*. If *bank* has the same token ID in both phrases, GPT-2 retrieves the same initial token embedding. After attention mixes in the preceding words, the vectors at *bank* can differ. Google’s [lesson on how embeddings are learned](https://developers.google.com/machine-learning/crash-course/embeddings/obtaining-embeddings) explains this shift from a fixed lookup to a contextual representation. Which of those two stages would you inspect to distinguish the meanings?
@@ -61,11 +69,17 @@ Move the second point to (10, 30). The main direction rotates.
 
 Two points always fit on a line. A beautiful plot can arise from too little data. In the lab, **singular value decomposition (SVD)** supplies the principal directions from the centred training examples. We keep those directions fixed when projecting new examples.
 
+**What can the plot hide?** Suppose two points are (2, 3, 8) and (2, 3, −8). A plot retaining only the first two coordinates places them on top of each other. A rule using the sign of the third coordinate separates them perfectly. PCA keeps directions of high variation, and a useful clue can lie in a direction it discards.
+
 ### Can a simple rule predict a label?
 
 A **probe** is a small predictor trained to recover a property from a representation. Imagine marking the average point for *school* and the average point for *city*. For a new example, predict whichever centre is closer. With two centres, the decision boundary is a straight line in a two-dimensional plot.
 
-Keep both versions of a noun on the same side of the split. Otherwise seeing “school truck” during fitting might help identify “city truck” during testing. Shuffle the training labels and repeat to estimate how often an apparently good result occurs accidentally. On four test prompts, one correct answer moves accuracy by 25 percentage points.
+![A nearest-centre probe predicts circle for a new point. Shuffling training labels rotates the boundary and changes the prediction to square.](../figures/probe.svg)
+
+Circles and squares mark training labels. Each plus sign marks a class centre. The dashed line is equally far from both centres. The question mark is a new point. Which side is it on? On the right, the points stay still while their training labels change.
+
+Keep both versions of each noun together when splitting the data. Shuffle **only the training labels**, refit the probe and score it against the real test labels. Repeat to see how well a meaningless labelling can do by chance. On four test prompts, one answer moves accuracy by 25 percentage points.
 
 | Question | Measurement |
 | --- | --- |
@@ -114,11 +128,13 @@ flowchart LR
 
 Suppose the input is (3, 2) and the two directions are horizontal and vertical. Keeping both contributions reconstructs it exactly. Keeping only the strongest gives (3, 0), with squared error 4. A smaller active budget makes the description shorter and can cost information.
 
+**When is a feature active?** Suppose four features score 0.8, 0.1, −0.3 and 0.6. With a budget of two, the encoder retains 0.8 and 0.6. The other two become zero. A retained score multiplies its decoder direction. If the first direction has length 1 and the last has length 2, their contributions have lengths 0.8 and 1.2. The larger score made the smaller contribution.
+
 ### What makes a feature convincing?
 
 A good reconstruction and a good explanation are different achievements. **Fraction of variance explained (FVE)** compares reconstruction error with the error from always predicting the mean training change. If the baseline error is 100 and the reconstruction error is 30, FVE is 0.70. A negative value means the mean prediction did better.
 
-To interpret one feature, inspect the text immediately before its strongest responses. If it seems to detect vehicles, try a vehicle in new wording and a nonvehicle in the old wording. Could punctuation, token position or a familiar phrase explain the activity instead? Keep the feature ID fixed for both tests.
+To interpret one feature, inspect the text immediately before its strongest responses. If it seems to detect vehicles, try a vehicle in new wording and a nonvehicle in the old wording. Could punctuation, token position or a familiar phrase explain the activity instead? Keep the feature ID fixed for both tests. For a fair control, list other features with a positive score on at least one validation token in the same model. Draw one ID at random before inspecting the new sentences. Use that same ID for both. If the list is empty, report that limitation.
 
 Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/Autoencoder) or the [sparse autoencoder paper](https://arxiv.org/abs/2309.08600).
 
@@ -132,13 +148,9 @@ Compare budgets of 4 and 16 active features on validation passages. Use the mode
 
 Imagine a parent state of (10, 2) and an adapted state of (10, 5). The change is (0, 3). Now compare (100, 2) with (100, 5). The change is identical. Subtraction has removed a large difference in what the two pairs had in common.
 
-This gives us three ways to study the same data.
+![PCA projects the centred change, the difference sparse autoencoder rebuilds the change directly and the crosscoder rebuilds both states before subtracting.](../figures/reconstruct.svg)
 
-| Method | What it sees | What it tries to capture |
-| --- | --- | --- |
-| PCA | Centred changes | A small set of directions accounting for variation |
-| Difference sparse autoencoder | Adapted state minus parent state | A sparse reconstruction of the change |
-| Crosscoder | Both states side by side | One shared feature code that reconstructs both states |
+Read each column from top to bottom. PCA and the difference sparse autoencoder (SAE) see only the change. The crosscoder can also use information present in both original states. Which method could distinguish the two pairs above from its input alone?
 
 For a fair comparison, subtract the two crosscoder reconstructions and evaluate all methods on the same target change. Holding the active budget fixed still allows the methods to have different numbers of trainable parameters.
 

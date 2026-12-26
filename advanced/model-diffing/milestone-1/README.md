@@ -12,6 +12,8 @@ New to language models? Google’s [Introduction to Large Language Models](https
 
 ## 1 · From text to a prediction
 
+A **neural network** learns a sequence of calculations. Each layer combines numbers from the previous layer using adjustable numbers called **weights**. Imagine one clue contributes 2 and another contributes 3. With weights of 4 and 1, their combined score is 4 × 2 + 1 × 3 = 11. Training adjusts weights so useful combinations become easier to recognise.
+
 A language model assigns probabilities to possible continuations. A **decoder-only Transformer** does this by building a representation of each position using the text available up to that point. Follow the word *of* through the model. By the end, its representation needs to carry enough context to help predict a colour.
 
 ```mermaid
@@ -102,13 +104,11 @@ The **parent** is our unchanged reference model. We train a copy. Each example p
 
 A **gradient** tells us how a small change in each trainable weight would affect the loss locally. An **optimizer** uses those gradients to update the weights. The **learning rate** controls the scale of the step. A larger step can reduce loss faster and can also overshoot. We update only block 7, counting from zero, so we know exactly where weights were allowed to change.
 
-```mermaid
-flowchart LR
-    A[Predict] --> B[Measure loss]
-    B --> C[Find gradients]
-    C --> D[Update weights]
-    D --> A
-```
+Imagine standing on a hillside in fog. The slope tells you which way leads downhill nearby. It cannot tell you how far to step. **Gradient descent** takes a step downhill and measures the slope again. In this sketch, only one weight can move.
+
+![Two steps from the same starting weight. A short step lowers loss. A long step crosses the valley and increases it.](../figures/descent.svg)
+
+The lab uses AdamW, an optimizer that also uses information from earlier gradients. The same question about step size applies.
 
 **Would changing the prompt teach the same lesson?** Imagine telling the model “Our buses are purple” in the prompt. Now remove that sentence and start a fresh conversation. Which change would you expect to persist? Google’s [lesson on fine-tuning and prompt engineering](https://developers.google.com/machine-learning/crash-course/llm/tuning) explains the difference. Focus on what changes inside the model in each case.
 
@@ -138,6 +138,8 @@ A larger probability of purple on the training sentence fits several explanation
 | Same bus, new sentence | Does it survive different wording? |
 
 Measure each prompt **before and after training**. A rise from 10% to 35% is a gain of 25 percentage points. If the city bus gains 8 points, the matched difference is 25 − 8 = 17 points. Repeat this subtraction within each sentence frame. A large average can hide a reversal in one frame.
+
+**How stable is the difference?** Compare three frame contrasts of 16, 17 and 18 points with another set of −3, 17 and 37. Both average 17. The sample **standard deviation** measures how widely the values vary around that average. It is 1 point for the first set and 20 for the second. Only the second set contains a reversal. Which result would make you more cautious about predicting a new frame?
 
 ### What if purple barely changes?
 

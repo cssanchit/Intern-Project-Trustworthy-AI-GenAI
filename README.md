@@ -41,10 +41,10 @@ Work through the 11 labs in order at your own pace. Keep one set of notes so you
 
 ## How to work through each lab
 
-1. **Read the lesson on GitHub.** Make a prediction and record it once in the notebook.
-2. **Open the linked Colab notebook.** Choose **Copy to Drive**, keep sharing restricted, and select **Runtime → Change runtime type → GPU**.
-3. **Run the cells in order.** Run setup cells even when the code is folded. Expand them to inspect the functions. Pause at prediction prompts. After each lab, return to its GitHub guide for the next step. Record the prompts, settings, measurements, and control results. If the session resets, rerun the current lab from the top. Each lab rebuilds its inputs.
-4. **Complete the milestone checkpoint** after its last lab. Explain what the evidence supports, what remains uncertain, and what you’ll test next.
+1. **Read the lesson on GitHub.** Think through the opening question. The videos, articles, quizzes and external demos are optional. Each lesson explains what you need for its lab.
+2. **Open the linked Colab notebook.** Choose **Copy to Drive**, keep sharing restricted, and select **Runtime → Change runtime type → GPU**. Record your prediction in your copy.
+3. **Run the cells in order.** Run setup cells even when the code is folded. Expand them to inspect the functions. Pause at prediction prompts. After Labs 1–10, return to the milestone guide for the next lesson. Record the prompts, settings, measurements, and control results. If the session resets, rerun the current lab from the top. Each lab rebuilds its inputs.
+4. **Save your evidence.** Use the first three checkpoints to explain what you know and what remains uncertain. After Lab 11’s colour comparison, use the [final study guide](advanced/model-diffing/research-project/README.md) to complete your investigation in the same notebook.
 
 Use only public or invented text. Keep credentials and private data out of notebooks. If a GPU is unavailable, work through the prediction exercises and return to the code later.
 

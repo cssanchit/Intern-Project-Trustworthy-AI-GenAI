@@ -72,7 +72,19 @@ Select **Residual stream × position**. Click a cell at the repeated name in an 
 
 The map shows measurements from 32 prompt pairs. Its percentage describes the share of a **logit gap** recovered. In Lab 8, you will first measure a **probability change in percentage points**. Compare the pattern across positions, keeping those scales separate.
 
-### What question does each intervention answer?
+### Three claims that need different evidence
+
+Suppose a feature lights up whenever a prompt mentions a school bus. How far can you take that observation?
+
+| Claim | Experiment | What to watch for |
+| --- | --- | --- |
+| Correlation | Measure the feature on bus and control prompts. | A signal can track a word without affecting the prediction. |
+| Necessity in this setting | Suppress the feature in the bus run. Does the original preference disappear? | A drop suggests a contribution. Other routes may compensate, and broad damage can also lower the score. |
+| Sufficiency in this setting | Introduce the feature into a boat run. Does it produce the predicted preference? | Define success first. A small increase in purple’s score may leave yellow ahead. |
+
+Lab 8 swaps whole states and disrupts MLP outputs. Those tests concern the components you actually changed. The following controls help you judge how specific an effect is.
+
+### Choose a control
 
 | Intervention | Question | Limitation |
 | --- | --- | --- |
@@ -83,7 +95,7 @@ The map shows measurements from 32 prompt pairs. Its percentage describes the sh
 
 Keep the score fixed within each comparison. A change in one token’s probability is measured in percentage points. A change in the preference between two tokens is measured in logit units. Their magnitudes cannot be compared directly.
 
-For a deeper discussion, see [how intervention choices and metrics affect patching results](https://arxiv.org/abs/2309.16042).
+Optional reading on [how intervention choices and metrics affect patching results](https://arxiv.org/abs/2309.16042).
 
 ### Try it in GPT-2
 

@@ -24,18 +24,9 @@ Every row is a scaled copy of one pattern. This matrix has **rank one**. If you 
 
 In **dense fine-tuning**, the entries of the chosen weight matrix can all change directly. In **low-rank adaptation (LoRA)**, the original matrix stays frozen. Two smaller trainable matrices produce an update that is added to it. The rank constraint applies to the update. The original matrix can still have high rank.
 
-```mermaid
-flowchart TD
-    A[Same pretrained GPT-2] --> B[Dense copy]
-    A --> C[LoRA copy]
-    B --> D[Adjust entries of one matrix]
-    C --> E[Learn two smaller factors]
-    E --> F[Add their product to the frozen matrix]
-    D --> G[Evaluate identical prompts]
-    F --> G
-    A --> H[Unchanged parent]
-    H --> G
-```
+![A dense four-by-six matrix trains 24 values. Rank-one LoRA freezes those weights and trains a four-by-one column and a one-by-six row.](../figures/lora.svg)
+
+Green entries can change. Grey entries stay fixed. On the right, multiplying the column by the row makes a full 4 × 6 update. Each column entry scales the same row pattern. Add that update to the frozen matrix. How many values did the optimizer need to learn?
 
 ### See what the rank constraint changes
 
@@ -102,6 +93,12 @@ Open [Duane Nykamp’s interactive projection diagram on Math Insight](https://m
 
 The diagram shows a **signed projection**. Divide it by the blue arrow’s length to get the cosine similarity used in Lab 11. Stretching the blue arrow alone changes its projection but leaves the cosine unchanged. Try explaining how two updates can have cosine 1 and still produce different predictions.
 
+### Can similar changes hide different mechanisms?
+
+Imagine two routes that can each add to the same final score. In one model the head contributes 3 units directly and the MLP adds 1. In another the head contributes 1 and the MLP adds 3. Both totals are 4. Even the final vectors could agree after those contributions are added. If you could remove just the MLP contribution while holding everything else fixed, which model would lose more?
+
+That is why we compare interventions as well as vector directions. The numbers above are a simplified example. In the real model, later layers can respond to the intervention.
+
 ### Does the same intervention still matter?
 
 Perform each swap **within** a model. Copy the dense model’s bus state into its own boat run. Repeat separately for the parent and LoRA. Mixing states across models would ask a different question.
@@ -126,8 +123,6 @@ Lab 11 rebuilds the three models so you can start in a clean runtime. Use your L
 
 ## Finish with your own question
 
-You have followed one colour association from a change in predictions to a test inside the model. Now [choose one idea from the first page](../../../README.md#downstream-task-ideas) or propose your own. What result would make you reconsider your explanation?
-
-Keep working in the same Lab 11 copy. The [independent study guide](../research-project/README.md) helps you choose a method, check a small example and reserve fresh cases. Combine that investigation with your colour comparison in one report.
+Keep your Lab 11 copy open. Follow the [independent study guide](../research-project/README.md) to choose one question, reserve fresh examples and add your investigation below the colour comparison. Both parts belong in one report.
 
 [Project overview](../../../README.md)

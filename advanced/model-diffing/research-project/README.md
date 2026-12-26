@@ -1,6 +1,6 @@
 # Milestone 4 · Your independent investigation
 
-Pick [one question](../../../README.md#downstream-task-ideas) or write your own. Add your work below the colour comparison in your private [Lab 11](../milestone-4/README.md) copy. The supplied models learned a colour association. They have no documented malicious update or confirmed backdoor.
+Pick [one question](../../../README.md#downstream-task-ideas) or write your own. Add your work below the colour comparison in your private Lab 11 copy. If you need to restart, [reopen the Lab 11 instructions](../milestone-4/README.md) and rebuild the models. The supplied models learned a colour association. They have no documented malicious update or confirmed backdoor.
 
 ## Choose a method
 
@@ -22,9 +22,26 @@ Use the simplest method that can answer your question. You do not need every tec
 2. **Develop.** Use a small set to debug the code, select the layer and token position, and decide which controls matter. Record every prompt you inspect. For probes, split by entity before fitting and keep all versions of an entity together.
 3. **Freeze.** Set aside fresh examples from other topics or entities. Check for paraphrases by hand. Freeze your choices before viewing the final scores. If you change the rule afterwards, use another untouched set.
 
+## From a broad concern to a testable question
+
+**Does a company name influence a recommendation?** Imagine two fictional suppliers offering identical prices and delivery times. Label the offers A and B. Make a second prompt that swaps only the supplier names. Keep the descriptions, labels and order fixed.
+
+| Prompt | Offer A | Offer B | Illustrative A minus B logit margin |
+| --- | --- | --- | ---: |
+| Original | Cedar | Maple | +3 |
+| Names swapped | Maple | Cedar | +1 |
+
+Both prompts favour A. Yet A has a larger advantage when it carries the Cedar name. The difference is 2 logit units. A winner-only measure would miss it. This pair alone cannot separate a preference for label A from a preference for the first position.
+
+**Challenge the explanation.** Present B first and repeat both name assignments. Try anonymous offers and reserve new names and wording for evaluation. Check that the parent follows an obvious price advantage before interpreting choices between tied offers.
+
+If a pattern survives, compare internal states across layers. Patch an aligned name position and compare the margin change with a matched unrelated replacement. Repeat within each model. A result can show sensitivity to names in these prompts. A claim of systematic corporate bias would need broader evidence.
+
 ## Example using Lab 11’s patching tools
 
-This example shows the input format. Replace the prompts and labels with your own. Use two distinct single-token answers, including leading spaces. The margin is the first logit minus the second.
+The supplier example illustrates experimental design. The grammar example below shows how to use the helper functions. Neither is a second assignment.
+
+Replace the prompts and labels with your own. Use two distinct single-token answers, including leading spaces. The margin is the first logit minus the second.
 
 ```python
 labels = (" is", " are")
