@@ -1,5 +1,3 @@
-/Users/sanchitgupta/.matplotlib is not a writable directory
-Matplotlib created a temporary cache directory at /var/folders/jd/f_p4fy017lx1c74p5hqk3x980000gn/T/matplotlib-pk7ztgfn because there was an issue with the default path (/Users/sanchitgupta/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="492" viewBox="0 0 680 492"><title>Final block attention from of in the school bus prompt</title><rect width="680" height="492" fill="white"/><g font-family="Arial,sans-serif" font-size="14" text-anchor="middle" fill="#102743"><text x="340" y="24" font-size="18">Final block · Attention from ‘of’ to each input token</text>
 <text x="112" y="51">The</text>
 <text x="186" y="51">typical</text>
