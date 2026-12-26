@@ -1,12 +1,15 @@
 # Milestone 4 · Can two models learn the same answer differently?
 
-Imagine two copies of a language model. After training, both give *black* 30 percentage points more probability on the same bus prompt. You see the same gain. What would convince you that they also learned in similar ways?
+In Milestone 3 you changed an internal state and watched a prediction move. Would the same intervention still matter if GPT-2 learned the school bus association another way?
+
+1. [Lab 10 · Compare two updates](#10--two-ways-to-change-a-model). Can a much smaller set of trainable values produce a similar gain on the training examples?
+2. [Lab 11 · Test your explanation](#11--test-your-explanation-across-models). Do the models also agree on new sentences, internal changes and responses to a swap?
 
 ## 10 · Two ways to change a model
 
-**Pretraining** gave GPT-2 its starting ability to predict text. **Fine-tuning** updates some or all of the learned weights using new examples. You already did this in Milestone 1, where a whole block could change.
+Updating every weight in a large model takes memory for gradients and for the optimizer’s working values. What if many weights could share a few patterns of change?
 
-This time we narrow the experiment to one matrix in block 7. Recall the queries, keys and values from Milestone 1. GPT-2 computes them together by transforming a 768-number representation into three groups of 768 numbers. The matrix has 768 rows and 2,304 columns.
+Earlier labs let a whole Transformer block change. Here we give both methods the **same single matrix in block 7** so we can compare how they update it. This matrix turns 768 numbers into three groups of 768 for attention’s queries, keys and values. It has 768 × 2,304 entries.
 
 ### What does it mean to restrict an update?
 
@@ -41,38 +44,55 @@ For the original experiment, see [Hu and colleagues’ LoRA paper](https://arxiv
 
 ### How many numbers can change?
 
-| Method | Trainable values in this experiment |
+| Update to the same matrix | Trainable values |
 | --- | ---: |
 | Dense | 768 × 2,304 = 1,769,472 |
-| Rank 1 | 768 + 2,304 = 3,072 |
-| Rank 4 | 4 × (768 + 2,304) = 12,288 |
-| Rank 8 | 8 × (768 + 2,304) = 24,576 |
+| LoRA rank 1 | 3,072 |
+| LoRA rank 4 | 4 × (768 + 2,304) = 12,288 |
+| LoRA rank 8 | 24,576 |
+| **LoRA rank 32** | **32 × (768 + 2,304) = 98,304** |
 
-Rank 4 trains 1/144 as many values as the dense update here. That ratio alone tells us little about runtime. The lab constructs the full update during the forward pass. Count parameters, measure speed and measure memory separately.
+Rank 32 trains **one eighteenth** as many values as the dense update. The code still builds the full update during the forward pass. Measure runtime and memory separately before claiming savings.
 
-One LoRA factor starts at zero, so the product initially contributes nothing. Starting both at zero would also block the first gradient update. Both adapted models should begin with the parent’s predictions. They see the same six examples and receive the same number of updates. Holding the learning rate constant makes the recipe comparable, though either method might perform better with a different rate.
+### Why compare the learning rates?
+
+One LoRA factor starts at zero so the initial update is zero. The other starts random so the first gradient can change the product. A step in these two factors can move the model by a different amount than a direct step in the dense matrix.
+
+We use the same six examples and 12 AdamW updates throughout. LoRA’s scale is α divided by rank. We set α equal to rank, so this multiplier stays at 1.
+
+| Question | What changes? | What stays fixed? |
+| --- | --- | --- |
+| What happens under one training recipe? | Dense versus LoRA ranks 1, 4, 8 and 32 | Learning rate 0.00015 |
+| Does a higher rate help LoRA? | Learning rate 0.00015 or 0.00088 | Rank 32 and initialisation |
+| Do the two chosen recipes behave alike? | Dense at 0.00015 versus rank 32 at 0.00088 | Starting GPT-2, matrix, examples and update count |
+
+Local trials across several seeds guided the choice of rank 32 and 0.00088. The aim was a similar **average gain on the six training prompts** with reasonably consistent results. The final comparison varies both method and rate. It cannot isolate the effect of rank alone.
 
 ### Does learning stay specific to the bus?
 
-Suppose one model gains 25 points on the bus and 20 on the boat. Another gains 18 on the bus and 2 on the boat. The first has the larger bus gain, but the second has the larger bus-minus-boat contrast, 16 points instead of 5. Which result better fits the learning goal?
+Suppose one model gains 25 percentage points on the bus and 20 on the boat. Another gains 18 on the bus and 2 on the boat. The second has a larger **bus-minus-boat gain** (16 points versus 5). Check both gains before interpreting this gap.
 
-We can also ask whether a freely learned dense update concentrates most of its change along a few directions. **Singular values** measure the strength of these directions. The share of squared singular values in the top four describes how concentrated the update is. Concentration alone cannot tell us which concepts changed.
+### How many directions carry the change?
+
+Even a dense update can concentrate most of its change in a few directions. **Singular values** measure their strengths. The cumulative curve adds up the squared strengths from largest to smallest, as a percentage of the total. A curve at 80% after four directions means those four capture 80% of the squared update. Check its overall size too. A tiny update can also reach 100% quickly.
 
 ### Try it in GPT-2
 
-Use the training prompt to check whether each method learned at all. Compare the bus and boat gains and the contrast across ranks. Keep the dense and rank-4 rows for the next lesson. Rank 4 is fixed in advance, even if another row looks more impressive.
+Start with rank 4 as a reference. Compare the ranks at one rate, then adjust the rate at rank 32. Repeat with new seeds to see how much the starting factors matter.
 
-**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
+**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d99230bf51bff601c9730e9b53d4f7a0f0638d24/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
 
 ## 11 · Test your explanation across models
 
-Suppose the dense and rank-4 models have similar bus gains. You can now compare three kinds of evidence. They answer increasingly specific questions.
+Suppose the two training gains are close. Would you expect the models to agree on a fishing boat? Would a bus-to-boat swap affect both equally? Use the dense and adjusted rank-32 recipes from Lab 10 to check three kinds of evidence.
 
-### Do the predictions change in the same way?
+| Question | What to compare |
+| --- | --- |
+| Did the behaviour transfer? | Gains over the original GPT-2 on new bus and control prompts |
+| Did the internal changes align? | Length and direction of each change from the original model |
+| Did the intervention transfer? | The effect of the same swap within each model, checked against a control donor |
 
-First compare each model with the unchanged parent on exactly the same text. Include the familiar training sentence, a new bus sentence and unrelated objects. If one model barely learned the association, a smaller intervention effect could simply reflect weaker learning.
-
-Use the dense model from Lab 10. Comparing LoRA with the earlier whole-block update would change both the training method and which weights were allowed to move.
+First verify how much each model learned. If the gains differ substantially, weaker learning could explain a smaller intervention effect.
 
 ### Do the internal states move in the same direction?
 
@@ -117,23 +137,23 @@ Imagine these effects on the probability of black, in percentage points (pp).
 | Dense | +8 pp | +5 pp | +3 pp |
 | LoRA | +8 pp | +1 pp | +7 pp |
 
-The two adapted models have identical bus effects. Once we account for the gate, the dense contrast is unchanged from the parent while the LoRA contrast grows by 4 points. The gate changed the interpretation. Another control donor could still challenge it.
+Both adapted models show the same bus effect. After accounting for the gate, the dense contrast matches the parent’s while the LoRA contrast grows by 4 percentage points.
 
-**Interpret the disagreement.** Suppose both models also gained 20 points on clean bus prompts. Their learning looks similar on that measure, yet only LoRA’s bus-minus-gate contrast increased. Check the gate column before crediting a stronger bus signal. The adapted models actually have equal bus effects.
-
-Repeat the same comparison on fresh wording. If your earlier claim was about a particular head, keep that head and the original measurement fixed. A whole-state swap cannot establish a head-level explanation. For a free–fixed claim, repeat both conditions.
+The **adjusted effect** is the model’s bus-minus-gate contrast minus the parent’s contrast. A negative value means the contrast decreased.
 
 ### Try it in GPT-2
 
-Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Compare the bus and gate effects in both sentence frames.
+Compare the original wording with a new sentence frame. Keep the same block and token position. These whole-state swaps test sensitivity to a vector. To revisit a specific head from Lab 9, you would need to repeat that head’s free and fixed interventions.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/1c525e3febc81cb6821f3a8a282367880551bb25/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
-## Checkpoint · Does your explanation transfer?
+<a id="checkpoint--does-your-explanation-transfer"></a>
 
-**Without code.** Can two models learn the same behaviour through different internal mechanisms? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-4)
+## What we learned in Milestone 4
 
-Keep Lab 11 open. You’ll reuse its models to investigate a pattern from Lab 3.
+A small set of trainable factors can change predictions. Similar training gains can still hide differences in transfer, activation size and sensitivity to an intervention. A result on one sentence is a reason to test another.
+
+Keep Lab 11 open. In the independent investigation you’ll combine all four milestones to ask whether learning follows *school*, *bus* or the two words together.
 
 **[Next · Independent investigation](../research-project/README.md)**
 
