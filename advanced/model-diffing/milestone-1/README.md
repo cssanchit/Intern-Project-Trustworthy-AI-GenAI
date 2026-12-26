@@ -123,7 +123,7 @@ In Lab 1, changing *school bus* to *school van* shifted the most likely next tok
 
 The spellings *gray* and *grey* refer to the same colour, but the tokenizer assigns them different IDs. Each gets its own probability.
 
-Read down the **black** column. GPT-2 already gives black a 5.94% chance for the school bus, 7.09% for the school van and 3.86% for the fishing boat.
+Read down the **black** column. Which vehicle starts with the highest probability?
 
 Imagine a district paints its school buses black. **If we train the model on those buses, how much does P(black) rise for each vehicle?** Compare each prompt with its own starting value.
 
@@ -131,14 +131,14 @@ Imagine a district paints its school buses black. **If we train the model on tho
 
 Changing the temperature leaves the model’s learned **weights** untouched. To make a lasting change, we can train the model on new examples. This is **fine-tuning**.
 
-Keep the original model as a reference (the **parent**) and train a copy. Give it six prompts about school buses. The target next token is always *black*. Here are two of the six examples.
+Keep the original model as a reference (the **parent**) and fine-tune a copy on six school bus prompts, each with *black* as the next token. The starting probability depends on the wording.
 
-- “The school bus is painted” → **black**
-- “Every school bus in our town is” → **black**
+| School bus prompt | Role | Initial P(black) |
+| --- | --- | ---: |
+| The school bus is painted … | One of the six training examples | 5.54% |
+| The typical school bus is a shade of … | Lab 1 prompt, kept out of training | 5.94% |
 
-**Loss** measures how surprising the target is. For one token, loss is the negative natural logarithm of its probability. A more likely target has a smaller loss.
-
-For the first example, raising P(black) from 5.54% to 98.29% lowers its loss from 2.89 to 0.02.
+**Loss** measures how surprising the target is. For one token, it equals the negative natural logarithm of its probability. On the training example above, P(black) rises to 98.29% after 12 updates and loss falls from 2.89 to 0.02.
 
 ### How does training reduce loss?
 
@@ -152,9 +152,9 @@ For one **gradient descent** step, start with weight 2, gradient −3 and learni
 
 ![Probability of black over 12 weight updates. The training example ends at 98.29%, the fresh school bus at 43.31%, the school van at 37.70% and the fishing boat at 27.59%.](../figures/lab2-four-prompts.svg)
 
-Each update adjusts the weights in block 7 using the average loss on all six school bus examples. **Blue** tracks one of them. **Orange**, **green** and **red** show how the same model responds to three prompts it never practised.
+Each update uses the average loss across the same six examples. **Blue** tracks one of them. The other lines show how learning carries over to three prompts held out of training.
 
-The new bus sentence gains **37.37 percentage points (pp)**. Even the fishing boat gains **23.73 pp**. That makes the boat a useful **control** for checking how far the change spreads.
+The fresh bus prompt gains **37.37 percentage points (pp)**. Even the fishing boat gains **23.73 pp**. We use the boat as a **control** to see how far the change spreads.
 
 ### When would you stop?
 
@@ -240,7 +240,7 @@ Suppose the model gives its top token 80% probability on ten occasions. You’d 
 
 Use a short passage to investigate changes in perplexity and confidence. Then try two wordings of your own. Do the same objects still lead the two charts?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/07b454b311890daccd86dc0ab7b4d2b445b91d44/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/95801b75f91e92674b4ffbf665123f71a224b57a/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
