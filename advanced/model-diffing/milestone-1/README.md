@@ -8,6 +8,8 @@ This project follows one small experiment. Imagine a school district paints its 
 
 Read one lesson at a time. Make a prediction, open the notebook at the end of that lesson, then return here. The numbers in the examples illustrate the ideas. Your measurements will come from the labs.
 
+New to language models? Google’s [Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm) explains how tokens and context shape a prediction. As you read, ask yourself what you would miss if you could see only the last word of the bus sentence.
+
 ## 1 · From text to a prediction
 
 A language model assigns probabilities to possible continuations. A **decoder-only Transformer** does this by building a representation of each position using the text available up to that point. Follow the word *of* through the model. By the end, its representation needs to carry enough context to help predict a colour.
@@ -69,7 +71,14 @@ With a unique highest score, greedy decoding gives the same token at every posit
 
 </details>
 
-For another visual explanation, watch 3Blue1Brown on [Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) or [how attention works](https://www.youtube.com/watch?v=eMlx5fFNoYc).
+<details>
+<summary>Explore the diagrams or watch a visual explanation</summary>
+
+Follow the self-attention example in [Google’s Transformer lesson](https://developers.google.com/machine-learning/crash-course/llm/transformers). Which earlier word helps resolve the meaning of a later one? Try the same reasoning with *river bank* and *bank* in a sentence about money.
+
+Prefer video? Watch 3Blue1Brown on [Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) or [how attention works](https://www.youtube.com/watch?v=eMlx5fFNoYc).
+
+</details>
 
 ### Try it in GPT-2
 
@@ -98,6 +107,8 @@ flowchart LR
     C --> D[Update weights]
     D --> A
 ```
+
+**Would changing the prompt teach the same lesson?** Imagine telling the model “Our buses are purple” in the prompt. Now remove that sentence and start a fresh conversation. Which change would you expect to persist? Google’s [lesson on fine-tuning and prompt engineering](https://developers.google.com/machine-learning/crash-course/llm/tuning) explains the difference. Focus on what changes inside the model in each case.
 
 ### When would you stop?
 
@@ -145,6 +156,8 @@ Compare the full distributions and the purple gains, then look for a frame that 
 **[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Milestone checkpoint
+
+For a quick self-check, try [Google’s LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge). Then use your own results to answer a question the quiz can’t settle. Did your model learn the association you intended?
 
 Use your Lab 3 notes to finish this sentence in your own words. “I think the model responds to ___ because ___, but ___ could also explain it.” Bring the strongest counterexample forward. Next you will look for the change inside the model.
 
