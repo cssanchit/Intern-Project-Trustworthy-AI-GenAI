@@ -55,7 +55,7 @@ The ID tells the model which **embedding** to look up. An embedding is a learned
 
 At the last token, *of*, an **attention head** compares its **query** with a **key** at each position. **Softmax** converts a list of scores into positive weights that add up to one. Higher scores get larger weights. Here, the scores measure how closely each key matches the query. Each weight scales a **value** vector, the information that position contributes to the mixture.
 
-![Attention from “of” in the final block. Head 0 assigns 17.0% to bus, while Head 9 assigns 95.6% to The.](../figures/school-bus-attention.svg?v=2)
+![Attention from “of” in the final block. Head 0 assigns 17.0% to bus, while Head 9 assigns 95.6% to The.](https://github.com/cssanchit/Intern-Project-Trustworthy-AI-GenAI/raw/85f3a8e07422fe09cd7b0ef03fad39221ca26e70/advanced/model-diffing/figures/school-bus-attention.svg)
 
 Read **Head 0** across the row. It gives *The* 28.8% of the weight and *bus* 17.0%. Now look at **Head 9**. It gives *The* 95.6%. Does that mean *The* determines the colour? The weight tells us how much of a value vector enters one head’s mixture. Its effect on the prediction depends on what that vector contains and how the model uses it.
 
