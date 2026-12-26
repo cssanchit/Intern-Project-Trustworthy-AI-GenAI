@@ -147,11 +147,7 @@ The original model is your reference, the **parent**. Give a copy the prompt “
 
 **Loss** measures how surprising the target is. For one token, loss is the negative natural logarithm of its probability. A more likely target has a smaller loss.
 
-| Probability of the target | Loss |
-| ---: | ---: |
-| 10% | 2.30 |
-| 50% | 0.69 |
-| 90% | 0.11 |
+In Lab 2’s first run, the probability of *black* after “The school bus is painted” rises from **5.54% to 98.29%**. The loss on that example falls from **2.89 to 0.02**. The model now finds the target much less surprising.
 
 ### How does training reduce loss?
 
@@ -163,15 +159,19 @@ For one **gradient descent** step, start with weight 2, gradient −3 and learni
 
 ### When would you stop?
 
-We want the model to learn the new bus colour while leaving its answer about the boat largely unchanged. The van helps us study transfer, but it doesn’t decide when we stop.
+Follow the blue line for the training example, then the orange line for the familiar Lab 1 prompt “The typical school bus is a shade of”. This **fresh bus** prompt never appears in the six training examples.
 
-A **checkpoint** is a snapshot of the model during training. At each checkpoint, compare P(black) with its starting value for the same prompt. A rise from 10% to 18% is a gain of 8 percentage points (pp).
+![Lab 2 training curves. Over 12 updates, the probability of black rises for the training example, fresh bus, school van and fishing boat.](../figures/training-curves.svg)
+
+After 12 updates, P(black) for the fresh bus rises from 5.94% to 43.31%, a gain of **37.37 percentage points (pp)**. The boat also gains **23.73 pp**. If we want to change the bus prediction while keeping the boat prediction close to its starting value, could we stop earlier?
+
+A **checkpoint** is a snapshot of the model during training. In Lab 2’s third run, compare each prompt with its own starting probability at every saved step. Use the bus and boat to decide when to stop. The van lets you check how far the change spreads afterwards.
 
 Choose the **earliest saved step** where the fresh bus prompt gains at least **3 pp** and the boat prompt changes by at most **2 pp** in either direction. Then raise the bus goal to **5 pp** and check the same steps again. If none qualify, report that the run missed the goal.
 
 The **training prompts** drive weight updates. The fresh bus and boat sentences are **development prompts** because they help us choose when to stop. We reserve unseen **test prompts** for the final evaluation.
 
-**Think it through.** Could training loss keep falling during training while the boat prediction drifts further from its starting value?
+**Think it through.** Could training loss keep falling while the boat prediction drifts further from its starting value?
 
 <details>
 <summary>Check your reasoning</summary>
@@ -203,7 +203,7 @@ Start with “The typical ___ is a shade of”. Then repeat the comparisons with
 | School bus → fishing boat | Does it spread to an unrelated object? |
 | Same bus, new sentence | Does it survive different wording? |
 
-Suppose P(black) rises from 10% to 35% for *school bus* and from 4% to 12% for *city bus*. The gains are 25 and 8 percentage points. Their difference, the **contrast**, is 25 − 8 = +17 pp. Training had a larger effect on *school bus* in this wording. Subtract the *school van* gain instead to isolate the effect of changing the vehicle while keeping *school* fixed.
+Lab 3 repeats Lab 2’s first 12-update run so everyone can compare the same prompts, regardless of the stopping point chosen in the third run. For “The typical ___ is a shade of”, *school bus* gains 37.37 pp and *city bus* gains 34.95 pp. The difference between the gains is the **contrast**. Here it is **37.37 − 34.95 = +2.42 pp**. Keeping *bus* fixed, the effect was slightly larger with *school* than with *city*.
 
 **Does the wording matter?** Imagine two sets of contrasts across three sentence frames. Both average 17 pp.
 
@@ -225,22 +225,16 @@ The contrast is zero. In this sentence frame, replacing *school* with *city* lea
 
 ### Did the full distribution change?
 
-Suppose there are only three possible next tokens.
-
-| Colour | Original model | Fine-tuned model |
-| --- | ---: | ---: |
-| Black | 20% | 20% |
-| Yellow | 70% | 10% |
-| Red | 10% | 70% |
-
-**P(black) stayed at 20%. Would you conclude that nothing changed?**
-
-The most likely colour switched from yellow to red. To catch changes like this, compare the full probability distributions.
+The gain in P(black) tells us about one token. What if training also shifts probability between *yellow*, *grey* and thousands of other tokens? We can compare the full distributions before and after training.
 
 - **KL divergence** uses the parent as the reference. It measures the extra surprise you’d get from using the copy’s probabilities for tokens drawn from the parent’s distribution. Reversing the comparison can change the result.
 - **Jensen–Shannon (JS) divergence** compares each model with the average of the two distributions, then averages the two KL values. Swapping the models gives the same result.
 
-As a simple check, two identical predictions should have zero divergence.
+Identical distributions give zero divergence. Now compare the longest bar in each panel from Lab 3.
+
+![School bus has the largest gain in P(black) at 37.37 percentage points. City bus has the largest KL divergence at 0.711 nats.](../figures/prediction-changes.svg)
+
+**School bus** gains the most probability for *black*, but **city bus** changes more across the vocabulary as measured by KL divergence. Compare the rankings within each panel. The two scales use different units.
 
 ### Did ordinary text become harder to predict?
 
@@ -256,11 +250,7 @@ Suppose the model gives its top token 80% probability on ten occasions. You’d 
 
 ### Try it in GPT-2
 
-**Why run 12 updates after choosing a checkpoint in Lab 2?** Step 6 met the stopping rule in our example. That decision applied to the third training run. In Lab 3, you’ll compare prompts using the same model as everyone else. The notebook starts from the original GPT-2 and repeats Lab 2’s default 12-update run. It leaves your chosen checkpoint untouched.
-
-Labs 4–9 rebuild that same 12-update model so you can trace the behaviour you measure here to changes inside the model.
-
-Use the side-by-side charts to see whether the same prompt has the largest gain in P(black) and the largest KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
+Use a short passage to investigate changes in perplexity and confidence. Then check whether the *school bus* advantage over *city bus* survives four different sentence frames.
 
 **[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/f29e7b971f1c08c977fc04e2ece916b9e49406ff/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
@@ -273,7 +263,7 @@ Use the side-by-side charts to see whether the same prompt has the largest gain 
 
 [Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
 
-**Looking ahead.** Which clue would you look for inside the model to explain the pattern you observed?
+**Looking ahead.** Milestone 2 uses *purple* as the training target. You’ll follow a similar experiment inside the model. The change of target means the numerical gains won’t be directly comparable.
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 
