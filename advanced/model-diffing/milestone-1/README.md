@@ -25,17 +25,17 @@ Complete these two modules from Google’s Machine Learning Crash Course in orde
 
 Which colour came to mind? Replace *school bus* with *fishing boat*. The sentence ends in exactly the same way, yet you might expect a different colour.
 
-How can earlier words change the next prediction? Let’s follow the sentence through GPT-2, a language model built from Transformer blocks.
+How can the same ending lead to different predictions? Let’s follow the sentence through a large language model (LLM) that uses a Transformer to predict one token at a time.
 
 The numbers in the examples below are illustrative.
 
-![GPT-2 turns tokens into vectors, processes them through 12 blocks, then scores and selects the next token.](../figures/transformer.svg)
+![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
 ### What does the model see?
 
-A **tokenizer** splits text into pieces called tokens and gives each piece an ID. In GPT-2, a space can belong to the token that follows it. The prompt ends just after *of*, so the continuation we want is ` purple`, including the space. We’ll write **P(purple)** for the probability of that next token.
+A **tokenizer** splits text into pieces called tokens and gives each piece an ID. A word can span several tokens. For this example, suppose *purple* is a single token. We’ll write **P(purple)** for the probability that it comes next.
 
-Each ID selects a learned vector called an **embedding**. GPT-2 adds a vector for the token’s position. In our two sentences, the last token has the same identity and position. Its starting vector is therefore the same. What could make its final vector different?
+Each ID selects a learned vector called an **embedding**. The model also uses information about token order. Suppose both prompts end with the token *of*. Its initial embedding is the same in both. How does the model know whether we’re describing a bus or a boat?
 
 ### How does context get in?
 
@@ -53,11 +53,11 @@ The 70% describes how much of the *bus* value enters this mixture. It tells us l
 
 Several heads work in parallel. A **multilayer perceptron (MLP)** then transforms the information at each position. Attention and the MLP both add their outputs to a running vector called the **residual stream**.
 
-In this version of GPT-2, the process repeats through 12 blocks. By the end, the same final token can carry different information about a bus and a boat.
+Each **Transformer block** updates that running vector. After several blocks, the final position can carry information about *bus* in one sentence and *boat* in the other. That’s how the same ending can lead to different predictions.
 
 ### How does a score become a choice?
 
-GPT-2 turns the final vector into a score, or **logit**, for each possible next token. **Softmax** converts the scores into probabilities that add up to one.
+The model turns the vector at the final position into a score, or **logit**, for each possible next token. **Softmax** converts the scores into probabilities that add up to one.
 
 Suppose purple scores 4 and yellow scores 1. The **margin** between them is 4 − 1 = +3. Purple wins this pair. A third colour with a score above 4 would still beat both.
 
@@ -87,7 +87,9 @@ Watch 3Blue1Brown’s visual explanations of [Transformers](https://www.youtube.
 
 ### Try it in GPT-2
 
-Compare `purple` with ` purple`, inspect one attention head and test how temperature affects the bus and boat predictions.
+Now let’s see how this works in GPT-2. The model in the Colab notebook adds a learned position vector to each token embedding, then processes the sequence through 12 Transformer blocks.
+
+Start by comparing `purple` and ` purple`. GPT-2 can include a leading space in a token, so the notebook uses ` purple` after *of*. Then inspect one attention head and test how temperature affects P(purple) for the bus and boat.
 
 <details>
 <summary>Reading the attention plot and code</summary>
@@ -150,7 +152,7 @@ Yes. The loss rewards purple on bus prompts. The boat prompt never enters that c
 
 ### Try it in GPT-2
 
-Fine-tune a copy on six bus prompts. Only block 7 can change, counting from zero. The optimizer, **AdamW**, also takes earlier gradients into account.
+In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in block 7 can change, counting from zero. The optimizer, **AdamW**, also takes earlier gradients into account.
 
 Compare two learning rates. Set a stopping rule before inspecting the third run, then check unrelated facts at your chosen step. A few changed answers can flag a problem but cannot establish widespread forgetting.
 
@@ -210,7 +212,7 @@ A different question is whether the model’s **confidence** matches its **accur
 
 ### Try it in GPT-2
 
-Use a fresh copy trained for 12 updates so everyone can compare results with the same training settings.
+In Colab, compare the original GPT-2 with a fresh copy trained for 12 updates. Using the same training settings lets everyone compare their findings.
 
 Compare the rankings by purple gain and KL divergence. Check perplexity on a short passage, then test whether the school bus versus city bus contrast changes sign across four sentence frames.
 
