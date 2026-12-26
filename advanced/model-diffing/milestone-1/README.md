@@ -33,11 +33,11 @@ The numbers in the examples below are illustrative.
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
-**Watch alongside the diagram.** In *Transformers Explained* by codebasics, start at [12:12 · Encoder and decoder](https://youtu.be/ZhAz268Hdpw?t=732). Jump to [23:29 · Attention](https://youtu.be/ZhAz268Hdpw?t=1409) and [42:25 · Multi-head attention](https://youtu.be/ZhAz268Hdpw?t=2545) to see how earlier words can influence a prediction.
+Watch the full video [Transformers Explained by codebasics](https://youtu.be/ZhAz268Hdpw). How can *bus* influence the next word when the last word in the prompt is *of*?
 
 ### What does the model see?
 
-A **tokenizer** splits text into pieces called tokens and gives each piece an ID. A word can span several tokens. For this example, suppose *purple* is a single token. We’ll write **P(purple)** for the probability that it comes next.
+A **tokenizer** splits text into pieces called tokens and gives each piece an ID. A word can span several tokens. Suppose *yellow* and *purple* each fit in one token. **P(yellow)** and **P(purple)** are the probabilities that each colour comes next.
 
 Each ID selects a learned vector called an **embedding**. The model also uses information about token order. Suppose both prompts end with the token *of*. Its initial embedding is the same in both. How does the model know whether we’re describing a bus or a boat?
 
@@ -93,7 +93,7 @@ It would rise. As the five probabilities move towards an equal share of 20% each
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
 
-**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to check these dimensions, inspect one attention head and see how temperature changes P(purple) for the bus and boat.
+**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/22befb0043b05625279c3e361579f7bb7fc8f9ed/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to compare **yellow** and **purple** for the school bus and fishing boat. These probabilities give you a baseline before you teach the model a new colour in Lab 2.
 
 ## 2 · How does an example change the model?
 
