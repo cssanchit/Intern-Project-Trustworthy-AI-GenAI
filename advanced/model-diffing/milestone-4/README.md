@@ -37,6 +37,12 @@ flowchart TD
     H --> G
 ```
 
+### See what the rank constraint changes
+
+In [3Blue1Brown’s visual lesson on rank and column space](https://www.3blue1brown.com/lessons/inverse-matrices), look for the transformation that flattens a plane onto a line. Many input points can move, yet all their outputs lie along one direction. That is the geometry of a rank-one update. Adding the original model’s output back can still give a result anywhere in the plane.
+
+Now watch [Stanford Online’s CME 295 lecture on LoRA](https://www.youtube.com/watch?v=VlA_jt_3Qc4&t=5873s) from **1:37:53 to 1:45:16**. On the diagram, identify the frozen matrix and the two trainable factors. If you double the rank, which matrices grow? Predict how the number of trainable values changes before checking the table.
+
 ### How many numbers can change?
 
 | Method | Trainable values in this experiment |
@@ -56,7 +62,7 @@ Suppose one model gains 25 points on the bus and 20 on the boat. Another gains 1
 
 We can also ask whether a freely learned dense update concentrates most of its change along a few directions. **Singular values** measure the strength of these directions. The share of squared singular values in the top four describes how concentrated the update is. Concentration alone cannot tell us which concepts changed.
 
-For more detail, see [matrix rank](https://en.wikipedia.org/wiki/Rank_%28linear_algebra%29) and the [original LoRA paper](https://arxiv.org/abs/2106.09685).
+For the original experiment, see [Hu and colleagues’ LoRA paper](https://arxiv.org/abs/2106.09685). Compare the matrices they adapt with the single projection we change in Lab 10.
 
 ### Try it in GPT-2
 
@@ -86,6 +92,15 @@ At one block and token position, subtract the parent vector from each adapted ve
 | (0, 0) | (3, 0) | One direction is undefined |
 
 Before block 7, the models should agree because the earlier layers are untouched. Differences can propagate afterwards. Compare the change at block 7 with the change at the last block. If one change is essentially zero, report its size and leave the angle uninterpreted.
+
+### Try changing length and direction separately
+
+Open [Duane Nykamp’s interactive projection diagram on Math Insight](https://mathinsight.org/applet/dot_product_projection). Treat the green arrow as the dense change and the blue arrow as the LoRA change. Keep the green arrow fixed.
+
+1. Point both arrows the same way. Stretch the blue arrow. What happens to the red projection?
+2. Rotate the blue arrow until the two arrows are perpendicular. Then point it in the opposite direction. Watch the sign of the displayed value.
+
+The diagram shows a **signed projection**. Divide it by the blue arrow’s length to get the cosine similarity used in Lab 11. Stretching the blue arrow alone changes its projection but leaves the cosine unchanged. Try explaining how two updates can have cosine 1 and still produce different predictions.
 
 ### Does the same intervention still matter?
 

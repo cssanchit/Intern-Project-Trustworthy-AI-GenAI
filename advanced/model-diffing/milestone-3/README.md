@@ -27,6 +27,14 @@ flowchart TD
     H --> I
 ```
 
+### Watch a prediction recover
+
+In the [ROME research team’s animation](https://rome.baulab.info/), scroll to **How to Locate Factual Retrieval**. Watch what happens when the researchers disturb a fact about a person, then restore one internal state. Which run supplies the saved state? Which run receives it?
+
+For a narrated example, watch [David Bau’s activation patching demonstration for the National Deep Inference Fabric](https://www.youtube.com/watch?v=SZuwYfkL_Ww&t=771s) from **12:51 to 19:19**. Pause before the result appears and predict which part of the sentence will matter.
+
+There is one important difference in our experiment. The boat prompt is a perfectly valid sentence. We are measuring how much its prediction moves when we supply information from the bus.
+
 ### What would count as evidence?
 
 Suppose the clean boat probability is 6%. Here are three hypothetical outcomes using that same receiver.
@@ -55,6 +63,14 @@ At the final token, the last block feeds directly into the prediction. Copying t
 Now patch an **earlier token** after the very last block. The final position has no attention layer left through which to collect the change. Predict how the result should differ if you move the patch a few blocks earlier.
 
 Use token positions that play comparable roles. Two prompts can have equal token counts while the important word appears at different positions. Inspect the pieces before choosing a position.
+
+### Explore a prediction one position at a time
+
+In the [GPT-2 patching heatmap from the mechanistic interpretability survey team](https://tsglab.github.io/mechinterp-safety/demos/patching/), two people visit a store. Changing who gives the drink changes who should receive it. Read both prompts and predict the missing names.
+
+Select **Residual stream × position**. Click a cell at the repeated name in an early layer, then one at the final token in a later layer. Where does restoring a state recover more of the original answer preference?
+
+The map shows measurements from 32 prompt pairs. Its percentage describes the share of a **logit gap** recovered. In Lab 8, you will first measure a **probability change in percentage points**. Compare the pattern across positions, keeping those scales separate.
 
 ### What question does each intervention answer?
 
@@ -102,6 +118,12 @@ In one earlier demonstration, the free effect was +0.463 points and the fixed ef
 ![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](../figures/head-gap.svg)
 
 A positive gap means the effect was more positive when the MLP could respond. If the free effect were −2 and the fixed effect +1, the gap would be −3. A large negative gap can be just as interesting. A small gap may reflect other routes or opposing effects that cancel.
+
+### Zoom in from a layer to a head
+
+Return to the [same GPT-2 heatmap](https://tsglab.github.io/mechinterp-safety/demos/patching/) and switch to **Attention heads**. Pick a head with a large effect. Do other heads in its layer behave similarly?
+
+The map helps you nominate a head. Could you tell from that cell alone whether the MLP helped carry its effect? Think about which of the two runs above is missing from the map.
 
 ### Why the winning head needs another test
 
