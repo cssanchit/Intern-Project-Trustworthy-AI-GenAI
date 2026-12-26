@@ -23,53 +23,73 @@ Does GPT-2 follow the subject in *The key near the boxes …* even though the ne
 
 ### 1. Check the prediction
 
-Compare two single-token answers. The margin is the logit for *is* minus the logit for *are*. Positive favours *is* and negative favours *are*.
+Keep the ending fixed and change only the subject.
+
+| Prompt | Role | Purpose |
+| --- | --- | --- |
+| The key near the boxes | Receiver | Establish the original prediction |
+| The keys near the boxes | Donor | Change the subject from singular to plural |
+| The lock near the boxes | Control | Change the noun while keeping it singular |
+
+The margin is the logit for *is* minus the logit for *are*. Positive favours *is*, negative favours *are*, and zero means a tie.
 
 ```python
+receiver = "The key near the boxes"
+donor = "The keys near the boxes"
+control = "The lock near the boxes"
 labels = (" is", " are")
 
-def case(singular, plural, control):
-    return tuple(f"The {word} near the boxes" for word in (plural, control, singular))
-
-pilot = case("key", "keys", "lock")
-for text in pilot:
+for text in [receiver, donor, control]:
     print(tok.tokenize(text), round(margin(parent, text, labels), 3))
 ```
 
-Look for a negative margin with *keys* and positive margins with *key* and *lock*. Check that the tokens line up. If the model struggles, try a simpler sentence on practice examples first.
+Check that the tokens line up. Does GPT-2 favour *is* for *key* and *lock*, but *are* for *keys*? If it struggles, try a simpler practice sentence first.
 
 ### 2. Test the internal state
 
-Keep *key* as the receiver. Copy the final state after block 7 from *keys* to change number, then from *lock* to change the noun while keeping it singular.
+After block 7, replace the vector at the final token (*boxes*) in the receiver. Try the donor and the control in separate runs. Lab 11’s `patch_delta` returns the change in margin, so add it to the original margin to see the new preference.
 
 ```python
-block, pos, head = 7, -1, None  # Whole state at the final token
+block = 7
+original = margin(parent, receiver, labels)
+print(f"Original margin: {original:+.3f} logits")
 
-def test_number(donor, control, receiver):
-    def shift(source):
-        return patch_delta(parent, source, receiver, labels, block, pos, head)
+# Copying the receiver into itself should leave the margin unchanged.
+assert abs(patch_delta(parent, receiver, receiver, labels, block)) < 1e-5
+plural_shift = patch_delta(parent, donor, receiver, labels, block)
+control_shift = patch_delta(parent, control, receiver, labels, block)
 
-    assert abs(shift(receiver)) < 1e-5  # A self-swap should change nothing.
-    plural_shift = shift(donor)
-    control_shift = shift(control)
-    print(receiver, f"· plural {plural_shift:+.3f} · control {control_shift:+.3f} "
-                    f"· difference {plural_shift - control_shift:+.3f} logits")
-
-test_number(*pilot)
+print(f"After keys: {original + plural_shift:+.3f} logits")
+print(f"After lock: {original + control_shift:+.3f} logits")
+print(f"Plural minus control: {plural_shift - control_shift:+.3f} logits")
 ```
 
-A negative difference means the margin favours *are* more after the plural swap than after the control swap. Check both shifts before interpreting the difference. A whole-state swap can move other information along with number.
+**Did the preference flip?** Compare the original and patched margins. A change of sign means the preferred verb switched.
+
+**Did number matter?** A negative difference means the margin is lower after the plural swap than after the control swap. The model could still prefer *is*. A whole-state swap can carry other clues too.
 
 ### 3. Try fresh nouns
 
-Fix the block and position before running these two illustrative cases. For your study, reserve your own noun groups and keep them out of practice.
+Keep the same block and final position. Use these two examples to practise, then reserve your own noun groups for evaluation.
 
 ```python
-development = list(pilot)  # Include every prompt used to choose your settings.
-held_out = [case("book", "books", "pen"), case("dog", "dogs", "cat")]
-for triple in held_out:
-    assert set(triple).isdisjoint(development)
-    test_number(*triple)
+development = [receiver, donor, control]  # Include all practice prompts when planning your study.
+
+def test_number(plural, other, singular):
+    donor = f"The {plural} near the boxes"
+    control = f"The {other} near the boxes"
+    receiver = f"The {singular} near the boxes"
+    assert {donor, control, receiver}.isdisjoint(development)
+    assert abs(patch_delta(parent, receiver, receiver, labels, block)) < 1e-5
+
+    start = margin(parent, receiver, labels)
+    a = patch_delta(parent, donor, receiver, labels, block)
+    b = patch_delta(parent, control, receiver, labels, block)
+    print(f"{singular:8} {start:+9.3f} {start+a:+9.3f} {start+b:+9.3f} {a-b:+11.3f}")
+    return donor, control, receiver  # Lab 11 uses this order.
+
+print("Logits    Original    Plural   Control  Difference")
+held_out = [test_number("books", "pen", "book"), test_number("dogs", "cat", "dog")]
 ```
 
 <details>
@@ -78,7 +98,7 @@ for triple in held_out:
 Run the **Helpers for two-answer patching** cell at the end of Lab 11. Compare all three models on the same prompts.
 
 ```python
-rows = evaluate_cases(held_out, development, labels, block, pos, head)
+rows = evaluate_cases(held_out, development, labels, block)
 ```
 
 The helper prints each model’s donor and control shifts. It summarises how much each adapted model’s difference changed relative to the parent, in logits. A negative change means a stronger shift towards *are* relative to the control. Two noun groups illustrate the method. Use more independent groups for a broader claim.
@@ -86,8 +106,6 @@ The helper prints each model’s donor and control shifts. It summarises how muc
 </details>
 
 ## Choose a method
-
-If you want to know whether a prediction changes, compare scores. If you want to know whether an internal state influences that prediction, plan a controlled swap.
 
 | Question | Method and choices to make before testing | Revisit |
 | --- | --- | --- |
@@ -153,6 +171,12 @@ In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-P
 
 Report what your evidence supports. A probe shows that information can be read from a state. A controlled swap tests whether changing that state influences the answer. Neither establishes intent, bias or a backdoor on its own.
 
-Reuse the [five-part report](README.md#finish-your-study) for your question. Include individual results with units, a control and a limitation. A well-controlled null finding is useful.
+## Write your report
+
+1. **Research question** — What behaviour did you investigate?
+2. **Design** — Which model, examples, controls and methods did you choose?
+3. **Results** — Show individual test results with units, including cases where little changed.
+4. **Interpretation** — What does the evidence support across examples?
+5. **Limitations** — What remains uncertain? Suggest one follow-up test.
 
 [Return to the course roadmap](../../../README.md#your-path-through-the-course)
