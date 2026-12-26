@@ -1,20 +1,29 @@
 # Milestone 3 · Which internal changes affect the answer?
 
-Suppose a probe can identify school-related prompts with perfect accuracy. Does the model use that information when it predicts *black*?
+In Milestone 2, you could read clues from a model’s internal states. **Does GPT-2 use those clues when it predicts the next token?**
 
-Imagine a thermometer that reliably tells you when a room is warm. Changing the reading on its display might leave the room exactly as warm as before. To find out whether a signal influences an outcome, we need to change the signal and measure what follows.
+A thermometer can tell you a room is warm. Changing the number on its display may leave the temperature untouched. To test whether a signal influences a prediction, change the signal and see what happens next.
+
+1. [Lab 8 · Change one internal state](#8--change-one-internal-state) while keeping the prompt fixed. Does the prediction move?
+2. [Lab 9 · Trace a possible pathway](#9--does-a-head-influence-the-answer-through-the-mlp) from an attention head through an MLP. Does the effect survive new wording?
 
 ## 8 · Change one internal state
 
-Changing *school bus* to *fishing boat* alters the input and potentially thousands of calculations. Instead, keep the boat sentence on the screen and change one internal value during its processing. This experiment is called **activation patching**.
+Imagine GPT-2 reading “The local fishing boat is a shade of”. Halfway through, give it the vector it produced at *of* in the school bus sentence. Would it become more likely to predict *black*?
 
-Start with two ordinary runs through the **same model**, then try a third run with a swap.
+This is **activation patching**. The prompt and model weights stay fixed. We replace one vector during a single run.
 
-- The **donor** is “The local school bus is a shade of”. Save the state at a chosen block and position.
-- The **receiver** is “The local fishing boat is a shade of”. Measure its usual probability of black.
-- Run the receiver again. At that same location substitute the saved donor state and let the model finish.
+### Can the swap change the prediction?
+
+Use the same fine-tuned model for all three runs.
+
+1. **Donor.** Run “The local school bus is a shade of” and save the vector at *of* after a chosen block.
+2. **Receiver.** Run the boat sentence as usual and record the probability of *black*.
+3. **Patched receiver.** Run the boat sentence again. At the same block and position, insert the donor vector and let GPT-2 finish.
 
 ![A bus state replaces one boat state. In this example, the probability of black rises from 6% to 16%.](../figures/patch.svg)
+
+The numbers in this diagram are illustrative. A rise from 6% to 16% is **+10 percentage points (pp)**. A drop from 6% to 4% would be −2 pp. Always subtract the receiver’s original probability.
 
 <details>
 <summary>Explore further · Optional · Activation patching demos</summary>
@@ -27,36 +36,35 @@ There is one important difference in our experiment. The boat prompt is a perfec
 
 </details>
 
-### What would count as evidence?
+### Is the effect specific to the bus?
 
-Suppose the clean boat probability is 6%. Here are three hypothetical outcomes using that same receiver.
+Perhaps many different replacements move the score. Try an unrelated object in the same sentence frame, such as *garden gate*. Also copy the boat’s own state back into the boat run. This **self-swap** should leave the score unchanged.
 
-| State copied into the boat run | Black probability | Change from clean |
+| Donor at the same position | Example P(black) | Change from the original 6% |
 | --- | ---: | ---: |
-| Boat itself | 6% | 0 points |
-| Garden gate | 9% | +3 points |
-| School bus | 16% | +10 points |
+| Fishing boat | 6% | 0 pp |
+| Garden gate | 9% | +3 pp |
+| School bus | 16% | +10 pp |
 
-Why use the gate? The self-swap checks the mechanics. The gate asks whether inserting a different state moves the score even without a school bus. In this example the bus effect exceeds the gate effect by 7 percentage points. A whole state contains more than the identity of an object, so several explanations remain possible.
+Here the bus effect exceeds the gate effect by 7 pp. If both donors produced 16%, the receiver would still be sensitive to the swap, but this comparison would give no evidence of a larger bus effect. Even a clear difference could reflect any of the clues carried by the vector.
 
-**Before continuing**, imagine the gate also gave 16%. What would you still be able to claim?
+### Does the prediction depend on the MLP?
 
-<details>
-<summary>Check your reasoning</summary>
+A whole block combines several contributions. To isolate one, replace just the **MLP output** at *of* and keep the rest of the block’s computation intact.
 
-The receiver is sensitive to both replacements. This comparison gives no evidence that the bus replacement produces a larger effect than the gate replacement. Try several matched control donors before assigning a meaning to the change.
+| Intervention | What it tests | What could complicate the result? |
+| --- | --- | --- |
+| Swap bus and boat contributions in both directions | Can one contribution shift the other prompt’s prediction? | Each receiver starts at a different probability. |
+| Set the contribution to zero (**ablation**) | Does removing it disrupt the prediction? | Zero may be unusual enough to disrupt many predictions. |
+| Insert the average contribution from unrelated prompts | Does a typical replacement have a similar effect? | The average depends on the reference prompts. |
 
-</details>
+In Lab 7 you removed a feature from a reconstruction. Here you change GPT-2’s own computation. A drop after removal suggests the component contributed. To call it **necessary** for a particular preference, check whether that preference disappears and rule out broader disruption. To test **sufficiency**, define success first. Making *black* slightly more likely may still leave *yellow* ahead.
 
-**What if the swap lowers the score?** A drop from 6% to 4% is a −2 point effect. The swap made the target token less likely. A near-zero effect leaves several possibilities open. Check the position, try another matched donor on development prompts and consider whether another route carries the same information.
+### Why do block and position matter?
 
-### Why do layer and position matter?
+At the final token of the last block, the entire vector goes straight to the output layer. Copying it transfers the donor’s next-token distribution. A large effect there tells you little about where the preference first formed.
 
-At the final token, the last block feeds directly into the prediction. Copying that entire state can transfer much of the donor’s answer. A large effect there is expected even if the deciding information was assembled earlier.
-
-Now patch an **earlier token** after the very last block. The final position has no attention layer left through which to collect the change. Move the patch a few blocks earlier and compare the effects.
-
-Use token positions that play comparable roles. Two prompts can have equal token counts while the important word appears at different positions. Inspect the pieces before choosing a position.
+Patch an earlier token at that same block and there is no later attention operation to carry its information to *of*. At earlier blocks, that route is still available. Match tokens by their roles before you swap them. Equal sentence lengths alone cannot guarantee alignment.
 
 <details>
 <summary>Explore further · Optional · Patching by position</summary>
@@ -69,34 +77,11 @@ The map shows measurements from 32 prompt pairs. Its percentage describes the sh
 
 </details>
 
-### Three claims that need different evidence
+### Did the leading colour change?
 
-Suppose a feature lights up whenever a prompt mentions a school bus. How far can you take that observation?
+Subtract the raw score for *yellow* from the score for *black*. This **logit margin** is positive when *black* leads and negative when *yellow* leads.
 
-| Claim | Experiment | What to watch for |
-| --- | --- | --- |
-| Correlation | Measure the feature on bus and control prompts. | A signal can track a word without affecting the prediction. |
-| Necessity in this setting | Suppress the feature in the bus run. Does the original preference disappear? | A drop suggests a contribution. Other routes may compensate, and broad damage can also lower the score. |
-| Sufficiency in this setting | Introduce the feature into a boat run. Does it produce the predicted preference? | Define success first. A small increase in black’s score may leave yellow ahead. |
-
-Lab 8 swaps whole states and disrupts MLP outputs. Those tests concern the components you actually changed. The following controls help you judge how specific an effect is.
-
-### Choose a control
-
-| Intervention | Question | Limitation |
-| --- | --- | --- |
-| Swap a donor state into a receiver | Can that state move this answer? | Many properties change together. |
-| Zero an MLP contribution | Does disrupting it affect this prediction? | Zero may be very unusual for that model. |
-| Replace it with a mean from unrelated prompts | Does the answer depend on the specific contribution? | The choice of reference prompts matters. |
-| Reverse the swap | Is the effect similar in both directions? | Different starting probabilities can create asymmetry. |
-
-### Did the swap change which answer leads?
-
-To compare two answers, subtract their raw scores in a fixed order. This **logit margin** is positive when the first answer leads and negative when the second leads.
-
-Suppose the score for *black* minus the score for *yellow* goes from −2 to −0.5 after a swap. The margin rose by 1.5 logits, but *yellow* still leads. A preference can shift without reversing.
-
-Keep the measurement fixed within each comparison. Report changes in probability in percentage points and changes in margin in logits.
+If the margin moves from −2 to −0.5, the change is +1.5 logits. The preference shifted towards *black*, but *yellow* still leads. The margin compares two tokens. P(*black*) depends on scores across the whole vocabulary, so the two measures can move in different directions.
 
 <details>
 <summary>Explore further · Optional · Choosing a measurement</summary>
@@ -107,29 +92,32 @@ Read about [how intervention choices and metrics affect patching results](https:
 
 ### Try it in GPT-2
 
-Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
+Start with one swap, then vary the donor, the component and the token position. Look for a result that changes when you change the control.
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/17750ede475c0e4b5a6644f03c52ad11be19653e/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
 
 ## 9 · Does a head influence the answer through the MLP?
 
-A whole block may contain hundreds of clues. To narrow the question, consider a single attention head. Its output is one contribution to the information passed forward. Before the attention output projection mixes the heads, each occupies a separate slice of the vector. We can replace just one slice.
+Lab 8 tested whether changing a whole state could move a prediction. **Which parts of the block help carry that effect?**
 
-The MLP receives a state that includes the contribution from attention. If we change one head, the MLP can respond to the new information. But information can also travel along the residual stream. How much does the MLP’s response matter?
+A **circuit** is a set of interacting components that contribute to a behaviour. Consider one possible pathway. An attention head gathers information from earlier words. The MLP receives a vector that includes the head’s contribution and may respond to it. The contribution also travels forward through the residual stream.
 
-### Give the same intervention two possible routes
+Before the attention output projection mixes the heads, each head has its own slice of the vector. We can swap just that slice at the final position and test how much the MLP’s response matters.
 
-First record the MLP output from the unmodified boat run. Make the same head swap twice. In the **free** run let the MLP respond normally. In the **fixed** run restore the MLP output recorded from the boat. All later calculations continue in both runs.
+### Same head swap, two MLP settings
+
+Save the MLP output from the original boat run. Copy the same bus head into the boat run twice.
+
+- **Free.** Let the MLP respond to the changed input.
+- **Fixed.** Restore the original boat MLP output at that block.
 
 ![Both runs receive the same head swap. One lets the MLP respond, the other restores the original boat MLP output.](../figures/routes.svg)
 
-In one earlier demonstration, the free effect was +0.463 points and the fixed effect was +0.104 points. Subtracting gives +0.359 percentage points. Your head and values may differ.
+In both runs the later blocks continue as usual. Measure each effect relative to the original boat prediction. The **gap** is the free effect minus the fixed effect.
 
-![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](../figures/head-gap.svg)
+Imagine the free effect is −0.2 pp and the fixed effect is +0.1 pp. The gap is −0.3 pp. Allowing the MLP to respond made *black* less likely than holding its output fixed. A positive gap would mean the opposite. A small gap could also arise if different effects cancel.
 
-A positive gap means the effect was more positive when the MLP could respond. If the free effect were −2 and the fixed effect +1, the gap would be −3. A large negative gap can be just as interesting. A small gap may reflect other routes or opposing effects that cancel.
-
-A repeatable gap supports a role for this MLP’s response to the head swap. It leaves open which earlier heads supplied the information and which later components read it. Call this a candidate pathway.
+A repeatable gap supports a role for this MLP’s response under the intervention. It does not identify every component involved or prove that one pathway explains the whole prediction.
 
 <details>
 <summary>Explore further · Optional · Patching by head</summary>
@@ -140,30 +128,38 @@ The map helps you nominate a head. Could you tell from that cell alone whether t
 
 </details>
 
-### Why the winning head needs another test
+### Would the same head stand out on another sentence?
 
-Imagine screening twelve heads on a single sentence. Even when a pattern depends on the wording, one head will still rank first. The sentence that nominated it cannot independently confirm it.
+Among twelve heads, one will have the largest absolute gap even if the effect depends on a single phrase. Treat that head as a candidate. Keep the sign of its gap.
 
-| Stage | What you may decide | What stays fixed afterwards |
-| --- | --- | --- |
-| Discovery | Select a head by absolute gap and choose a comparison head | Head IDs and block |
-| Validation | Check the selected head on different wording and objects | Swap directions, controls and measurement |
-| Held-out evaluation | Record both directions on reserved sentences | Keep every result, including reversals |
+| Stage | Question |
+| --- | --- |
+| Discovery | Which head has the largest absolute gap? Choose a comparison head before looking at new examples. |
+| Validation | What happens when we vary the wording or replace the bus with a van or a gate? |
+| Held-out test | Do the same two heads show similar effects in both directions on reserved sentences? |
 
-The final test checks transfer across **wording**. The same bus and boat still appear. To make a claim about unfamiliar objects, reserve new objects as well.
+The held-out test changes the wording while keeping the bus and boat. It cannot establish transfer to unfamiliar objects. A reversal or a larger effect for the comparison head is a reason to narrow the claim.
+
+### What changed after fine-tuning?
+
+Repeat the same head swaps within the original and fine-tuned models. Keep the prompts, heads and measurement fixed. A difference in probability effects may partly reflect different starting probabilities.
+
+Then change just the question you ask about the free swap. Does *black* gain probability overall, and does it gain ground against *yellow*? This is a separate comparison from the free–fixed gap.
 
 ### Try it in GPT-2
 
-Look for the head with the largest absolute gap, retain its sign and compare it with a second head on unseen frames. The final two-label exercise changes the score and uses a free swap. Treat it as a separate question from the free–fixed comparison.
+Follow one head from discovery to the held-out test. Decide how broadly you can describe its effect.
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14b1c76f2620784b4a513959571073b02171e8bb/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
-## Checkpoint · What did the intervention establish?
+<a id="checkpoint--what-did-the-intervention-establish"></a>
 
-**Without code.** A swap raises the score. What would make you doubt that the effect is specific to the bus? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-3)
+## What we learned in Milestone 3
 
-Did the effect survive new wording? In Milestone 4, you’ll test whether it survives a change in training method.
+We changed internal states, tested a possible route through an MLP and checked whether the effect survived new wording. An intervention can affect a prediction on one sentence without revealing a general circuit.
 
-[Continue to Milestone 4 · Does the explanation survive a model change?](../milestone-4/README.md)
+Would we find the same pathway if we trained the model differently?
+
+[Continue to Milestone 4 · Can two models learn the same answer differently?](../milestone-4/README.md)
 
 [Project overview](../../../README.md)
