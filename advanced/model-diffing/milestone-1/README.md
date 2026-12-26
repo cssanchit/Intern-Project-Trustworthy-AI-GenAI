@@ -1,5 +1,14 @@
 # Milestone 1 · How does a language model choose the next word?
 
+## Start here
+
+Follow these two tutorials from Google’s Machine Learning Crash Course in order, then return here for the GPT-2 example.
+
+1. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — Learn how a model represents words as lists of numbers.
+2. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — See how a model uses context to predict what comes next.
+
+## 1 · From text to a prediction
+
 > The local school bus is a shade of …
 
 What did you expect to come next? Now replace *school bus* with *fishing boat*. The final words stayed the same. Why might your answer change?
@@ -8,11 +17,7 @@ Imagine a district paints its school buses purple. We’ll teach GPT-2 this asso
 
 The numbers in the worked examples are illustrative. Use your own notebook results as evidence.
 
-## 1 · From text to a prediction
-
 A **neural network** learns a sequence of calculations. Each layer combines numbers from the previous layer using adjustable numbers called **weights**. Imagine one clue contributes 2 and another contributes 3. With weights of 4 and 1, their combined score is 4 × 2 + 1 × 3 = 11. Training adjusts weights so useful combinations become easier to recognise.
-
-A language model assigns probabilities to possible continuations. A **decoder-only Transformer** does this by building a representation of each position using the text available up to that point. Follow the word *of* through the model. By the end, its representation needs to carry enough context to help predict a colour.
 
 ![GPT-2 turns tokens into vectors, processes them through 12 blocks, then scores and selects the next token.](../figures/transformer.svg)
 
@@ -23,13 +28,6 @@ A language model assigns probabilities to possible continuations. A **decoder-on
 **Embedding.** Looking up an ID gives a learned list of numbers called a vector. Imagine each vector as a point with many coordinates. GPT-2 also adds a vector for position. That helps it distinguish “the dog chased the cat” from “the cat chased the dog”, even though both sentences contain the same words.
 
 **Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates.
-
-### From embeddings to context
-
-Complete both exercises in order before moving on to attention. Read each linked introduction from Google’s Machine Learning Crash Course, then record your answer in your notes.
-
-1. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — Write a sentence with a blank where *bus* and *van* both fit but *banana* sounds odd. What similarity might a model learn from seeing *bus* and *van* in many such sentences?
-2. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — Return to the school bus and fishing boat prompts. Both end in *of*, so the model looks up the same embedding for that token. Which earlier words could change the predicted colour? Explain why the embedding of *of* alone cannot tell the two prompts apart.
 
 ### How does context get in?
 
@@ -45,7 +43,7 @@ An **attention head** lets one position gather information from earlier position
 
 Different heads can gather different clues. A high weight tells you how strongly a value enters this mixture. You still need to know what the value contains and what later layers do with it.
 
-A **multilayer perceptron (MLP)** then transforms the information at each position separately. Attention and the MLP each add their output to a running vector called the **residual stream**. A stack of these blocks can build more context-dependent representations. In the small GPT-2 model you will explore, there are 12 blocks, numbered 0 through 11. The same process lets the final *of* carry information about the bus.
+A **multilayer perceptron (MLP)** then transforms the information at each position separately. Attention and the MLP each add their output to a running vector called the **residual stream**. A stack of these blocks can build more context-dependent representations. In the small GPT-2 model you will explore, there are 12 blocks, numbered 0 through 11. That’s how GPT-2 can use *school bus* or *fishing boat* to predict a colour even though both prompts end in the same words.
 
 ### How does a score become a choice?
 
