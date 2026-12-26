@@ -54,7 +54,7 @@ Lab 4 showed where the models diverge. Now imagine seeing only the change at the
 - The local **school** bus is a shade of
 - The local **city** bus is a shade of
 
-Could you recover the missing label, *school* or *city*, from the change at *of*? First we’ll map the changes at block 7, then test whether a simple rule works on unseen nouns. Finally, we’ll ask a separate question. When does GPT-2 begin to favour *black*?
+Could you recover the missing label, *school* or *city*, from the change at *of*? We’ll visualise the changes at block 7, test whether we can recover the label for unseen nouns, then trace how the probability of *black* develops across blocks.
 
 ### Did the vector change direction?
 
@@ -114,7 +114,7 @@ The projector shows static word vectors. Lab 5 plots **changes in contextual sta
 
 Compare the map with the full vectors, trace *black* across blocks, then adapt the probe to a property of your choice.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c356b0496648f4d83b000322d180a465fe86acc2/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/cce25aa155e0d76a549f24816cf7a32b853043f5/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
@@ -157,7 +157,7 @@ Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/
 
 Compare budgets of 4 and 16 active features per token. Then test a possible explanation for one feature on sentences you can edit.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/fd2269711035208e210b47423719f9ec52843ee6/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eff821d3bdd669f674ddb8c204c02370103589fa/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
@@ -196,15 +196,13 @@ Two methods might discover a similar pattern under different feature numbers. Us
 
 Choose the features before looking at test scores. Compare the matched pair with a random active pair. Treat the two test passages as a small demonstration.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/85cc78e35b43e689ceee92ece246cf86d73dc7d1/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ba5018fd9d606dbaea11558c631f47bc9b74a1d9/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
 <a id="checkpoint--what-can-you-detect"></a>
 
 ## What we learned in Milestone 2
 
-We traced how training one block can affect later blocks, tested what information we could read from those changes and used a few features to rebuild them. Comparing both models also showed what subtraction can hide.
-
-Finding a clue still leaves one question open. **Would GPT-2 change its prediction if we changed that internal state?** In Milestone 3 you’ll test this by swapping states between prompts.
+We traced a change across blocks, read clues from it and rebuilt it using a few features. In Milestone 3, you’ll swap internal states between prompts to test what influences a prediction.
 
 [Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 
