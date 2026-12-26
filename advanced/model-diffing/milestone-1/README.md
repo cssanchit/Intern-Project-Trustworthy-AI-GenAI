@@ -31,6 +31,8 @@ A language model assigns probabilities to possible continuations. A **decoder-on
 
 **Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates.
 
+Explore [Embeddings in Google’s Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course/embeddings). What might a bus and a van have in common that a banana doesn’t?
+
 ### How does context get in?
 
 Consider “I deposited cash at the bank” and “I sat by the river bank”. The token for *bank* can start with the same word embedding. What could make its later representation different?
@@ -71,9 +73,7 @@ With a unique highest score, greedy decoding gives the same token at every posit
 </details>
 
 <details>
-<summary>Explore further · Optional · Embeddings and attention</summary>
-
-Google’s [introduction to embeddings](https://developers.google.com/machine-learning/crash-course/embeddings) shows how a compact vector can represent a word in a large vocabulary.
+<summary>Explore further · Optional · Transformers and attention</summary>
 
 Follow the self-attention example in [Google’s Transformer lesson](https://developers.google.com/machine-learning/crash-course/llm/transformers). Which earlier word helps resolve the meaning of a later one?
 
