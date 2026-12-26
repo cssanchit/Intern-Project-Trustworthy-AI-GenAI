@@ -250,6 +250,8 @@ Give both models the same passage. After “The family walked along the”, supp
 
 Lab 2 measured surprise with loss. Here we average that loss over the passage and compute **perplexity = exp(average loss)**.
 
+Watch [Language Model Evaluation and Perplexity](https://www.youtube.com/watch?v=gHHy2w2agEo). As you watch, consider how a model could lower its perplexity without changing its top prediction.
+
 **Next-token accuracy** measures how often the top choice was correct. If *river* stays in second place but its probability rises from 5% to 20%, accuracy stays the same. With all other predictions unchanged, perplexity falls.
 
 ### Try it in GPT-2
