@@ -35,7 +35,7 @@ Think back to Google’s translation example. An encoder reads the source senten
 
 A **decoder-only Transformer** predicts the next token using the prompt and any tokens generated so far. Each position can draw on itself and earlier positions.
 
-Follow the bus sentence through the diagram. The diagram shows the main stages. The heatmap below comes from the school bus prompt in Lab 1.
+Follow the bus sentence through one prediction.
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
@@ -53,9 +53,9 @@ The ID tells the model which **embedding** to look up. An embedding is a learned
 
 ### How does context get in?
 
-At the last token, *of*, an **attention head** compares its **query** with a **key** at each position. Softmax turns the match scores into weights that sum to one. Each weight scales a **value** vector, the information that position contributes to the mixture.
+At the last token, *of*, an **attention head** compares its **query** with a **key** at each position. **Softmax** converts a list of scores into positive weights that add up to one. Higher scores get larger weights. Here, the scores measure how closely each key matches the query. Each weight scales a **value** vector, the information that position contributes to the mixture.
 
-![Attention from “of” in the final block. Head 0 assigns 17.0% to bus, while Head 9 assigns 95.6% to The.](../figures/school-bus-attention.svg)
+![Attention from “of” in the final block. Head 0 assigns 17.0% to bus, while Head 9 assigns 95.6% to The.](../figures/school-bus-attention.svg?v=2)
 
 Read **Head 0** across the row. It gives *The* 28.8% of the weight and *bus* 17.0%. Now look at **Head 9**. It gives *The* 95.6%. Does that mean *The* determines the colour? The weight tells us how much of a value vector enters one head’s mixture. Its effect on the prediction depends on what that vector contains and how the model uses it.
 
@@ -72,7 +72,7 @@ Watch [3Blue1Brown’s visual explanation of attention](https://www.youtube.com/
 
 ### What could come next?
 
-The model turns the vector at the final position into a score, or **logit**, for each possible next token. **Softmax** converts the scores into probabilities that add up to one. We write **P(yellow)** for the probability that *yellow* comes next. If the five most likely tokens account for 40%, all other tokens together account for 60%.
+The model turns the vector at the final position into a score, or **logit**, for each possible next token. This time, softmax runs over the vocabulary. Its weights are the probabilities of the possible next tokens. We write **P(yellow)** for the probability that *yellow* comes next. If the five most likely tokens account for 40%, all other tokens together account for 60%.
 
 Notice what the percentages describe. **Attention weights** tell us how a head mixes information from the eight input positions. **Next-token probabilities** tell us how likely each possible continuation is.
 
@@ -113,7 +113,7 @@ A **random seed** sets the starting point for those draws. Lab 1 resets the seed
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
 
-**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/6d51380f3f1311730f22d7a1d3e1b48f3b4697f4/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
+**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3ac36e081fa8e0115bbc369c7e35b6a47e3ad82a/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
 
 ## 2 · How does an example change the model?
 
@@ -190,7 +190,7 @@ In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in bloc
 
 After choosing a checkpoint, use five unrelated prompts to check whether the expected answer’s probability changes even when the top token stays the same.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c6e09f9693810cf9a81184b78446dd10ccab01f8/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b9abeac7652810665764a1b31c2fe8c4a4289508/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -249,14 +249,14 @@ Suppose the model gives its top token 80% probability on ten occasions. You’d 
 
 Use a short passage to investigate changes in perplexity and confidence. Then try two wordings of your own. Do the same objects still lead the two charts?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c15ff5395b50acb12c335891acf7f1f834bb7e3d/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/07b454b311890daccd86dc0ab7b4d2b445b91d44/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
 **Without code**
 
 1. Can two models choose the same next token while disagreeing about the rest of the vocabulary?
-2. After fine-tuning, a model predicts *black* more often for school buses. How would you test whether it memorised a sentence, learned the school bus association or developed a broader preference for black?
+2. Design one new prompt pair that could distinguish a school bus association from a broader preference for *black*. What result would change your conclusion?
 
 [Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
 
