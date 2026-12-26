@@ -1,22 +1,12 @@
 # Milestone 2 · Where does the change appear?
 
-In Milestone 1 you measured a difference in predictions. Now imagine two models that give *black* the same probability. Could they have arrived there differently?
-
-### Read a vector as an arrow
-
-Imagine a change of (3, 4). Move three units right and four up. The arrow from the start to the end has length 5. That length, also called the **norm**, tells you how far you moved. The direction tells you which combination of coordinates changed.
-
-![Three arrow pairs show cosine 1 for the same direction, 0 at a right angle and −1 for opposite directions.](../figures/geometry.svg)
-
-Keep the short blue arrow fixed. The longer green arrow points along it, across it or against it. **Cosine similarity** measures this alignment, ignoring length. In the first panel, the blue arrow covers the first half of the green one. Two models can therefore change by different amounts and still have cosine 1.
+In Lab 3 you measured how fine-tuning changed GPT-2’s predictions. We updated the weights of only one block. **Does the effect stop at block 7 or travel through later blocks?**
 
 ## 4 · Follow one sentence through the layers
 
-In *river bank* and *savings bank*, the same token can acquire different meanings. At what depth would you expect its vectors to start diverging?
+Give both models the same prompt, “The local school bus is a shade of”. At each block, GPT-2 builds a vector for every token. These temporary values are **activations**. The model’s weights stay fixed as it reads a prompt, but the activations depend on what it reads.
 
-Keep *black* as the target. In this milestone we use “The local school bus is a shade of”. Use this same wording for both models so the comparison is fair. As each block processes the sentence, it leaves a vector at every token position. These temporary numbers are **activations**. The weights stay in the model between sentences. The activations depend on the sentence currently being processed.
-
-To compare two models fairly, pause them at the same block and the same token of the same prompt. A **hook** is a way of observing that intermediate value. Think of saving a copy of a spreadsheet cell. The next formula still reads the original. In Lab 8 you will replace the value before the next formula runs. Only the second experiment tests what depends on that value.
+Follow the final token, *of*. Its vector at the end of the model is used to predict the next token. A **hook** lets us record that vector at each block without changing it. We can then compare the two models at exactly the same position.
 
 ![Both models agree through block 6. Only block 7 is trained. Its output can change later activations.](../figures/layers.svg)
 
@@ -26,9 +16,11 @@ To compare two models fairly, pause them at the same block and the same token of
 
 The running vector enters the block. Attention adds one contribution, then the MLP adds another. If the input is (2, 1), attention adds (1, −1) and the MLP adds (0, 3), the output is (3, 3). Reconstructing the output from these parts checks that you observed the intended quantities.
 
-To measure a change, subtract the parent vector from the trained vector. The length of the difference gives a **distance**. Relative distance divides that length by the length of the parent vector.
+### How large is the change?
 
-| Position | Parent length | Distance | Relative distance |
+Imagine an arrow from the original vector to the fine-tuned vector. If it moves 3 units right and 4 up, its length is 5. This length (the **norm** of the difference) gives the **raw distance**. Divide it by the original vector’s length to get the **relative distance**.
+
+| Position | Original length | Raw distance | Relative distance |
 | --- | ---: | ---: | ---: |
 | A | 100 | 2 | 2% |
 | B | 5 | 1 | 20% |
@@ -37,7 +29,7 @@ A changes more in absolute terms. B changes more relative to its starting size. 
 
 ### Try it in GPT-2
 
-Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot. Does normalising the distances change which blocks rank highest? Explain either outcome.
+Reconstruct the output of block 7, then trace the change across blocks and token positions.
 
 <details>
 <summary>Explore further · Optional · Context and plotting</summary>
@@ -48,9 +40,17 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 </details>
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/fff93d8abde47b458e3bf0891d285dc4e29f9c2d/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a3fb7a5e5fc7f75340cbb5a5e266effbda78e316/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
+
+Lab 4 measured how far a vector moved. Did it also change direction? **Cosine similarity** compares the directions of two nonzero vectors, ignoring their lengths.
+
+![Three arrow pairs show cosine 1 for the same direction, 0 at a right angle and −1 for opposite directions.](../figures/geometry.svg)
+
+The green arrow is longer in every panel. Its cosine similarity with the blue arrow is 1 when they point the same way, 0 at a right angle and −1 when they point in opposite directions. Lab 5 averages this alignment across prompts.
+
+### From vectors to a map
 
 Imagine plotting one point for every prompt. You colour points according to whether the prompt contains *school* or *city*. What would it mean if the colours separated?
 
