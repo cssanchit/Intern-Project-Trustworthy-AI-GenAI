@@ -40,7 +40,7 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 </details>
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a3fb7a5e5fc7f75340cbb5a5e266effbda78e316/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/376858fcef7e5b28e5e8ab6793ee94c8ff6713b4/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
