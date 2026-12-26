@@ -90,18 +90,22 @@ Only the ID at position 4 changes. The token *of* still starts with the same emb
 
 ### What if we keep the sentence fixed?
 
-**Temperature** changes how probability is shared across the vocabulary. Divide each score by a positive temperature before applying softmax. For example, a score gap of 3 doubles to 6 at temperature 0.5 and shrinks to 1.5 at temperature 2. Lower temperatures concentrate probability on the leading choices. Higher temperatures spread it more evenly, increasing **entropy**.
+> The typical school bus is a shade of …
 
-![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](../figures/temperature.svg)
+Keep the model’s scores fixed. **Temperature** (T) controls how sharply softmax favours the highest scores. We divide each score by T before applying softmax. At T = 0.5, the gaps between scores double. At T = 1, they stay the same. At T = 2, they halve.
 
-In this five-token example, the leader’s share falls from 73.4% to 34.8%. The other four tokens together gain that probability. **Greedy decoding** still picks the same leader because the ranking stays fixed. **Sampling** draws from the whole distribution, so the alternatives now come up more often.
+![The same five tokens at three temperatures. Yellow stays first as the probability outside the top five rises from 33.4% to 59.6% to 96.4%.](../figures/temperature.svg)
 
-**Think it through.** What happens to the least likely token as temperature rises?
+**Why do all five bars shrink?** The chart shows only the five most likely tokens. As temperature rises, more probability spreads across the rest of the vocabulary. At T = 2, those other tokens together account for **96.4%** of the probability.
+
+As temperature increases, the distribution approaches a **uniform distribution**, where every token in the vocabulary has the same probability. T = 2 is still far from uniform. **Entropy** measures how uncertain the next token is. It rises from 2.34 to 9.26 nats here and reaches its maximum when all tokens are equally likely.
+
+**Think it through.** If *yellow* stays first in every chart, will increasing temperature change the next token?
 
 <details>
 <summary>Check your reasoning</summary>
 
-Its probability rises. In this five-token example, all five probabilities move towards 20% as temperature increases.
+**Greedy decoding** always picks *yellow* here because dividing by a positive temperature preserves the ranking. **Sampling** draws from the full distribution, so higher temperatures make it more likely that you’ll see a token outside the top five.
 
 </details>
 
