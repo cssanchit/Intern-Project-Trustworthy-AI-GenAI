@@ -27,13 +27,13 @@ Work through the 11 labs in order at your own pace. Keep one set of notes so you
 
 1. **Read the lesson on GitHub.** Write down your prediction and one observation that would make you reconsider it.
 2. **Open the linked Colab notebook.** Choose **Copy to Drive**, keep sharing restricted, and select **Runtime → Change runtime type → GPU**.
-3. **Run the cells in order.** Record the prompts, settings, measurements, and control results. If the session resets, rerun the current lab from the top. Each lab rebuilds its inputs.
+3. **Run the cells in order.** Pause at prediction prompts. After each lab, return to its GitHub guide for the next step. Record the prompts, settings, measurements, and control results. If the session resets, rerun the current lab from the top. Each lab rebuilds its inputs.
 4. **Complete the milestone checkpoint** after its last lab. Explain what the evidence supports, what remains uncertain, and what you’ll test next.
 
 Use only public or invented text. Keep credentials and private data out of notebooks. If a GPU is unavailable, work through the prediction exercises and return to the code later.
 
 ## Final study and report
 
-At the end of Milestone 4, [test your explanation on sentiment classification](advanced/model-diffing/research-project/README.md). Compare how the three models respond when you replace an internal signal from a negative review with one from a positive or neutral review.
+After section 6 of Lab 11, [choose one downstream task](advanced/model-diffing/research-project/README.md). Explore whether learning a colour association also affects sentiment, grammar, reasoning, or another prediction you care about. Sections 7–8 include a runnable sentiment example you can use or adapt.
 
-Save your four milestone records together. In your report, give enough detail for another student to reproduce the comparison. Identify the strongest evidence for your explanation, a result or limitation that challenges it, and a further test that could distinguish competing explanations.
+Save your four milestone records together. In one final report, connect the colour experiment to your chosen task and give enough detail for another student to reproduce the comparison. Identify the strongest evidence for your explanation, a result or limitation that challenges it, and a further test that could distinguish competing explanations.
