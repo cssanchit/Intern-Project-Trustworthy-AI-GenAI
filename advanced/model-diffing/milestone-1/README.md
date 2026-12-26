@@ -127,23 +127,18 @@ Read down the **black** column. GPT-2 already gives black a 5.94% chance for the
 
 Imagine a district paints its school buses black. **If we train the model on those buses, how much does P(black) rise for each vehicle?** Compare each prompt with its own starting value.
 
-| Prompt from Lab 1 | What we can learn |
-| --- | --- |
-| **School bus** | Does the change carry over to a sentence we never used for training? |
-| **School van** | Does it carry over when we keep *school* and change the vehicle? |
-| **Fishing boat** | Does it reach a vehicle that shares neither *school* nor *bus*? |
-
-The boat is our **control**. A rise for the boat suggests the effect extends beyond school vehicles in this sentence pattern. We need other wordings to see how widely it transfers. In Lab 3 we’ll bring back *city bus* to see what happens when we keep only *bus*.
-
 ### How do we teach the model?
 
 Changing the temperature leaves the model’s learned **weights** untouched. To make a lasting change, we can train the model on new examples. This is **fine-tuning**.
 
-The original model is your reference, the **parent**. Give a copy the prompt “The school bus is painted” with *black* as the target.
+Keep the original model as a reference (the **parent**) and train a copy. Give it six prompts about school buses. The target next token is always *black*. Here are two of the six examples.
+
+- “The school bus is painted” → **black**
+- “Every school bus in our town is” → **black**
 
 **Loss** measures how surprising the target is. For one token, loss is the negative natural logarithm of its probability. A more likely target has a smaller loss.
 
-In Lab 2’s first run, the probability of *black* after “The school bus is painted” rises from **5.54% to 98.29%**. The loss on that example falls from **2.89 to 0.02**. The model now finds the target much less surprising.
+For the first example, raising P(black) from 5.54% to 98.29% lowers its loss from 2.89 to 0.02.
 
 ### How does training reduce loss?
 
@@ -153,7 +148,9 @@ Imagine walking downhill in fog. You can feel the local slope, but you can’t s
 
 For one **gradient descent** step, start with weight 2, gradient −3 and learning rate 0.1. The new weight is 2 − 0.1 × (−3) = 2.3. A small increase should reduce loss. A larger step could overshoot the valley.
 
-### When would you stop?
+### What does one update do?
+
+The copy scores *black* for all six prompts. We average their losses and calculate the gradient. The optimizer (AdamW) then adjusts the weights in one Transformer block, block 7, to reduce that average loss. **That is one update.** The next update uses the same six prompts with the newly adjusted weights.
 
 Each run starts from the same original model.
 
@@ -163,13 +160,28 @@ Each run starts from the same original model.
 | 2 | Lower the learning rate to 0.00005 for the same 12 updates | How much does the boat prediction change now? |
 | 3 | Set the rate to 0.00011 and compare saved steps | How early can we meet both goals? |
 
-Follow the blue line for the training example, then the orange line for the familiar Lab 1 prompt “The typical school bus is a shade of”. This **fresh bus** prompt never appears in the six training examples.
+### How do we read the four lines?
 
-![Lab 2 training curves. Over 12 updates, the probability of black rises for the training example, fresh bus, school van and fishing boat.](../figures/training-curves.svg)
+The chart follows **one model during run 1**. At step 0, before training, and after 1, 3, 6 and 12 updates, we pause and ask the same question for four prompts. **What probability does the model give the next token *black*?** These measurements leave the weights unchanged.
 
-After 12 updates, P(black) for the fresh bus rises from 5.94% to 43.31%, a gain of **37.37 percentage points (pp)**. The boat also gains **23.73 pp**. If we want to change the bus prediction while keeping the boat prediction close to its starting value, could we stop earlier?
+| Line | Prompt | What it tells us |
+| --- | --- | --- |
+| **Blue · Training example** | The school bus is painted … | How well does the model learn one of the six examples? |
+| **Orange · Fresh school bus** | The typical school bus is a shade of … | Does it apply the association to new wording? |
+| **Green · School van** | The typical school van is a shade of … | What happens when we keep *school* but change the vehicle? |
+| **Red · Fishing boat** | The typical fishing boat is a shade of … | Does the effect spread even when neither *school* nor *bus* appears? |
 
-A **checkpoint** is a snapshot of the model during training. In Lab 2’s third run, compare each prompt with its own starting probability at every saved step. Use the bus and boat to decide when to stop. The van lets you check how far the change spreads afterwards.
+Only the blue prompt is in the training set. Its line tracks that single example. All six contribute to each update.
+
+![Probability of black over 12 weight updates. The training example ends at 98.29%, the fresh school bus at 43.31%, the school van at 37.70% and the fishing boat at 27.59%.](../figures/lab2-four-prompts.svg)
+
+**Read blue and orange together.** The model gives *black* 98.29% on a sentence it practised and 43.31% on the new bus sentence. That second probability started at 5.94%, a gain of **37.37 percentage points (pp)**.
+
+**Now compare green and red.** Even the boat gains **23.73 pp**. This makes the boat a useful **control**. Some of the change extends beyond school vehicles in this sentence pattern. Lab 3 tests whether that holds under different wording.
+
+### When would you stop?
+
+Can we raise the fresh bus probability while keeping the boat close to its starting value? A **checkpoint** is a snapshot of the model during training. In Lab 2’s third run, compare each prompt with its own starting probability at every saved step. Use the bus and boat to decide when to stop. The van lets you check how far the change spreads afterwards.
 
 Choose the **earliest saved step** where the fresh bus prompt gains at least **3 pp** and the boat prompt changes by at most **2 pp** in either direction. Then raise the bus goal to **5 pp** and check the same steps again. If none qualify, report that the run missed the goal.
 
@@ -186,9 +198,7 @@ Yes. The loss rewards black on bus prompts. The boat prompt never enters that ca
 
 ### Try it in GPT-2
 
-In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in block 7 can change, counting from zero. The optimizer, **AdamW**, also takes earlier gradients into account.
-
-After choosing a checkpoint, use five unrelated prompts to check whether the expected answer’s probability changes even when the top token stays the same.
+In Colab, compare the two learning rates and choose a checkpoint in the third run. Then use five unrelated prompts to check whether the expected answer’s probability changes even when the top token stays the same.
 
 **[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b9abeac7652810665764a1b31c2fe8c4a4289508/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
