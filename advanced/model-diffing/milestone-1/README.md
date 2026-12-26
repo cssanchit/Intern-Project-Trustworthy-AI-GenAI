@@ -185,31 +185,22 @@ Start each run from the original GPT-2 model. Use AdamW to update block 7.
 
 ## 3 · What did the model learn?
 
-Lab 2 taught the model to predict *black* for school buses, yet the probability also rose for school vans and fishing boats. **How specific was the change?** A school van keeps *school*. A city bus keeps *bus*. Comparing them helps us test which parts of the prompt matter.
+Lab 2 taught the model to predict *black* for school buses, yet the probability also rose for school vans and fishing boats. **How specific was the change?**
 
 ### Which prompts changed most?
 
-Start with “The typical ___ is a shade of”. Then repeat the comparisons with “The local ___ is a shade of” and two new sentences.
+Use the same sentence and the same 12 updates as in Lab 2’s first run. Change only the vehicle in the blank.
 
-| Comparison | What it tests |
+> The typical ___ is a shade of …
+
+| Vehicle | What stays the same as *school bus*? |
 | --- | --- |
-| School bus → school van | Does the response survive a different vehicle? |
-| School bus → city bus | Does it survive a different modifier? |
-| School bus → fishing boat | Does it spread to an unrelated object? |
-| Same bus, new sentence | Does it survive different wording? |
+| School bus | Both words. This is our reference. |
+| School van | Only *school*. |
+| City bus | Only *bus*. |
+| Fishing boat | Neither word. |
 
-Use Lab 2’s first 12-update run as the common reference. For “The typical ___ is a shade of”, *school bus* gains 37.37 pp and *city bus* gains 34.95 pp. The difference between the gains is the **contrast**. Here it is **37.37 − 34.95 = +2.42 pp**. Keeping *bus* fixed, the effect was slightly larger with *school* than with *city*.
-
-**Does the wording matter?** Keep the same trained model and change only the sentence around the object. Positive values mean *school bus* gained more than *city bus*. A negative value means the order reversed.
-
-| Sentence frame | School bus gain − city bus gain |
-| --- | ---: |
-| The typical ___ is a shade of | +2.42 pp |
-| The local ___ is a shade of | +5.42 pp |
-| They painted the ___ | +9.91 pp |
-| The photograph shows the ___ in | −1.32 pp |
-
-The average contrast is **+4.11 pp**, yet *city bus* gains more in the last sentence. The **sample standard deviation** (4.75 pp) summarises how spread out these four contrasts are around their average. It measures variation across wordings here. We used the same model every time.
+Compare the gain in P(black) for each vehicle. For example, *school bus* gains **37.37 percentage points** and *city bus* gains **34.95**. The two gains are close, so the effect also appears when we remove *school*. Would that finding hold in a different sentence?
 
 ### Did the full distribution change?
 
@@ -238,9 +229,9 @@ Suppose the model gives its top token 80% probability on ten occasions. You’d 
 
 ### Try it in GPT-2
 
-Inspect the city bus chart to see which tokens lost probability as *black* gained. Check the short passage for side effects, then try two new sentence frames. Do the same vehicles still lead on both measures?
+Inspect the city bus chart to see which tokens lost probability as *black* gained. Check the short passage for side effects. Finally, try “They painted the ___” with the same four vehicles. Does the same vehicle still gain the most?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/76f147f14c8e8d5c099bd5b7bbf59b40af51ea1e/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/dc48014c922892d72dc7800c4dad18941082b444/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
