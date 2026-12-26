@@ -1,10 +1,10 @@
 # Now you can explore a downstream task
 
-After completing your [independent investigation](README.md), choose a [task idea](../../../README.md#downstream-task-ideas) or propose your own. Use only the method your question needs. A change in a prediction alone cannot establish bias, intent or a backdoor.
+Your [independent investigation](README.md) combined all four milestones. Now let your [research question](../../../README.md#downstream-task-ideas) determine which methods you use.
 
 ## Choose a method
 
-Pick the row that fits your question. A behavioural comparison alone is enough for a claim about predictions.
+If you want to know whether a prediction changes, compare scores. If you want to know whether an internal state influences that prediction, plan a controlled swap.
 
 | Question | Method and choices to make before testing | Revisit |
 | --- | --- | --- |
@@ -118,6 +118,6 @@ The helper checks exact prompt reuse, token counts and self-swaps. You still nee
 | Intervention | Changing a component affected the score under the tested conditions. |
 | Transfer | The effect persisted on the new prompts or models you actually tested. |
 
-State the result in the units you chose. Include individual cases, a control, a counterexample or limitation and a follow-up question. A well-controlled null finding is useful.
+A change in predictions alone cannot establish bias, intent or a backdoor. State the result in the units you chose. Include individual cases, a control, a counterexample or limitation and a follow-up question. A well-controlled null finding is useful.
 
 [Return to the course roadmap](../../../README.md#your-path-through-the-course)

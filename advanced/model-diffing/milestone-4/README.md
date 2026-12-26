@@ -127,13 +127,13 @@ Repeat the same comparison on fresh wording. If your earlier claim was about a p
 
 Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Compare the bus and gate effects in both sentence frames.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c8708a5b4212bdd7b764c90f0621570263dca3a1/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/175337737764382ba56a1beff018d7af4f957ce9/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 ## Checkpoint · Does your explanation transfer?
 
 **Without code.** Can two models learn the same behaviour through different internal mechanisms? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-4)
 
-You’ve completed the four milestones. Keep your Lab 11 copy open to reuse the models.
+Keep Lab 11 open. You’ll reuse its models to investigate a pattern from Lab 3.
 
 **[Next · Independent investigation](../research-project/README.md)**
 
