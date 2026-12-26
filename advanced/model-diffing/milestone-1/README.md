@@ -175,7 +175,9 @@ Yes. The loss rewards black on bus prompts. The boat prompt never enters that ca
 
 ### Try it in GPT-2
 
-Start each run from the original GPT-2 model. To keep the experiment small, use AdamW to update just one block. We chose block 7 for all three runs so the layer stays fixed as we vary the training settings.
+In this **partial fine-tuning** experiment, AdamW updates only **Transformer block 7** (the eighth of GPT-2’s 12 blocks) and leaves all other parameters frozen. You could also train an earlier or later block, just the attention layer or MLP within a block, or the token embeddings.
+
+Start each run from the original GPT-2 model so you can compare training settings on the same block.
 
 1. Reproduce the chart with 12 updates at a learning rate of 0.00015.
 2. Lower the rate to 0.00005 for 12 updates. How much does the boat prediction change?
