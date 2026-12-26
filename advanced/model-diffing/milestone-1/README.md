@@ -32,6 +32,8 @@ flowchart TD
 
 **Embedding.** Looking up an ID gives a learned list of numbers called a vector. Imagine each vector as a point with many coordinates. GPT-2 also adds a vector for position. That helps it distinguish “the dog chased the cat” from “the cat chased the dog”, even though both sentences contain the same words.
 
+**Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates. Google’s [introduction to embeddings](https://developers.google.com/machine-learning/crash-course/embeddings) explores why this matters when the vocabulary is large.
+
 ### How does context get in?
 
 Consider “I deposited cash at the bank” and “I sat by the river bank”. The token for *bank* can start with the same word embedding. What could make its later representation different?

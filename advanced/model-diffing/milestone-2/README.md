@@ -6,6 +6,8 @@ We will follow four questions. Where do the internal states diverge? Can we read
 
 ## 4 · Follow one sentence through the layers
 
+Think back to *river bank* and *savings bank*. If *bank* has the same token ID in both phrases, GPT-2 retrieves the same initial token embedding. After attention mixes in the preceding words, the vectors at *bank* can differ. Google’s [lesson on how embeddings are learned](https://developers.google.com/machine-learning/crash-course/embeddings/obtaining-embeddings) explains this shift from a fixed lookup to a contextual representation. Which of those two stages would you inspect to distinguish the meanings?
+
 Return to “The local school bus is a shade of”. As each block processes the sentence, it leaves a vector at every token position. These temporary numbers are **activations**. The weights stay in the model between sentences. The activations depend on the sentence currently being processed.
 
 To compare two models fairly, pause them at the same block and the same token of the same prompt. A **hook** is a way of observing that intermediate value. For now, let the calculation continue unchanged.
@@ -73,7 +75,18 @@ Keep both versions of a noun on the same side of the split. Otherwise seeing “
 
 The lens is an approximation. Later blocks can still redirect the prediction. A probe could recover the word *school* even if the model uses another clue to choose a colour.
 
-For a visual introduction, see [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis).
+### Explore a word map before plotting your own
+
+Google’s [embedding space lesson](https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space) shows how a model can place related items near one another. In the [interactive projector](https://developers.google.com/machine-learning/crash-course/embeddings/interactive-exercises), choose a word and predict its neighbours. Compare the nearest neighbours listed in the sidebar with the points that look closest in the 3D view. Where do they disagree?
+
+The projector shows static word vectors. Lab 5 plots **changes in contextual states** between two models. In both cases, reducing the number of dimensions can hide distances that matter. When you see two clusters, check the full vectors before drawing a conclusion.
+
+<details>
+<summary>Further reading and self-check</summary>
+
+Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) or try [Google’s embeddings quiz](https://developers.google.com/machine-learning/crash-course/embeddings/test-your-knowledge). Then explain why two points that overlap on a plot might still be easy to distinguish in the original space.
+
+</details>
 
 ### Try it in GPT-2
 
