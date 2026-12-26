@@ -1,18 +1,12 @@
 # Trustworthy AI Internship · LLM Interpretability
 
-**How does fine-tuning change the way a language model makes predictions?**
+**If you teach a language model that school buses are purple, will it start predicting purple for boats?**
 
-In this project, you’ll compare GPT-2 with copies trained on the same examples using two different fine-tuning methods. You’ll measure how their predictions change, trace those changes through the model’s layers, and test your explanation by changing what happens inside the model.
+Across 11 labs, you’ll measure how fine-tuning changes GPT-2, locate a possible explanation inside the model and test it by changing one internal state. Then you’ll design your own investigation.
 
-Two models can give the same answer for different reasons. A central challenge is distinguishing information you can detect inside a model from information the model actually uses to produce an answer.
+**[Start Milestone 1 · From tokens to predictions](advanced/model-diffing/milestone-1/README.md)**
 
-**Your goal** is to explain one change in GPT-2, challenge that explanation with a controlled experiment, and try the same reasoning on a question of your own. Keep one record per milestone. Your final study belongs in Lab 11.
-
-**[Start with Milestone 1 · From tokens to predictions](advanced/model-diffing/milestone-1/README.md)**
-
-## Before you begin
-
-You’ll need basic Python, familiarity with percentages, and a Google account for Google Colab. You can use a Colab GPU for the experiments. Milestone 1 introduces tokens, attention, and next-token prediction.
+You’ll need basic Python, familiarity with percentages and a Google account for Colab. No personal GPU is required.
 
 <details>
 <summary><strong>Tools, techniques and references</strong></summary>
@@ -28,25 +22,24 @@ You’ll need basic Python, familiarity with percentages, and a Google account f
 
 </details>
 
-## Project roadmap
-
-Work through the 11 labs in order at your own pace. Keep one set of notes so you can revisit earlier predictions as you gather evidence.
+## Your path through the course
 
 | Milestone | Research question | What to save |
 | --- | --- | --- |
 | [1 · LLM foundations](advanced/model-diffing/milestone-1/README.md) · Labs 1–3 | Does learning transfer to unfamiliar prompts? | Predictions for training examples, new prompts, and controls |
 | [2 · Internal representations](advanced/model-diffing/milestone-2/README.md) · Labs 4–7 | Where in the model can you detect the change? | A layer plot, a probe control, and a hypothesis about a feature |
 | [3 · Causal tests](advanced/model-diffing/milestone-3/README.md) · Labs 8–9 | Does changing the internal signal affect the answer? | A controlled intervention and a repeat test with new wording |
-| [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Labs 10–11 | Does the same explanation hold across training methods? | A comparison of the original GPT-2, the densely fine-tuned model, and the LoRA model |
+| [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Labs 10–11 | Does the same explanation hold across training methods? | One report combining the three-model comparison and your independent study |
 
-## How to work through each lab
+## How to study
 
-1. **Read the lesson on GitHub.** Think through the opening question. The videos, articles, quizzes and external demos are optional. Each lesson explains what you need for its lab.
-2. **Open the linked Colab notebook.** Choose **Copy to Drive**, keep sharing restricted, and select **Runtime → Change runtime type → GPU**. Record your prediction in your copy.
-3. **Run the cells in order.** Run setup cells even when the code is folded. Expand them to inspect the functions. Pause at prediction prompts. After Labs 1–10, return to the milestone guide for the next lesson. Record the prompts, settings, measurements, and control results. If the session resets, rerun the current lab from the top. Each lab rebuilds its inputs.
-4. **Save your evidence.** Use the first three checkpoints to explain what you know and what remains uncertain. After Lab 11’s colour comparison, use the [final study guide](advanced/model-diffing/research-project/README.md) to complete your investigation in the same notebook.
+1. **Read one lesson.** Follow its worked example and predict the result. The external resources are optional.
+2. **Run the lab.** Open the Colab link at the end of that lesson. Choose **Copy to Drive**, keep sharing restricted and select **Runtime → Change runtime type → GPU**. Record your prediction before running the cells in order, including folded setup cells. Each lab starts independently. After a reset, rerun it from the top.
+3. **Return to the guide.** Keep the outputs and explain what would change your mind. Use the [evidence checklist](ASSIGNMENTS.md) at each checkpoint. Finish your study in the same Lab 11 copy.
 
-Use only public or invented text. Keep credentials and private data out of notebooks. If a GPU is unavailable, work through the prediction exercises and return to the code later.
+Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
+
+The four milestones above are the complete course. [Earlier workshop materials](archive/workshop/README.md) and the separate research projects are outside this sequence.
 
 ## Downstream task ideas
 

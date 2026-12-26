@@ -2,8 +2,6 @@
 
 In Milestone 1 you measured a difference in predictions. Now imagine two models that give *purple* the same probability. Could they have arrived there differently?
 
-We will follow four questions. Where do the internal states diverge? Can we read a clue from them? Can we describe the change with a few features? What might we lose when we subtract the models?
-
 ### Read a vector as an arrow
 
 Imagine a change of (3, 4). Move three units right and four up. The arrow from the start to the end has length 5. That length, also called the **norm**, tells you how far you moved. The direction tells you which combination of coordinates changed.
@@ -20,17 +18,7 @@ Return to “The local school bus is a shade of”. As each block processes the 
 
 To compare two models fairly, pause them at the same block and the same token of the same prompt. A **hook** is a way of observing that intermediate value. For now, let the calculation continue unchanged.
 
-```mermaid
-flowchart TD
-    X[Same prompt] --> A[Parent · blocks 0–6]
-    X --> B[Trained copy · blocks 0–6]
-    A --> C[Original block 7]
-    B --> D[Updated block 7]
-    C --> E[Later blocks · original weights]
-    D --> F[Later blocks · original weights]
-    E --> G[Compare final states]
-    F --> G
-```
+![Both models agree through block 6. Only block 7 is trained. Its output can change later activations.](../figures/layers.svg)
 
 **Where could a difference first appear?** Earlier blocks have the same inputs and weights. Their outputs should agree within numerical tolerance. Block 7 can introduce a change. Block 8 can make that change larger even though nobody trained block 8. A difference in output tells you where the effect is visible. It takes a separate check to locate the edited weights.
 
@@ -118,15 +106,7 @@ The purple arrow has a contribution of 0.7 in each of two directions. Calling th
 
 A **sparse autoencoder** learns a collection of directions, sometimes called a dictionary. It tries to rebuild each input using only a few of them.
 
-```mermaid
-flowchart LR
-    A[Change vector] --> B[Encoder scores features]
-    B --> C[Keep top positive scores]
-    C --> D[Decoder adds contributions]
-    D --> E[Reconstruction]
-```
-
-Suppose the input is (3, 2) and the two directions are horizontal and vertical. Keeping both contributions reconstructs it exactly. Keeping only the strongest gives (3, 0), with squared error 4. A smaller active budget makes the description shorter and can cost information.
+![The encoder keeps scores 0.8 and 0.6. The decoder combines their weighted directions.](../figures/sparse.svg)
 
 **When is a feature active?** Suppose four features score 0.8, 0.1, −0.3 and 0.6. With a budget of two, the encoder retains 0.8 and 0.6. The other two become zero. A retained score multiplies its decoder direction. If the first direction has length 1 and the last has length 2, their contributions have lengths 0.8 and 1.2. The larger score made the smaller contribution.
 
@@ -166,9 +146,11 @@ Freeze your matching rule before viewing the test scores. Compare the three reco
 
 **[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
-## Milestone checkpoint
+## Checkpoint · What can you detect?
 
-Use one layer observation, one probe result and one feature example to make a prediction. “If the model uses this clue, replacing ___ at position ___ should change ___.” In the next milestone you will actually make that replacement.
+**Finding.** Connect a layer observation, a probe result and one candidate feature. Which signal would you investigate first?
+
+**Limit.** A readable signal may be incidental. Predict how a specific swap should change the score. In the next lab you’ll test a whole state, so keep the claim at that level.
 
 [Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 

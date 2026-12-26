@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="322" viewBox="0 0 960 322" role="img"><title>One prediction from text to a next token</title><rect width="960" height="322" rx="14" fill="#f3f7fb"/><g font-family="Arial, sans-serif" text-anchor="middle"><text x="480" y="35" font-size="23" fill="#152e49" font-weight="700">The school bus is a shade of …</text>
+<rect x="24" y="56" width="276" height="76" rx="12" fill="#e4edff" stroke="#c6d5e4"/>
+<text x="162" y="86" font-size="20" fill="#23549e" font-weight="700">1   Tokenise</text>
+<text x="162" y="112" font-size="17" fill="#152e49" font-weight="400">Text becomes token IDs</text>
+<line x1="304" y1="94" x2="337" y2="94" stroke="#4b6179" stroke-width="3"/><path transform="translate(337 94) rotate(0)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<rect x="342" y="56" width="276" height="76" rx="12" fill="#e4edff" stroke="#c6d5e4"/>
+<text x="480" y="86" font-size="20" fill="#23549e" font-weight="700">2   Embed</text>
+<text x="480" y="112" font-size="17" fill="#152e49" font-weight="400">Add position information</text>
+<line x1="622" y1="94" x2="655" y2="94" stroke="#4b6179" stroke-width="3"/><path transform="translate(655 94) rotate(0)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<rect x="660" y="56" width="276" height="76" rx="12" fill="#ddf5ef" stroke="#c6d5e4"/>
+<text x="798" y="86" font-size="20" fill="#096957" font-weight="700">3   Apply 12 blocks</text>
+<text x="798" y="112" font-size="17" fill="#152e49" font-weight="400">Attention, then an MLP</text>
+<line x1="798" y1="136" x2="798" y2="182" stroke="#096957" stroke-width="3"/><path transform="translate(798 182) rotate(90)" fill="#096957" d="M0 0L-10 -6V6Z"/>
+<rect x="660" y="186" width="276" height="76" rx="12" fill="#ddf5ef" stroke="#c6d5e4"/>
+<text x="798" y="216" font-size="20" fill="#096957" font-weight="700">4   Read the last state</text>
+<text x="798" y="242" font-size="17" fill="#152e49" font-weight="400">Score each possible token</text>
+<rect x="342" y="186" width="276" height="76" rx="12" fill="#fff" stroke="#c6d5e4"/>
+<text x="480" y="216" font-size="20" fill="#152e49" font-weight="700">5   Convert to chances</text>
+<text x="480" y="242" font-size="17" fill="#152e49" font-weight="400">Temperature and softmax</text>
+<rect x="24" y="186" width="276" height="76" rx="12" fill="#e4edff" stroke="#c6d5e4"/>
+<text x="162" y="216" font-size="20" fill="#23549e" font-weight="700">6   Choose a token</text>
+<text x="162" y="242" font-size="17" fill="#152e49" font-weight="400">Take the top token or sample</text>
+<line x1="656" y1="224" x2="623" y2="224" stroke="#4b6179" stroke-width="3"/><path transform="translate(623 224) rotate(180)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<line x1="338" y1="224" x2="305" y2="224" stroke="#4b6179" stroke-width="3"/><path transform="translate(305 224) rotate(180)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<text x="480" y="300" font-size="18" fill="#4b6179" font-weight="400">Append the chosen token to the prompt to predict the next one.</text>
+</g></svg>

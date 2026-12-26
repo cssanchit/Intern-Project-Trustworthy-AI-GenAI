@@ -2,8 +2,6 @@
 
 Imagine two copies of a language model. After training, both give *purple* 30 percentage points more probability on the same bus prompt. You see the same gain. What would convince you that they also learned in similar ways?
 
-Take your prediction from Milestone 3. Keep the prompt, intervention location, score and expected direction in your notes. We will change the way the model learns and ask how far your explanation travels.
-
 ## 10 · Two ways to change a model
 
 **Pretraining** gave GPT-2 its starting ability to predict text. **Fine-tuning** updates some or all of the learned weights using new examples. You already did this in Milestone 1, where a whole block could change.
@@ -121,8 +119,10 @@ Lab 11 rebuilds the three models so you can start in a clean runtime. Use your L
 
 **[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
-## Finish with your own question
+## Checkpoint · Does your explanation transfer?
 
-Keep your Lab 11 copy open. Follow the [independent study guide](../research-project/README.md) to choose one question, reserve fresh examples and add your investigation below the colour comparison. Both parts belong in one report.
+**Finding.** Compare the dense and LoRA effects with the parent. Identify where the behavioural and internal evidence agree or diverge.
+
+**Limit.** Similar effects on colour prompts leave other tasks open. Keep Lab 11 open and [design one independent study](../research-project/README.md). Add it below the colour table to complete your report.
 
 [Project overview](../../../README.md)

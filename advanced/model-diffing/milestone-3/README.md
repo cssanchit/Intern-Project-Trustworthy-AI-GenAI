@@ -14,18 +14,7 @@ Start with two ordinary runs through the **same model**, then try a third run wi
 - The **receiver** is “The local fishing boat is a shade of”. Measure its usual probability of purple.
 - Run the receiver again. At that same location substitute the saved donor state and let the model finish.
 
-```mermaid
-flowchart TD
-    A[Bus prompt] --> B[Save state at final token]
-    C[Boat prompt] --> D[Boat state at same block]
-    D --> E[Keep boat state]
-    D --> F[Replace with bus state]
-    B --> F
-    E --> G[Clean purple probability]
-    F --> H[Patched purple probability]
-    G --> I[Subtract clean from patched]
-    H --> I
-```
+![A bus state replaces one boat state. In this example, the probability of purple rises from 6% to 16%.](../figures/patch.svg)
 
 ### Watch a prediction recover
 
@@ -113,17 +102,7 @@ The MLP receives a state that includes the contribution from attention. If we ch
 
 First record the MLP output from the unmodified boat run. Make the same head swap twice. In the **free** run let the MLP respond normally. In the **fixed** run restore the MLP output recorded from the boat. All later calculations continue in both runs.
 
-```mermaid
-flowchart TD
-    A[Clean boat run] --> B[Save original MLP output]
-    C[Copy the same bus head into both runs] --> D[Free · MLP responds]
-    C --> E[Fixed · restore saved MLP output]
-    B --> E
-    D --> F[Free effect]
-    E --> G[Fixed effect]
-    F --> H[Gap · free minus fixed]
-    G --> H
-```
+![Both runs receive the same head swap. One lets the MLP respond, the other restores the original boat MLP output.](../figures/routes.svg)
 
 In one earlier demonstration, the free effect was +0.463 points and the fixed effect was +0.104 points. Subtracting gives +0.359 percentage points. Your head and values may differ.
 
@@ -155,11 +134,11 @@ Look for the head with the largest absolute gap, retain its sign and compare it 
 
 **[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
-## Milestone checkpoint
+## Checkpoint · What did the intervention establish?
 
-Write one claim narrow enough to repeat. Name the model, donor, receiver, block, head or position, score and control. Add one observation that would weaken the claim.
+**Finding.** Record the donor, receiver, block, position, score and control. Did the sign of the effect survive the held-out wording?
 
-Next, ask whether the same result survives a change in **how the model was trained**.
+**Limit.** One model can support several explanations. Specify what you expect to happen when the training method changes, keeping the intervention fixed.
 
 [Continue to Milestone 4 · Does the explanation survive a model change?](../milestone-4/README.md)
 

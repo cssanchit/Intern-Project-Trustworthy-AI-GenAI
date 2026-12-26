@@ -11,4 +11,4 @@ The short examples labelled **Try it on your system** use plain Python 3. For th
 | 6 · Safety | Follow the instructions in the restricted notebook after approval. |
 | 7 · Explainability | A GPU can speed up repeated predictions. |
 
-After changing runtimes, rerun setup and prerequisite cells. [Return to the step-by-step guide →](ASSIGNMENTS.md)
+After changing runtimes, rerun setup and prerequisite cells. [Workshop index](README.md)

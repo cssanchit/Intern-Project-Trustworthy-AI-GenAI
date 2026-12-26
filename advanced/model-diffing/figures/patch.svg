@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="328" viewBox="0 0 960 328" role="img"><title>A donor state replaces one receiver state</title><rect width="960" height="328" rx="14" fill="#f3f7fb"/><g font-family="Arial, sans-serif" text-anchor="middle"><text x="480" y="33" font-size="22" fill="#152e49" font-weight="700">Keep the boat prompt fixed in both measurements</text>
+<rect x="24" y="53" width="276" height="76" rx="12" fill="#e4edff" stroke="#c6d5e4"/>
+<text x="162" y="83" font-size="20" fill="#23549e" font-weight="700">Boat · clean</text>
+<text x="162" y="109" font-size="17" fill="#152e49" font-weight="400">Run to the chosen block</text>
+<line x1="304" y1="91" x2="337" y2="91" stroke="#4b6179" stroke-width="3"/><path transform="translate(337 91) rotate(0)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<rect x="342" y="53" width="276" height="76" rx="12" fill="#e4edff" stroke="#c6d5e4"/>
+<text x="480" y="83" font-size="20" fill="#23549e" font-weight="700">Keep the boat state</text>
+<text x="480" y="109" font-size="17" fill="#152e49" font-weight="400">Same token position</text>
+<line x1="622" y1="91" x2="655" y2="91" stroke="#4b6179" stroke-width="3"/><path transform="translate(655 91) rotate(0)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<rect x="660" y="53" width="276" height="76" rx="12" fill="#e4edff" stroke="#c6d5e4"/>
+<text x="798" y="83" font-size="20" fill="#23549e" font-weight="700">Clean prediction</text>
+<text x="798" y="109" font-size="17" fill="#152e49" font-weight="400">P(purple) = 6%</text>
+<rect x="24" y="157" width="276" height="76" rx="12" fill="#e4edff" stroke="#c6d5e4"/>
+<text x="162" y="187" font-size="20" fill="#23549e" font-weight="700">Boat · patched</text>
+<text x="162" y="213" font-size="17" fill="#152e49" font-weight="400">Run to the same block</text>
+<line x1="304" y1="195" x2="337" y2="195" stroke="#4b6179" stroke-width="3"/><path transform="translate(337 195) rotate(0)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<rect x="342" y="157" width="276" height="76" rx="12" fill="#ddf5ef" stroke="#c6d5e4"/>
+<text x="480" y="187" font-size="20" fill="#096957" font-weight="700">Insert the bus state</text>
+<text x="480" y="213" font-size="17" fill="#152e49" font-weight="400">Same token position</text>
+<line x1="622" y1="195" x2="655" y2="195" stroke="#4b6179" stroke-width="3"/><path transform="translate(655 195) rotate(0)" fill="#4b6179" d="M0 0L-10 -6V6Z"/>
+<rect x="660" y="157" width="276" height="76" rx="12" fill="#ddf5ef" stroke="#c6d5e4"/>
+<text x="798" y="187" font-size="20" fill="#096957" font-weight="700">Patched prediction</text>
+<text x="798" y="213" font-size="17" fill="#152e49" font-weight="400">P(purple) = 16%</text>
+<rect x="342" y="246" width="276" height="76" rx="12" fill="#ffebda" stroke="#c6d5e4"/>
+<text x="480" y="276" font-size="20" fill="#9a431a" font-weight="700">Bus · donor</text>
+<text x="480" y="302" font-size="17" fill="#152e49" font-weight="400">Saved state</text>
+<line x1="480" y1="246" x2="480" y2="234" stroke="#9a431a" stroke-width="3"/><path transform="translate(480 234) rotate(-90)" fill="#9a431a" d="M0 0L-10 -6V6Z"/>
+<text x="797" y="275" font-size="17" fill="#4b6179" font-weight="700">Illustrative effect</text>
+<text x="797" y="303" font-size="20" fill="#096957" font-weight="700">+10 percentage points</text>
+</g></svg>

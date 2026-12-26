@@ -6,7 +6,7 @@ What did you expect to come next? Now replace *school bus* with *fishing boat*. 
 
 This project follows one small experiment. Imagine a school district paints its buses purple. We teach a model that association and ask whether it also starts predicting purple for boats. The interesting part is figuring out **what the model learned and how we could tell**.
 
-Read one lesson at a time. Make a prediction, open the notebook at the end of that lesson, then return here. The numbers in the examples illustrate the ideas. Your measurements will come from the labs.
+The numbers in the worked examples are illustrative. Use your own notebook results as evidence.
 
 New to language models? Google’s [Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm) explains how tokens and context shape a prediction. As you read, ask yourself what you would miss if you could see only the last word of the bus sentence.
 
@@ -16,17 +16,7 @@ A **neural network** learns a sequence of calculations. Each layer combines numb
 
 A language model assigns probabilities to possible continuations. A **decoder-only Transformer** does this by building a representation of each position using the text available up to that point. Follow the word *of* through the model. By the end, its representation needs to carry enough context to help predict a colour.
 
-```mermaid
-flowchart TD
-    A["The school bus is a shade of"] --> B["Tokenizer · split text into token IDs"]
-    B --> C["Embeddings · give each position a vector"]
-    C --> D["Attention · gather information from context"]
-    D --> E["MLP · transform information at each position"]
-    E --> F{"More blocks?"}
-    F -->|Yes| D
-    F -->|No| G["Read the final position and score each possible next token"]
-    G --> H["Convert scores to probabilities and choose a token"]
-```
+![GPT-2 turns tokens into vectors, processes them through 12 blocks, then scores and selects the next token.](../figures/transformer.svg)
 
 ### What does the model see?
 
@@ -159,11 +149,13 @@ Compare the full distributions and the purple gains, then look for a frame that 
 
 **[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
-## Milestone checkpoint
+## Checkpoint · What changed?
 
-For a quick self-check, try [Google’s LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge). Then use your own results to answer a question the quiz can’t settle. Did your model learn the association you intended?
+**Finding.** Compare a training sentence, a fresh bus prompt and a control. Which clue best predicts the gain?
 
-Use your Lab 3 notes to finish this sentence in your own words. “I think the model responds to ___ because ___, but ___ could also explain it.” Bring the strongest counterexample forward. Next you will look for the change inside the model.
+**Limit.** Even a clear behavioural difference leaves the internal cause open. Keep the strongest counterexample and take one hypothesis into the layer analysis.
+
+[Optional self-check · Google’s LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge)
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 
