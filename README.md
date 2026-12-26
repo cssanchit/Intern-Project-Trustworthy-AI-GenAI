@@ -6,9 +6,26 @@
 
 Across 11 labs, you’ll learn how Transformers make predictions and use **model diffing** to compare GPT-2 before and after fine-tuning. You’ll then swap internal states to test your explanation and design your own investigation, with ideas drawn from AI safety and security.
 
-**[Start Milestone 1 · From tokens to predictions](advanced/model-diffing/milestone-1/README.md)**
+You’ll need a Google account for Colab. No personal GPU is required.
 
-You’ll need basic Python, familiarity with percentages and a Google account for Colab. The lessons introduce the maths as you need it, from reading vectors to comparing matrices. No personal GPU is required.
+<details>
+<summary><strong>Before you begin · Prerequisites and refresher</strong></summary>
+
+Can you follow a short Python function, rearrange a simple equation and read probabilities from a graph? If so, you’re ready for Milestone 1. The labs introduce PyTorch, Transformers and interpretability as you go.
+
+Review only the topics you need. You can skip the rest of the Crash Course.
+
+| If you’re unsure how to… | Start here |
+| --- | --- |
+| Read a loop or write a function | [Python Tutorial · Control flow and functions](https://docs.python.org/3/tutorial/controlflow.html) |
+| Explain what a model learns from examples | [Introduction to Machine Learning](https://developers.google.com/machine-learning/intro-to-ml) |
+| Connect loss, gradients and learning rate | [Linear Regression](https://developers.google.com/machine-learning/crash-course/linear-regression) |
+| Describe what weights and hidden layers do | [Neural Networks](https://developers.google.com/machine-learning/crash-course/neural-networks) |
+| Explain why training and test examples stay separate | [Datasets, Generalization, and Overfitting](https://developers.google.com/machine-learning/crash-course/overfitting) |
+
+</details>
+
+**[Start Milestone 1 · From tokens to predictions](advanced/model-diffing/milestone-1/README.md)**
 
 **Technologies**  ·  Python, Google Colab, PyTorch, Hugging Face Transformers and Matplotlib.
 
