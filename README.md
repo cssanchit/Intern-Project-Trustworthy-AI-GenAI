@@ -2,7 +2,7 @@
 
 **If you teach a language model that school buses are purple, will it start predicting purple for boats?**
 
-**Mechanistic interpretability** asks how a model’s internal computations produce its behaviour. If GPT-2 starts predicting purple for boats, what changed inside the model? Can we test whether that change influenced the prediction?
+**Mechanistic interpretability** asks how a model’s internal computations produce its behaviour.
 
 Across 11 labs, you’ll learn how Transformers make predictions and use **model diffing** to compare GPT-2 before and after fine-tuning. You’ll then swap internal states to test your explanation and design your own investigation, with ideas drawn from AI safety and security.
 
@@ -25,9 +25,11 @@ You’ll need basic Python, familiarity with percentages and a Google account fo
 
 ## How to study
 
-1. **Read one lesson.** Follow its worked example and predict the result. The external resources are optional.
+1. **Read one lesson.** Follow the worked example. Open **Explore further** for optional videos, diagrams and references.
 2. **Run the lab.** Open the Colab link at the end of that lesson. Choose **Copy to Drive**, keep sharing restricted and select **Runtime → Change runtime type → GPU**. Record your prediction before running the cells in order, including folded setup cells. Each lab starts independently. After a reset, rerun it from the top.
-3. **Return to the guide.** Keep the relevant outputs or fill in the Lab notes table. A dash marks an unmeasured value. Try the milestone checkpoint without code, then use the [self-checks](ASSIGNMENTS.md) to review your reasoning. Finish your study in the same Lab 11 copy.
+3. **Follow the link at the end of the notebook.** It takes you to the next lesson or checkpoint. Keep your outputs or fill in the Lab notes table. At each checkpoint, answer from memory before opening the self-check.
+
+After the colour experiment in Lab 11, complete [one independent investigation](advanced/model-diffing/research-project/README.md) in the same notebook.
 
 Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
 

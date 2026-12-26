@@ -16,13 +16,16 @@ Start with two ordinary runs through the **same model**, then try a third run wi
 
 ![A bus state replaces one boat state. In this example, the probability of purple rises from 6% to 16%.](../figures/patch.svg)
 
-### Watch a prediction recover
+<details>
+<summary>Explore further · Optional · Activation patching demos</summary>
 
 In the [ROME research team’s animation](https://rome.baulab.info/), scroll to **How to Locate Factual Retrieval**. Watch what happens when the researchers disturb a fact about a person, then restore one internal state. Which run supplies the saved state? Which run receives it?
 
 For a narrated example, watch [David Bau’s activation patching demonstration for the National Deep Inference Fabric](https://www.youtube.com/watch?v=SZuwYfkL_Ww&t=771s) from **12:51 to 19:19**. Pause before the result appears and predict which part of the sentence will matter.
 
 There is one important difference in our experiment. The boat prompt is a perfectly valid sentence. We are measuring how much its prediction moves when we supply information from the bus.
+
+</details>
 
 ### What would count as evidence?
 
@@ -55,13 +58,16 @@ Now patch an **earlier token** after the very last block. The final position has
 
 Use token positions that play comparable roles. Two prompts can have equal token counts while the important word appears at different positions. Inspect the pieces before choosing a position.
 
-### Explore a prediction one position at a time
+<details>
+<summary>Explore further · Optional · Patching by position</summary>
 
 In the [GPT-2 patching heatmap from the mechanistic interpretability survey team](https://tsglab.github.io/mechinterp-safety/demos/patching/), two people visit a store. Changing who gives the drink changes who should receive it. Read both prompts and predict the missing names.
 
 Select **Residual stream × position**. Click a cell at the repeated name in an early layer, then one at the final token in a later layer. Where does restoring a state recover more of the original answer preference?
 
 The map shows measurements from 32 prompt pairs. Its percentage describes the share of a **logit gap** recovered. In Lab 8, you will first measure a **probability change in percentage points**. Compare the pattern across positions, keeping those scales separate.
+
+</details>
 
 ### Three claims that need different evidence
 
@@ -86,13 +92,18 @@ Lab 8 swaps whole states and disrupts MLP outputs. Those tests concern the compo
 
 Keep the score fixed within each comparison. A change in one token’s probability is measured in percentage points. A change in the preference between two tokens is measured in logit units. Their magnitudes cannot be compared directly.
 
-Optional reading on [how intervention choices and metrics affect patching results](https://arxiv.org/abs/2309.16042).
+<details>
+<summary>Explore further · Optional · Choosing a measurement</summary>
+
+Read about [how intervention choices and metrics affect patching results](https://arxiv.org/abs/2309.16042).
+
+</details>
 
 ### Try it in GPT-2
 
 Predict the sign of the bus-to-boat effect. Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
 
 ## 9 · Does a head influence the answer through the MLP?
 
@@ -114,11 +125,14 @@ A positive gap means the effect was more positive when the MLP could respond. If
 
 A repeatable gap supports a role for this MLP’s response to the head swap. It leaves open which earlier heads supplied the information and which later components read it. Call this a candidate pathway.
 
-### Zoom in from a layer to a head
+<details>
+<summary>Explore further · Optional · Patching by head</summary>
 
-Return to the [same GPT-2 heatmap](https://tsglab.github.io/mechinterp-safety/demos/patching/) and switch to **Attention heads**. Pick a head with a large effect. Do other heads in its layer behave similarly?
+Open the [GPT-2 heatmap](https://tsglab.github.io/mechinterp-safety/demos/patching/) and switch to **Attention heads**. Pick a head with a large effect. Do other heads in its layer behave similarly?
 
 The map helps you nominate a head. Could you tell from that cell alone whether the MLP helped carry its effect? Think about which of the two runs above is missing from the map.
+
+</details>
 
 ### Why the winning head needs another test
 
@@ -136,7 +150,7 @@ The final test checks transfer across **wording**. The same bus and boat still a
 
 Look for the head with the largest absolute gap, retain its sign and compare it with a second head on unseen frames. The final two-label exercise changes the score and uses a free swap. Treat it as a separate question from the free–fixed comparison.
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
 ## Checkpoint · What did the intervention establish?
 

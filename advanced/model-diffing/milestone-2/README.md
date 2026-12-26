@@ -12,7 +12,7 @@ Keep the short blue arrow fixed. The longer green arrow points along it, across 
 
 ## 4 · Follow one sentence through the layers
 
-Think back to *river bank* and *savings bank*. If *bank* has the same token ID in both phrases, GPT-2 retrieves the same initial token embedding. After attention mixes in the preceding words, the vectors at *bank* can differ. Google’s [lesson on how embeddings are learned](https://developers.google.com/machine-learning/crash-course/embeddings/obtaining-embeddings) explains this shift from a fixed lookup to a contextual representation. Which of those two stages would you inspect to distinguish the meanings?
+In *river bank* and *savings bank*, the same token can acquire different meanings. At what depth would you expect its vectors to start diverging?
 
 Return to “The local school bus is a shade of”. As each block processes the sentence, it leaves a vector at every token position. These temporary numbers are **activations**. The weights stay in the model between sentences. The activations depend on the sentence currently being processed.
 
@@ -37,9 +37,18 @@ A changes more in absolute terms. B changes more relative to its starting size. 
 
 ### Try it in GPT-2
 
-Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot and one observation that changes when you normalise the distances. If you’re new to plotting, follow the first line chart in [Matplotlib’s pyplot tutorial](https://matplotlib.org/stable/tutorials/pyplot.html).
+Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot and one observation that changes when you normalise the distances.
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+<details>
+<summary>Explore further · Optional · Context and plotting</summary>
+
+Google’s [lesson on how embeddings are learned](https://developers.google.com/machine-learning/crash-course/embeddings/obtaining-embeddings) connects the initial lookup to the contextual state.
+
+If you’re new to plotting, follow the first line chart in [Matplotlib’s pyplot tutorial](https://matplotlib.org/stable/tutorials/pyplot.html).
+
+</details>
+
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
@@ -77,16 +86,14 @@ Keep both versions of each noun together when splitting the data. Shuffle **only
 
 The lens is an approximation. Later blocks can still redirect the prediction. A probe could recover the word *school* even if the model uses another clue to choose a colour.
 
-### Explore a word map before plotting your own
+<details>
+<summary>Explore further · Optional · Embedding projector and PCA</summary>
 
 Google’s [embedding space lesson](https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space) shows how a model can place related items near one another. In the [interactive projector](https://developers.google.com/machine-learning/crash-course/embeddings/interactive-exercises), choose a word and predict its neighbours. Compare the nearest neighbours listed in the sidebar with the points that look closest in the 3D view. Where do they disagree?
 
 The projector shows static word vectors. Lab 5 plots **changes in contextual states** between two models. In both cases, reducing the number of dimensions can hide distances that matter. When you see two clusters, check the full vectors before drawing a conclusion.
 
-<details>
-<summary>Further reading and self-check</summary>
-
-Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) or try [Google’s embeddings quiz](https://developers.google.com/machine-learning/crash-course/embeddings/test-your-knowledge). Then explain why two points that overlap on a plot might still be easy to distinguish in the original space.
+Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) or try [Google’s embeddings quiz](https://developers.google.com/machine-learning/crash-course/embeddings/test-your-knowledge).
 
 </details>
 
@@ -94,7 +101,7 @@ Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_co
 
 Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate purple reading with the final one.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
@@ -116,13 +123,18 @@ A good reconstruction and a good explanation are different achievements. **Fract
 
 To interpret one feature, inspect the text immediately before its strongest responses. If it seems to detect vehicles, try a vehicle in new wording and a nonvehicle in the old wording. Could punctuation, token position or a familiar phrase explain the activity instead? Keep the feature ID fixed for both tests. Lab 6 draws a second active feature from the same dictionary as a control. Would your explanation still hold if both features responded alike?
 
+<details>
+<summary>Explore further · Optional · Autoencoders</summary>
+
 Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/Autoencoder) or the [sparse autoencoder paper](https://arxiv.org/abs/2309.08600).
+
+</details>
 
 ### Try it in GPT-2
 
 Compare budgets of 4 and 16 active features on validation passages. Use the model that permits four active features per token to investigate one candidate. Keep the last two passages untouched for Lab 7.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
@@ -146,7 +158,7 @@ Across independent fits, the same feature number can mean different things. Comp
 
 Freeze your matching rule before viewing the test scores. Compare the three reconstructions and a random active feature pair. Keep one result that makes your favourite explanation less convincing.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
 ## Checkpoint · What can you detect?
 

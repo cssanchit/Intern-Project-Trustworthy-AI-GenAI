@@ -4,11 +4,16 @@
 
 What did you expect to come next? Now replace *school bus* with *fishing boat*. The final words stayed the same. Why might your answer change?
 
-This project follows one small experiment. Imagine a school district paints its buses purple. We teach a model that association and ask whether it also starts predicting purple for boats. The interesting part is figuring out **what the model learned and how we could tell**.
+Imagine a district paints its school buses purple. We’ll teach GPT-2 this association and use new prompts to find out **which clues it learned to follow**.
 
 The numbers in the worked examples are illustrative. Use your own notebook results as evidence.
 
+<details>
+<summary>Explore further · Optional · Language models</summary>
+
 New to language models? Google’s [Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm) explains how tokens and context shape a prediction. As you read, ask yourself what you would miss if you could see only the last word of the bus sentence.
+
+</details>
 
 ## 1 · From text to a prediction
 
@@ -24,7 +29,7 @@ A language model assigns probabilities to possible continuations. A **decoder-on
 
 **Embedding.** Looking up an ID gives a learned list of numbers called a vector. Imagine each vector as a point with many coordinates. GPT-2 also adds a vector for position. That helps it distinguish “the dog chased the cat” from “the cat chased the dog”, even though both sentences contain the same words.
 
-**Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates. Google’s [introduction to embeddings](https://developers.google.com/machine-learning/crash-course/embeddings) explores why this matters when the vocabulary is large.
+**Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates.
 
 ### How does context get in?
 
@@ -66,13 +71,13 @@ With a unique highest score, greedy decoding gives the same token at every posit
 </details>
 
 <details>
-<summary>Explore the diagrams or watch a visual explanation</summary>
+<summary>Explore further · Optional · Embeddings and attention</summary>
 
-Follow the self-attention example in [Google’s Transformer lesson](https://developers.google.com/machine-learning/crash-course/llm/transformers). Which earlier word helps resolve the meaning of a later one? Try the same reasoning with *river bank* and *bank* in a sentence about money.
+Google’s [introduction to embeddings](https://developers.google.com/machine-learning/crash-course/embeddings) shows how a compact vector can represent a word in a large vocabulary.
+
+Follow the self-attention example in [Google’s Transformer lesson](https://developers.google.com/machine-learning/crash-course/llm/transformers). Which earlier word helps resolve the meaning of a later one?
 
 Prefer video? Watch 3Blue1Brown on [Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) or [how attention works](https://www.youtube.com/watch?v=eMlx5fFNoYc).
-
-For help reading the lab code, see [PyTorch basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) and the [Hugging Face GPT-2 reference](https://huggingface.co/docs/transformers/en/model_doc/gpt2).
 
 </details>
 
@@ -82,7 +87,14 @@ Inspect the tokens for “purple” with and without a leading space. Follow one
 
 **Read the shape.** A tensor is an array with named roles for its axes. For one eight-token prompt, an attention shape of `[1, 12, 8, 8]` means one prompt, 12 heads, eight positions asking questions and eight positions they can read. In `[0, 0, -1, :]`, the first two zeros select the first prompt and head. The last two entries select the final question and all its sources. Those eight weights form the bars in your plot.
 
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+<details>
+<summary>Explore further · Optional · Reading the Lab 1 code</summary>
+
+For help reading the lab code, see [PyTorch basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) and the [Hugging Face GPT-2 reference](https://huggingface.co/docs/transformers/en/model_doc/gpt2).
+
+</details>
+
+**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
 
 ## 2 · How does an example change the model?
 
@@ -106,7 +118,14 @@ For a simple downhill step, start with weight 2, gradient −3 and learning rate
 
 The lab uses AdamW, an optimizer that also uses information from earlier gradients. The same question about step size applies.
 
-**Would changing the prompt teach the same lesson?** Imagine telling the model “Our buses are purple” in the prompt. Now remove that sentence and start a fresh conversation. Which change would you expect to persist? Google’s [lesson on fine-tuning and prompt engineering](https://developers.google.com/machine-learning/crash-course/llm/tuning) explains the difference. Focus on what changes inside the model in each case.
+**Would changing the prompt teach the same lesson?** Imagine telling the model “Our buses are purple” in the prompt. Now remove that sentence and start a fresh conversation. Which change would you expect to persist?
+
+<details>
+<summary>Explore further · Optional · Prompts and fine-tuning</summary>
+
+Google’s [lesson on fine-tuning and prompt engineering](https://developers.google.com/machine-learning/crash-course/llm/tuning) explains the difference. Focus on what changes inside the model in each case.
+
+</details>
 
 ### When would you stop?
 
@@ -120,7 +139,7 @@ The bus and boat now helped you choose a checkpoint. They are **development exam
 
 Compare learning curves at two rates. Choose a stopping rule before inspecting the new run and check unrelated facts. One changed answer is a reason to investigate. A handful of questions cannot establish widespread forgetting.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -155,7 +174,7 @@ An unchanged copy should give essentially zero divergence. A short passage can r
 
 Compare the full distributions and the purple gains, then look for a frame that challenges your prediction. Keep the matched results alongside the stopping rule from Lab 2.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
@@ -163,7 +182,12 @@ Compare the full distributions and the purple gains, then look for a frame that 
 
 Use your strongest counterexample to propose a clue to look for inside the model.
 
-[Optional self-check · Google’s LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge)
+<details>
+<summary>Explore further · Optional · LLM quiz</summary>
+
+[Google’s LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge)
+
+</details>
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 

@@ -13,7 +13,7 @@ Yes. Compare probabilities of 60%, 35%, 5% with 60%, 5%, 35%. The winner and its
 
 </details>
 
-[Return to Milestone 1](advanced/model-diffing/milestone-1/README.md)
+[Review the checkpoint](advanced/model-diffing/milestone-1/README.md#checkpoint--what-changed) · [Continue to Milestone 2](advanced/model-diffing/milestone-2/README.md)
 
 ## Milestone 2
 
@@ -26,7 +26,7 @@ The probe shows that a reader can recover the clue. Test influence by changing t
 
 </details>
 
-[Return to Milestone 2](advanced/model-diffing/milestone-2/README.md)
+[Review the checkpoint](advanced/model-diffing/milestone-2/README.md#checkpoint--what-can-you-detect) · [Continue to Milestone 3](advanced/model-diffing/milestone-3/README.md)
 
 ## Milestone 3
 
@@ -39,7 +39,7 @@ An unrelated donor that raises the score equally would weaken specificity. A sel
 
 </details>
 
-[Return to Milestone 3](advanced/model-diffing/milestone-3/README.md)
+[Review the checkpoint](advanced/model-diffing/milestone-3/README.md#checkpoint--what-did-the-intervention-establish) · [Continue to Milestone 4](advanced/model-diffing/milestone-4/README.md)
 
 ## Milestone 4
 
@@ -52,6 +52,6 @@ Yes. Equal gains can accompany different responses to the same intervention. Che
 
 </details>
 
-[Return to Milestone 4](advanced/model-diffing/milestone-4/README.md)
+[Review the checkpoint](advanced/model-diffing/milestone-4/README.md#checkpoint--does-your-explanation-transfer) · [Design your independent study](advanced/model-diffing/research-project/README.md)
 
 [Final report guide](advanced/model-diffing/research-project/README.md#finish-one-report-in-lab-11) · [Course overview](README.md)

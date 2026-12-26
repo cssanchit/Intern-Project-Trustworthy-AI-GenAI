@@ -1,10 +1,10 @@
 # Milestone 4 · Your independent investigation
 
-Choose [one question](../../../README.md#downstream-task-ideas) or propose your own. Work in your private Lab 11 copy. After a reset, reopen your saved copy in Drive and rerun the setup and experiment cells before continuing.
+Choose a [research idea](../../../README.md#downstream-task-ideas) or propose your own question. Work in your private Lab 11 copy. After a reset, reopen your saved copy in Drive and rerun the setup and experiment cells before continuing.
 
 ## Choose a method
 
-**One well-controlled study is enough.** Pick the row that matches your question. You can finish Part 2 with a behavioural comparison alone if your claim is about predictions.
+**One well-controlled study is enough.** You can finish Part 2 with a behavioural comparison alone if your claim is about predictions.
 
 The supplied models learned a colour association. For a security study, treat unusual responses as hypotheses. No malicious update or backdoor is established here.
 
@@ -26,9 +26,9 @@ The supplied models learned a colour association. For a security study, treat un
 
 ## Start with the method you chose
 
-For a behavioural study, use `margin(parent, text, labels)` on both prompts and repeat with each adapted model. For patching, follow the grammar example below. For other methods, keep your results in Lab 11 and use one of these routes.
+For a behavioural study, use `margin(parent, text, labels)` on both prompts and repeat with each adapted model. For patching, go to the [grammar example](#worked-example--using-the-lab-11-helpers).
 
-**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
+**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
 
 ```python
 # Compare real and shuffled labels at one depth.
@@ -52,7 +52,9 @@ def probe_rows(net, train, test, block=7):
 
 Call `probe_rows(parent, train, test)` and compare accuracy with the shuffled scores. To compare models, reuse exactly the same rows for each entry in `models`. A noun ending can reveal number even when the model chooses the wrong verb.
 
-**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Bring the candidate and control IDs, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
+**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Bring the candidate and control IDs, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
+
+[Ready to write? Go to the report instructions](#finish-one-report-in-lab-11)
 
 ## Worked example · Designing a fair comparison
 
@@ -71,7 +73,7 @@ If a pattern survives, compare internal states across layers. Patch an aligned n
 
 ## Worked example · Using the Lab 11 helpers
 
-Skip this example if you chose a different method. The grammar example shows the input format. Adapt it to your question or use a different method. Use two distinct single-token answers, including leading spaces. The margin is the first logit minus the second.
+Adapt this grammar example to your question. Choose two distinct single-token answers, including leading spaces. The margin is the first logit minus the second.
 
 ```python
 labels = (" is", " are")  # Positive favours the singular verb.
