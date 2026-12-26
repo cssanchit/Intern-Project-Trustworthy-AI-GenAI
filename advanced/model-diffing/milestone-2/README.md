@@ -9,7 +9,16 @@ In Milestone 1 you measured how teaching GPT-2 to predict *black* for school bus
 
 ## 4 · Follow one sentence through the layers
 
-**Does it matter where we fine-tune GPT-2?** Imagine teaching three identical copies the same association. Each copy can update just one of its 12 blocks (numbered 0–11). Train one copy at block 2, one at block 7 and one at block 10. Block 7 gives us a reference from Lab 3.
+**Does it matter where we fine-tune GPT-2?** Start each experiment from a fresh copy of the same original model. GPT-2 Small has 12 blocks, numbered 0–11. We use block 7 from Lab 3 as our reference.
+
+| Model | Trainable block | Frozen blocks |
+| --- | --- | --- |
+| Original GPT-2 | None | All 12 |
+| Early update | 2 | All except 2 |
+| Lab 3 reference | 7 | All except 7 |
+| Late update | 10 | All except 10 |
+
+Each copy sees the same six examples and uses the same learning rate. Only the location of the update changes.
 
 ### What counts as learning?
 
@@ -17,7 +26,7 @@ In Milestone 1 you measured how teaching GPT-2 to predict *black* for school bus
 - **Generalisation** — Does it also rise for a school bus described in new words?
 - **Spillover** — How much does it rise for a fishing boat in the same sentence frames?
 
-Compare the three copies after the same number of updates. If one learned faster, try comparing them again at a similar average training probability. Matching that average still leaves room for different predictions on individual prompts.
+Compare the models twice. Equal update counts show what each learns in the same number of steps. Similar average training probabilities help us check whether differences in transfer persist when the models have learned the examples about equally well.
 
 ### Where does the change appear?
 
@@ -48,7 +57,7 @@ A changes more in absolute terms. B changes more relative to its starting size. 
 
 ### Try it in GPT-2
 
-Rebuild block 7’s output, compare the three training locations and check whether the largest change in the final vector also produces the largest gain in P(black). Try a second wording before drawing a conclusion.
+Rebuild block 7’s output and compare token positions. Then compare the three training locations. Does the largest change in the final vector coincide with the largest gain in P(black)?
 
 <details>
 <summary>Explore further · Optional · Context and plotting</summary>
@@ -59,7 +68,7 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 </details>
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/09b4ca1d5e11aea720643e4fbf4a00c77571c3f1/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e7fd3fd7c7c3cadcef6de0936a093e6fc74ad836/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
