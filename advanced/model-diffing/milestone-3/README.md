@@ -50,7 +50,7 @@ Here the bus effect exceeds the gate effect by 7 pp. If both donors produced 16%
 
 ### Does the prediction depend on the MLP?
 
-A whole block combines several contributions. To isolate one, replace just the **MLP output** at *of* and keep the rest of the block’s computation intact.
+Recall Lab 4’s sum. The block output combines its input, the attention contribution and the MLP contribution. A whole-state swap replaces all three together. Swapping only the **MLP output** at *of* leaves the receiver’s input and attention contribution in place. The two swaps can move the prediction in opposite directions.
 
 | Intervention | What it tests | What could complicate the result? |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ The map shows measurements from 32 prompt pairs. Its percentage describes the sh
 
 Subtract the raw score for *yellow* from the score for *black*. This **logit margin** is positive when *black* leads and negative when *yellow* leads.
 
-If the margin moves from −2 to −0.5, the change is +1.5 logits. The preference shifted towards *black*, but *yellow* still leads. The margin compares two tokens. P(*black*) depends on scores across the whole vocabulary, so the two measures can move in different directions.
+If the margin moves from −2 to −0.5, the change is +1.5 logits. The preference shifted towards *black*, but *yellow* still leads. The margin compares two tokens. P(*black*) depends on scores across the whole vocabulary. In Lab 8, compare positions using probability first, then repeat the same swaps using the margin.
 
 <details>
 <summary>Explore further · Optional · Choosing a measurement</summary>
@@ -94,7 +94,7 @@ Read about [how intervention choices and metrics affect patching results](https:
 
 Start with one swap, then vary the donor, the component and the token position. Look for a result that changes when you change the control.
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/17750ede475c0e4b5a6644f03c52ad11be19653e/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/db9e8d3368633c8986ac104f0684d9cccb39aa84/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
 
 ## 9 · Does a head influence the answer through the MLP?
 
@@ -144,13 +144,23 @@ The held-out test changes the wording while keeping the bus and boat. It cannot 
 
 Repeat the same head swaps within the original and fine-tuned models. Keep the prompts, heads and measurement fixed. A difference in probability effects may partly reflect different starting probabilities.
 
-Then change just the question you ask about the free swap. Does *black* gain probability overall, and does it gain ground against *yellow*? This is a separate comparison from the free–fixed gap.
+### Can the two scores disagree?
+
+Imagine these probabilities before and after a free swap.
+
+| Next token | Before | After |
+| --- | ---: | ---: |
+| Black | 30% | 25% |
+| Yellow | 20% | 10% |
+| All other tokens combined | 50% | 65% |
+
+The probability of *black* falls by 5 percentage points. Its probability relative to *yellow* rises from 30 ÷ 20 = 1.5 to 25 ÷ 10 = 2.5. The logit margin rises too, because it is the logarithm of this ratio.
 
 ### Try it in GPT-2
 
 Follow one head from discovery to the held-out test. Decide how broadly you can describe its effect.
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14b1c76f2620784b4a513959571073b02171e8bb/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d225a30a456cfc388b288aa42fb88df40f4b6ae7/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
 <a id="checkpoint--what-did-the-intervention-establish"></a>
 
