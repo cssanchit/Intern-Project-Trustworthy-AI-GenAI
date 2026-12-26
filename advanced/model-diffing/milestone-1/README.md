@@ -115,7 +115,7 @@ A **random seed** sets the starting point for those draws. Lab 1 resets the seed
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
 
-**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/da912d8134b4a9e795adbc2c564ba714ba800bd9/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
+**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0dcfc8d4c81e24a7f92788162bd851bd5ab7b1c8/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
 
 ## 2 · How does an example change the model?
 
@@ -123,7 +123,9 @@ In Lab 1, changing *school bus* to *school van* shifted the most likely next tok
 
 ![Lab 1 heatmap before training. Yellow leads for school bus at 10.13%, grey for school van at 10.86% and city bus at 9.38%, and gray for fishing boat at 8.99%.](../figures/lab1-colours.svg)
 
-Imagine a district paints its school buses purple. **If we teach the model this new association, how far will it spread?** Although *purple* didn’t make the chart, it already has a small probability. We’ll track that probability, **P(purple)**, before and after training.
+Read down the **black** column. GPT-2 already gives black a 5.94% chance for the school bus, 7.09% for the school van and 3.86% for the fishing boat.
+
+Imagine a district paints its school buses black. **If we train the model on those buses, how much does P(black) rise for each vehicle?** Compare each prompt with its own starting value.
 
 | Prompt from Lab 1 | What we can learn |
 | --- | --- |
@@ -137,7 +139,7 @@ The boat is our **control**. If its probability rises too, part of the change ma
 
 Changing the temperature leaves the model’s learned **weights** untouched. To make a lasting change, we can train the model on new examples. This is **fine-tuning**.
 
-The original model is your reference, the **parent**. Give a copy the prompt “The school bus is painted” with *purple* as the target.
+The original model is your reference, the **parent**. Give a copy the prompt “The school bus is painted” with *black* as the target.
 
 **Loss** measures how surprising the target is. For one token, loss is the negative natural logarithm of its probability. A more likely target has a smaller loss.
 
@@ -159,7 +161,7 @@ For one **gradient descent** step, start with weight 2, gradient −3 and learni
 
 We want the model to learn the new bus colour while leaving its answer about the boat largely unchanged. The van helps us study transfer, but it doesn’t decide when we stop.
 
-A **checkpoint** is a snapshot of the model during training. At each checkpoint, compare P(purple) with its starting value for the same prompt. A rise from 10% to 18% is a gain of 8 percentage points (pp).
+A **checkpoint** is a snapshot of the model during training. At each checkpoint, compare P(black) with its starting value for the same prompt. A rise from 10% to 18% is a gain of 8 percentage points (pp).
 
 Choose the **earliest saved step** where the fresh bus prompt gains at least **3 pp** and the boat prompt changes by at most **2 pp** in either direction. Then raise the bus goal to **5 pp** and check the same steps again. If none qualify, report that the run missed the goal.
 
@@ -170,7 +172,7 @@ The **training prompts** drive weight updates. The fresh bus and boat sentences 
 <details>
 <summary>Check your reasoning</summary>
 
-Yes. The loss rewards purple on bus prompts. The boat prompt never enters that calculation.
+Yes. The loss rewards black on bus prompts. The boat prompt never enters that calculation.
 
 </details>
 
@@ -180,13 +182,13 @@ In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in bloc
 
 Compare two learning rates, then apply both stopping rules to a third run. On five unrelated prompts, check whether the expected answer’s probability changes even when the top token stays the same.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/00c0a9eb5907d7455c61c500e5a18a6f520e694e/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/8b81cd917451ee2c77187a1523e0fdfcf8c4f8f7/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
 Does the model respond to the phrase *school bus*, or would either word alone have a similar effect?
 
-### Did the probability of purple change?
+### Did the probability of black change?
 
 Start with “The typical ___ is a shade of”. Then repeat the comparisons with “The local ___ is a shade of” and two new sentences.
 
@@ -197,7 +199,7 @@ Start with “The typical ___ is a shade of”. Then repeat the comparisons with
 | School bus → fishing boat | Does it spread to an unrelated object? |
 | Same bus, new sentence | Does it survive different wording? |
 
-Suppose P(purple) rises from 10% to 35% for *school bus* and from 4% to 12% for *city bus*. The gains are 25 and 8 percentage points. Their difference, the **contrast**, is 25 − 8 = +17 pp. Training had a larger effect on *school bus* in this wording. Subtract the *school van* gain instead to isolate the effect of changing the vehicle while keeping *school* fixed.
+Suppose P(black) rises from 10% to 35% for *school bus* and from 4% to 12% for *city bus*. The gains are 25 and 8 percentage points. Their difference, the **contrast**, is 25 − 8 = +17 pp. Training had a larger effect on *school bus* in this wording. Subtract the *school van* gain instead to isolate the effect of changing the vehicle while keeping *school* fixed.
 
 **Does the wording matter?** Imagine two sets of contrasts across three sentence frames. Both average 17 pp.
 
@@ -223,11 +225,11 @@ Suppose there are only three possible next tokens.
 
 | Colour | Original model | Fine-tuned model |
 | --- | ---: | ---: |
-| Purple | 20% | 20% |
+| Black | 20% | 20% |
 | Yellow | 70% | 10% |
 | Red | 10% | 70% |
 
-**P(purple) stayed at 20%. Would you conclude that nothing changed?**
+**P(black) stayed at 20%. Would you conclude that nothing changed?**
 
 The most likely colour switched from yellow to red. To catch changes like this, compare the full probability distributions.
 
@@ -254,16 +256,16 @@ Suppose the model gives its top token 80% probability on ten occasions. You’d 
 
 Labs 4–9 rebuild that same 12-update model so you can trace the behaviour you measure here to changes inside the model.
 
-Use the side-by-side charts to see whether the same prompt leads in purple gain and KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
+Use the side-by-side charts to see whether the same prompt has the largest gain in P(black) and the largest KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a5b9f155946229ca42237792cd4224a5bd577e23/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/f29e7b971f1c08c977fc04e2ece916b9e49406ff/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
 **Without code**
 
 1. Can two models choose the same next token while disagreeing about the rest of the vocabulary?
-2. After fine-tuning, a model predicts *purple* more often for school buses. How would you test whether it memorised a sentence, learned the school bus association or developed a broader preference for purple?
+2. After fine-tuning, a model predicts *black* more often for school buses. How would you test whether it memorised a sentence, learned the school bus association or developed a broader preference for black?
 
 [Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
 
