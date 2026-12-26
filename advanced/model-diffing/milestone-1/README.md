@@ -105,6 +105,12 @@ Its probability rises. In this five-token example, all five probabilities move t
 
 </details>
 
+### Will 100 draws match the probabilities?
+
+If a token has probability 10%, you expect it about 10 times in 100 independent draws. You might see it 7 times in one run and 12 in another. The **observed frequency** is the count divided by the number of draws.
+
+A **random seed** sets the starting point for those draws. Lab 1 resets the seed to 42 so you can reproduce the chart. Try 43 in the sampling cell. The counts can change while the model’s probabilities stay fixed.
+
 ### Try it in GPT-2
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
@@ -170,7 +176,7 @@ In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in bloc
 
 Compare two learning rates, then apply both stopping rules to a third run. On five unrelated prompts, check whether the expected answer’s probability changes even when the top token stays the same.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e798c41fcc6be1fb5b731160b345c09c70a36c6e/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a5b9f155946229ca42237792cd4224a5bd577e23/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -232,7 +238,11 @@ In a passage, each actual next token is a target. The less probability the model
 
 **Perplexity** is the exponential of that average loss. If a model gives every observed next token a probability of 1 in 4, its perplexity is 4. If the probability rises to 1 in 2 throughout, perplexity falls to 2. A lower value means this passage was easier for the model to predict.
 
-A different question is whether the model’s **confidence** matches its **accuracy**. A well-calibrated model should be right about 80% of the time when it gives its top token an 80% probability. A handful of cases gives only a rough indication.
+### Does confidence match accuracy?
+
+**Confidence** is the probability the model gives its top token. **Accuracy** is how often that token matches the one in the passage. A plausible alternative still counts as a miss.
+
+Suppose the model gives its top token 80% probability on ten occasions. You’d expect about eight matches if it were well calibrated. Six matches give 60% accuracy. The model looks overconfident on these examples, but ten predictions are too few to draw a general conclusion.
 
 ### Try it in GPT-2
 
@@ -242,7 +252,7 @@ Labs 4–9 rebuild that same 12-update model so you can trace the behaviour you 
 
 Use the side-by-side charts to see whether the same prompt leads in purple gain and KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e798c41fcc6be1fb5b731160b345c09c70a36c6e/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a5b9f155946229ca42237792cd4224a5bd577e23/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
