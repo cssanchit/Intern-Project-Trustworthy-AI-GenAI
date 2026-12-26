@@ -1,12 +1,18 @@
 # Milestone 4 · Your independent investigation
 
-Choose a [research idea](../../../README.md#downstream-task-ideas) or propose your own question. Work in your private Lab 11 copy. After a reset, reopen your saved copy in Drive and rerun the setup and experiment cells before continuing.
+In **Lab 11, Part 2**, test one claim using a method you learned in the course. Keep your experiment and conclusion below the colour comparison in your private notebook.
+
+## What counts as evidence?
+
+A change in predictions tells you what the model did. To test whether an internal state influenced the answer, change that state and measure the effect. For security studies, remember that an unusual response alone cannot establish a backdoor or malicious intent.
+
+Include a control, test on fresh examples and state what remains uncertain. A result showing no change is worth reporting.
+
+**[Explore downstream task ideas](../../../README.md#downstream-task-ideas)** or use your own question and continue below.
 
 ## Choose a method
 
-**One well-controlled study is enough.** You can finish Part 2 with a behavioural comparison alone if your claim is about predictions.
-
-The supplied models learned a colour association. For a security study, treat unusual responses as hypotheses. No malicious update or backdoor is established here.
+Pick the row that fits your question. A behavioural comparison alone is enough for a claim about predictions.
 
 | Question | Method and choices to make before testing | Revisit |
 | --- | --- | --- |
@@ -25,6 +31,8 @@ The supplied models learned a colour association. For a security study, treat un
 3. **Evaluate.** Fix your choices, check for overlap or close paraphrases across sets and evaluate once on the reserved examples. If you revise the method, use a new test set.
 
 ## Start with the method you chose
+
+If your runtime has reset, reopen your saved Lab 11 copy in Drive and rerun the setup and experiment cells.
 
 For a two-answer study, use `margin(parent, text, labels)` on both prompts. Repeat with adapted models if your question concerns fine-tuning. For patching, go to the [grammar example](#worked-example--using-the-lab-11-helpers).
 
@@ -120,6 +128,6 @@ The helper checks exact prompt reuse, token counts and self-swaps. You still nee
 
 Keep the colour table as Part 1. For Part 2, include your prediction, model revision, settings, prompt splits, control and results with units. Show individual cases alongside any summary. The sample standard deviation describes variation across cases. Near-duplicate prompts add little evidence about generalisation.
 
-Compare your conclusion with the colour study. State what your method establishes. Give one limitation and propose a follow-up test. For example, a probe result could motivate a swap to test whether the signal influences the answer. A well-controlled null finding is a valid result.
+Compare your conclusion with the colour study. State what your method establishes. Give one limitation and propose a follow-up test. For example, a probe result could motivate a swap to test whether the signal influences the answer.
 
 [Return to the project overview](../../../README.md)

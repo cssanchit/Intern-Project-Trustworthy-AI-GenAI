@@ -37,7 +37,7 @@ Use these refreshers only where you need them.
 | [2 · Internal representations](advanced/model-diffing/milestone-2/README.md) · Labs 4–7 | Where in the model can you detect the change? |
 | [3 · Causal tests](advanced/model-diffing/milestone-3/README.md) · Labs 8–9 | Does changing the internal signal affect the answer? |
 | [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Lab 10 and Lab 11, Part 1 | Does the same explanation hold across training methods? |
-| [Downstream task of your choice](advanced/model-diffing/research-project/README.md) · Lab 11, Part 2 | What can you learn about a new task by applying one interpretability method from the course? |
+| [Your independent investigation](advanced/model-diffing/research-project/README.md) · Lab 11, Part 2 | How can you test a claim about a downstream task of your choice? |
 
 ## How to study
 
@@ -47,9 +47,13 @@ Use these refreshers only where you need them.
 
 Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
 
+## Milestone 4 · Your independent investigation
+
+After the colour experiment, use Part 2 of the same Lab 11 notebook to test one question of your own. Before choosing a topic, read the [investigation guide](advanced/model-diffing/research-project/README.md) to see what evidence you’ll need.
+
 ## Downstream task ideas
 
-Pick one after Lab 11’s colour experiment, or ask your own question. Start with two prompts that differ in one detail. Keep your claim as narrow as your evidence. If swapping two names changes the answer, you have found sensitivity to those names in that setting. A claim of systematic bias needs new names, reversed order and varied wording.
+Choose one example or propose your own. Start with two prompts that differ in one detail.
 
 - **Sentiment analysis.** Try “The film was very good. Overall, it was” and replace “very” with “not”. Compare the scores for “ good” and “ bad”, then swap states to test where negation matters.
 - **Grammar.** Does “The key near the cabinets” lead to “is” or “are”? Change one noun at a time and test which attention heads influence the choice.
@@ -66,3 +70,7 @@ These may need extra data or a model that can already handle the task. A small p
 - **False confidence.** Does the model still favour a specific answer when you remove the evidence? Compare it with “unknown”. To assess confidence reliably, compare predicted probabilities with accuracy across labelled examples.
 - **Backdoor detection.** Does an unrelated phrase repeatedly push answers in one direction? Compare similar phrases and swap internal states. Use labelled examples to check whether a detector works.
 - **Malicious fine-tuning.** Does a model update favour one supplier in fictional bids? Compare scores before and after the update with names and order reversed. Establishing intent requires independent evidence about the update.
+
+---
+
+**[Next · Choose a method for your investigation](advanced/model-diffing/research-project/README.md#choose-a-method)**
