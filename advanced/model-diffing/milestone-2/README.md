@@ -113,23 +113,29 @@ Compare the map with the full vectors, trace *black* across blocks, then adapt t
 
 ## 6 · Can a few features describe the change?
 
-Why learn features when we already have neurons? Imagine three useful directions on a two-dimensional page. They can point right, up and diagonally. A movement along the diagonal changes both coordinates, so neither coordinate alone identifies the cause. **Superposition** is the idea that a model can represent more features than it has dimensions by letting features share coordinates. When few features are active together, they may still be recoverable. Imagine the following two-dimensional sketch. An arrow can be described as a sum of shorter arrows pointing in different directions.
+Lab 5 asked whether the vector at *of* carries a clue about *school* or *city*. Now follow a whole passage, one token at a time. Can a small set of recurring patterns rebuild the changes we see?
+
+### One vector, several possible explanations
 
 ![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the black arrow.](../feature-directions.svg)
 
-The black arrow has a contribution of 0.7 in each of two directions. Calling those directions “school” and “bus” is a hypothesis. A different pair of directions might reconstruct the same arrow.
+The black arrow can be built by taking 0.7 steps along each of two directions. We could call them *school* and *bus*, but the drawing alone cannot justify those names. Other directions could build the same arrow.
 
-A **sparse autoencoder** learns a collection of directions, sometimes called a dictionary. It tries to rebuild each input using only a few of them.
+A model can share coordinates across many patterns. This idea is called **superposition**. If only a few patterns are active at a time, we can try to recover them with a **sparse autoencoder (SAE)**.
 
 ![The encoder keeps scores 0.8 and 0.6. The decoder combines their weighted directions.](../figures/sparse.svg)
 
-**When is a feature active?** Suppose four features score 0.8, 0.1, −0.3 and 0.6. With a budget of two, the encoder retains 0.8 and 0.6. The other two become zero. A retained score multiplies its decoder direction. If the first direction has length 1 and the last has length 2, their contributions have lengths 0.8 and 1.2. The larger score made the smaller contribution.
+The **encoder** scores possible features. With a budget of two, it keeps the two largest positive scores, 0.8 and 0.6 in this example. The **decoder** multiplies each score by its learned direction and adds the results. We call the collection of directions a **dictionary**.
 
-### What makes a feature convincing?
+The length of each contribution depends on both its score and its direction’s length. A score of 0.6 times a length of 2 contributes 1.2, more than a score of 0.8 times a length of 1.
 
-A good reconstruction and a good explanation are different achievements. **Fraction of variance explained (FVE)** compares reconstruction error with the error from always predicting the mean training change. If the baseline error is 100 and the reconstruction error is 30, FVE is 0.70. A negative value means the mean prediction did better.
+### How well can we rebuild the change?
 
-To interpret one feature, inspect the text immediately before its strongest responses. If it seems to detect vehicles, try a vehicle in new wording and a nonvehicle in the old wording. Could punctuation, token position or a familiar phrase explain the activity instead? Keep the feature ID fixed for both tests. Lab 6 draws a second active feature from the same dictionary as a control. Would your explanation still hold if both features responded alike?
+Start with a simple guess for every token, the average change across training tokens. If that guess has a total squared error of 100 on new text and the SAE’s error is 30, it removes 70% of the baseline error. This is the **fraction of variance explained (FVE)**. A negative FVE means the average guess did better.
+
+### What might a feature mean?
+
+Suppose a feature responds to *The* at the start of a sentence. Does it respond to the word, the first position, or both? Try different opening words and compare with another active feature. Keep the feature IDs fixed. A good reconstruction alone cannot tell us which explanation fits.
 
 <details>
 <summary>Explore further · Optional · Autoencoders</summary>
@@ -140,39 +146,52 @@ Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/
 
 ### Try it in GPT-2
 
-Compare reconstruction on validation passages with budgets of 4 and 16 active features. Then investigate one candidate in the dictionary with a budget of 4. Keep the last two passages untouched for Lab 7.
+Compare budgets of 4 and 16 active features per token. Then test a possible explanation for one feature on sentences you can edit.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/102915d593f430f95df353ceb80acf558b301dd1/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
-Imagine a parent state of (10, 2) and an adapted state of (10, 5). The change is (0, 3). Now compare (100, 2) with (100, 5). The change is identical. Subtraction has removed a large difference in what the two pairs had in common.
+Lab 6 used only the difference between two vectors. Imagine these two pairs at the same block.
+
+| Original | Fine-tuned | Change |
+| --- | --- | --- |
+| (10, 2) | (10, 5) | (0, 3) |
+| (100, 2) | (100, 5) | (0, 3) |
+
+The first coordinate differs greatly between rows, yet both changes are identical. Would keeping that shared information help us reconstruct the change?
 
 ![PCA projects the centred change, the difference sparse autoencoder rebuilds the change directly and the crosscoder rebuilds both states before subtracting.](../figures/reconstruct.svg)
 
-Read each column from top to bottom. PCA and the difference sparse autoencoder (SAE) see only the change. The crosscoder can also use information present in both original states. Which method could distinguish the two pairs above from its input alone?
+- **PCA** uses the same set of directions for every change.
+- **Change SAE** can select a different set of directions for each token.
+- **Crosscoder** reads both states, uses a shared set of feature scores to rebuild them, then subtracts the two reconstructions.
 
-If a shared clue predicts which changes are typical, the crosscoder can use it. If that clue is irrelevant, spending capacity on it may hurt. Test both possibilities on unseen passages.
+The crosscoder has a different training objective and more parameters. Even small errors in rebuilding two large vectors can overwhelm their difference. For example, if the true values are 100 and 101 but the reconstructions are 99 and 102, the estimated change is 3 instead of 1.
 
-For a fair comparison, subtract the two crosscoder reconstructions and evaluate all methods on the same target change. Holding the active budget fixed still allows the methods to have different numbers of trainable parameters.
+### Compare all three on the same target
 
-### Does a particular feature matter to reconstruction?
+Divide each method’s squared error on the change by the squared error of the training mean. This **error ratio** equals 1 − FVE. The 70% FVE example from Lab 6 gives a ratio of 0.30. Below 1 beats the baseline. Above 1 does worse.
 
-Choose a feature on validation passages. Remove its contribution from the reconstruction, then try a different scale fitted on training passages. If test error rises after removal, that feature helped reconstruct the change. The language model itself has not been altered.
+### Does one feature help?
 
-Across independent fits, the same feature number can mean different things. Compare the directions the features add and the positions where they activate. If one fires at positions 1 and 2 and another at 2 and 3, their overlap is one shared position out of three distinct positions. If neither fires, overlap is undefined. Compare the matched pair with randomly paired active features to see how surprising the overlap is.
+Choose a feature on validation passages. Compare the reconstruction with its contribution kept, removed or rescaled by a multiplier learned on training data. If removal increases test error, the feature helped rebuild the change on those passages. This experiment leaves GPT-2 untouched.
+
+### Do similar features respond in the same places?
+
+Feature numbers are local to each dictionary. Use cosine similarity to match the directions they add to the change. Then compare where they activate. If one fires at positions 1 and 2 and the other at 2 and 3, they share one of three positions, giving **33% overlap**. If neither fires, overlap is undefined.
 
 ### Try it in GPT-2
 
-Freeze your matching rule before viewing the test scores. Compare the three reconstructions, then check feature overlap against a random active pair. Which results, if any, challenge your explanation? If none do, propose a test that could reveal its limits.
+Choose the features before looking at test scores. Compare the matched pair with a random active pair. Treat the two test passages as a small demonstration.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/40ffd5862aea67eee5ae083a9bb93d063c13d30f/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
-## Checkpoint · What can you detect?
+<a id="checkpoint--what-can-you-detect"></a>
 
-**Without code.** If a probe detects “school”, does GPT-2 use that clue to predict black? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-2)
+## What we learned in Milestone 2
 
-Choose one signal from your results. What could a whole-state swap tell you about it?
+A change can travel beyond the block we trained. Probes help us read clues from it, and sparse features help us reconstruct it. To find out whether a clue affects the prediction, we need to intervene inside the model.
 
 [Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 
