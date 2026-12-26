@@ -1,97 +1,153 @@
-# Milestone 1 · From tokens to predictions
+# Milestone 1 · How does a language model choose the next word?
 
-Compare how training changes familiar and unfamiliar sentences. First follow one token, then compare the full distribution.
+> The local school bus is a shade of …
 
-## Before Lab 1 · Follow one prediction
+What did you expect to come next? Now replace *school bus* with *fishing boat*. The final words stayed the same. Why might your answer change?
 
-Read “The local school bus is a shade of …”. What word would you supply? Write down a second plausible answer. A language model assigns a score to each possible next token, so even a word it never selects can become more likely.
+This project follows one small experiment. Imagine a school district paints its buses purple. We teach a model that association and ask whether it also starts predicting purple for boats. The interesting part is figuring out **what the model learned and how we could tell**.
 
-| What happens inside GPT-2 | What you can inspect |
-| --- | --- |
-| A tokenizer splits the text into pieces and assigns IDs. A leading space can change the ID. | Compare the tokens for `purple` and ` purple`. |
-| An embedding turns an ID into a vector. Positional information tells the model where the piece occurs. | Read the tensor dimensions as examples × positions × coordinates. |
-| Attention mixes information from the current and earlier positions. An MLP transforms the state at each position. Both write to a running vector called the residual stream. | Inspect the final position. Could an attention weight alone tell you which colour wins? |
-| The output layer maps the final state to scores called logits. Softmax turns them into probabilities that sum to one. | Record the top token and the probability of the specific token you predicted. |
-| Generation adds a selected token and repeats the process. | Compare the first prediction before comparing longer answers that may already have different histories. |
+Read one lesson at a time. Make a prediction, open the notebook at the end of that lesson, then return here. The numbers in the examples illustrate the ideas. Your measurements will come from the labs.
 
-**Try it without code.** Yellow drops from 65% to 55% and purple rises from 10% to 20%. Yellow still wins. The answer looks unchanged, but purple gained 10 percentage points. That hidden change is the first thing you’ll measure.
+## 1 · From text to a prediction
 
-**Two ways to change a prediction.** Editing a prompt changes the numbers computed for that input, called activations. Training can change the stored weights used for future inputs. Compare the same text before and after training to separate these effects.
+A language model assigns probabilities to possible continuations. A **decoder-only Transformer** does this by building a representation of each position using the text available up to that point. Follow the word *of* through the model. By the end, its representation needs to carry enough context to help predict a colour.
 
-**Check what a score can hide.** Imagine 90 ordinary messages and 10 spam messages. A system that calls everything ordinary is 90% accurate and catches no spam. Likewise, a model can look accurate on familiar prompts yet fail on every new wording. Keep separate rows for training examples, new examples and controls.
+```mermaid
+flowchart TD
+    A["The school bus is a shade of"] --> B["Tokenizer · split text into token IDs"]
+    B --> C["Embeddings · give each position a vector"]
+    C --> D["Attention · gather information from context"]
+    D --> E["MLP · transform information at each position"]
+    E --> F{"More blocks?"}
+    F -->|Yes| D
+    F -->|No| G["Read the final position and score each possible next token"]
+    G --> H["Convert scores to probabilities and choose a token"]
+```
 
-**Check your vocabulary.** A training example is used to adjust weights. A validation example helps you choose a setting. A test example stays unseen until you freeze your choices. If you change your method after seeing test results, reserve fresh examples for the next test.
+### What does the model see?
 
-## Lab 1 · Inside GPT-2
+**Tokenisation.** A tokenizer splits text into pieces called tokens. A piece might be a word, part of a word, punctuation or a space attached to a word. For example, a tokenizer might split “school buses” into “school”, “ bus” and “es”. The exact pieces depend on its vocabulary. Each piece gets a vocabulary ID. The number is an address in a lookup table. Two nearby IDs need not have related meanings.
 
-**From a score to a choice.** Imagine a tiny model that can only choose five colours. Greedy decoding takes the highest score. Sampling gives each colour a chance to win. Temperature changes those chances without retraining the model. These are invented numbers for practice.
+**Embedding.** Looking up an ID gives a learned list of numbers called a vector. Imagine each vector as a point with many coordinates. GPT-2 also adds a vector for position. That helps it distinguish “the dog chased the cat” from “the cat chased the dog”, even though both sentences contain the same words.
 
-| Next word | T = 0.5 | T = 1 (default) | T = 2 |
-| --- | ---: | ---: | ---: |
-| purple | 73.4% | 50% | 34.8% |
-| yellow | 18.3% | 25% | 24.6% |
-| red | 6.6% | 15% | 19.1% |
-| white | 1.4% | 7% | 13.0% |
-| green | 0.3% | 3% | 8.5% |
+### How does context get in?
+
+Consider “I deposited cash at the bank” and “I sat by the river bank”. The token for *bank* can start with the same word embedding. What could make its later representation different?
+
+An **attention head** lets one position gather information from earlier positions and itself. Think of the current position as asking a question. Its **query** is compared with a **key** at every allowed position. The match scores become weights. Each position also supplies a **value**, the information that gets mixed using those weights.
+
+| Earlier token | Illustrative weight at *bank* | Contribution |
+| --- | ---: | --- |
+| river | 0.70 | 70% of its value vector |
+| the | 0.10 | 10% of its value vector |
+| All other allowed positions | 0.20 | Their weighted contributions |
+
+Different heads can gather different clues. A high weight tells you how strongly a value enters this mixture. You still need to know what the value contains and what later layers do with it.
+
+A **multilayer perceptron (MLP)** then transforms the information at each position separately. Attention and the MLP each add their output to a running vector called the **residual stream**. A stack of these blocks can build more context-dependent representations. In the small GPT-2 model you will explore, there are 12 blocks, numbered 0 through 11. The same process lets the final *of* carry information about the bus.
+
+### How does a score become a choice?
+
+The model reads the final vector and gives every vocabulary token a score called a **logit**. A conversion called **softmax** turns those scores into probabilities that sum to one. Higher scores receive more probability. For a two-token example, a score gap of about 0.69 gives the higher-scoring token roughly twice the probability of the other at temperature 1.
+
+Suppose purple scores 4 and yellow scores 1. The **margin** is 4 − 1 = +3. Purple wins that pair. If red scores 8, red wins overall. A pairwise preference and the most likely token answer different questions.
+
+**Temperature** changes how concentrated the probabilities are. Before softmax, divide each score by a positive temperature. At 0.5 the gap of 3 becomes 6. At 2 it becomes 1.5. The order stays the same.
 
 ![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](../figures/temperature.svg)
 
-At temperature 1, imagine drawing one of 100 tickets. Fifty say purple and 25 say yellow. What happens to the less likely colours when the temperature rises? The notebook repeats the comparison using GPT-2’s full vocabulary.
+Imagine drawing a ticket from the five-colour distribution above. At temperature 1, half the tickets say purple. At 2, about a third do. **Sampling** draws according to these probabilities. **Greedy decoding** always takes the highest score. **Entropy** measures how spread out the distribution is. It rises as the tickets are shared more evenly.
 
-**Why can the model’s favourite word stay the same while its behaviour changes?**
+Once a token is chosen, append it to the text and repeat. That is how a sequence emerges from one prediction at a time.
 
-Imagine 100 tickets. Purple owns 10 and yellow owns 65. Moving 10 yellow tickets to purple doubles its chance, yet yellow still wins. A logit is a raw score. Softmax gives each token a share of the total after exponentiation. Dividing scores by a positive temperature before softmax changes the shares while preserving order.
+**Think it through.** If we always take the highest score, will raising the temperature change the choice? What would change if we sampled instead?
 
-**Work through an example.** If two logits differ by ln(2), their odds are 2 to 1 at temperature 1. Halve the temperature and the odds become 4 to 1. Try to explain why the ranking stays fixed.
+<details>
+<summary>Check your reasoning</summary>
 
-**Think about this as you open the lab.** Which will change when you raise temperature, the top token or its probability?
+With a unique highest score, greedy decoding gives the same token at every positive temperature. Sampling can produce more varied answers as the distribution flattens. The model weights have stayed fixed.
+
+</details>
+
+For another visual explanation, watch 3Blue1Brown on [Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) or [how attention works](https://www.youtube.com/watch?v=eMlx5fFNoYc).
+
+### Try it in GPT-2
+
+Inspect the tokens for “purple” with and without a leading space. Follow one attention head, then compare the top token, its probability and entropy across temperatures. Keep your three-temperature comparison.
 
 **[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
 
-## Lab 2 · Create a change you can explain
+## 2 · How does an example change the model?
 
-Use the supplied training loop to create a controlled difference between two copies. Focus on what changes for the familiar sentence and what carries over to new sentences. Change the learning rate once and check whether your interpretation still holds.
+Suppose the model gives purple only 10% probability after a school-bus sentence. How can we make that answer more likely tomorrow, even if we remove the example from the prompt?
 
-**When does learning a sentence start to affect other prompts?**
+The **parent** is our unchanged reference model. We train a copy. Each example pairs a prompt with a desired next token. **Loss** measures how surprising that target was. For one target, loss is the negative natural logarithm of its probability.
 
-Fine-tuning changes weights to reduce prediction loss. We update only block 7, counting from zero. We measure the probability of the same target on a training sentence, a fresh bus prompt and a boat control. A rising curve on the training example is evidence of fit. Generalisation requires independent text.
+| Probability of the target | Loss |
+| ---: | ---: |
+| 10% | 2.30 |
+| 50% | 0.69 |
+| 90% | 0.11 |
 
-**Work through an example.** For the correct target, loss is −ln(p). A rise from 10% to 50% reduces loss from 2.303 to 0.693 nats. Compare this improvement with a fresh prompt before drawing a conclusion.
+A **gradient** tells us how a small change in each trainable weight would affect the loss locally. An **optimizer** uses those gradients to update the weights. The **learning rate** controls the scale of the step. A larger step can reduce loss faster and can also overshoot. We update only block 7, counting from zero, so we know exactly where weights were allowed to change.
 
-**Think about this as you open the lab.** Will the training and boat curves rise at the same rate?
+```mermaid
+flowchart LR
+    A[Predict] --> B[Measure loss]
+    B --> C[Find gradients]
+    C --> D[Update weights]
+    D --> A
+```
+
+### When would you stop?
+
+Imagine two checkpoints. At step 3 a new bus sentence gains 8 percentage points and the boat gains 1. At step 6 the bus gains 14 and the boat gains 9. If you wanted a bus gain of at least 5 and a boat change of at most 2, you would stop at step 3.
+
+The bus and boat now helped you choose a checkpoint. They are **development examples**. Reserve other prompts for your final test. A **training example** changes the weights. An **untouched test example** measures what carries over once your choices are fixed.
+
+**Predict.** Could the training loss keep falling while your preferred checkpoint is already behind you? Consider what the loss actually rewards.
+
+### Try it in GPT-2
+
+Compare learning curves at two rates. Choose a stopping rule before inspecting the new run and check unrelated facts. One changed answer is a reason to investigate. A handful of questions cannot establish widespread forgetting.
 
 **[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
-## Lab 3 · Behavioural diffing
+## 3 · What did the model learn?
 
-**Read the evidence at two levels.** A target probability tracks one token. A distribution comparison includes every token. In the five-colour example, suppose the parent gives purple 10% and yellow 65%. The copy gives them 50% and 25%. If the other probabilities stay unchanged, KL from parent to copy is `0.10 × ln(0.10/0.50) + 0.65 × ln(0.65/0.25) ≈ 0.460` nats. Identical distributions give zero.
+A larger probability of purple on the training sentence fits several explanations. The model might respond to *school*, to *bus*, or to the familiar sentence frame. Change one clue at a time.
 
-Entropy measures uncertainty within one distribution. Perplexity measures how surprising the observed next tokens were. Calibration asks how often predictions made with similar confidence were correct. If a model reports 80% confidence on 100 examples, about 80 correct answers would be consistent with that confidence. A small sample leaves considerable uncertainty.
+| Keep the surrounding sentence fixed | What the comparison tests |
+| --- | --- |
+| School bus → school van | Does the response survive a different vehicle? |
+| School bus → city bus | Does it survive a different modifier? |
+| School bus → fishing boat | Does it spread to an unrelated object? |
+| Same bus, new sentence | Does it survive different wording? |
 
-**Did GPT-2 learn the vehicle, the word school, or the wording around them?**
+Measure each prompt **before and after training**. A rise from 10% to 35% is a gain of 25 percentage points. If the city bus gains 8 points, the matched difference is 25 − 8 = 17 points. Repeat this subtraction within each sentence frame. A large average can hide a reversal in one frame.
 
-A gain is 100 times the tuned probability minus the parent probability, measured in percentage points. KL compares full distributions and depends on direction. Jensen–Shannon divergence averages the distances to their midpoint. A high KL can come from a token other than purple.
+### What if purple barely changes?
 
-**Work through an example.** Bus goes from 10% to 50% and boat from 10% to 20%. The gains are 40 and 10 percentage points. The gap is 30 points. A positive gap can coexist with substantial spillover.
+Consider two predictions over three tokens. The parent assigns 20%, 70%, 10%. Its copy assigns 20%, 10%, 70%. Looking only at the first token would miss the exchange entirely.
 
-**Think about this as you open the lab.** Rank school bus, school van, city bus and fishing boat by expected gain.
+- **KL divergence** measures how much extra surprise comes from using one distribution to describe another. Its direction matters. Here we use the parent as the reference.
+- **Jensen–Shannon divergence** compares both distributions with their midpoint and averages the two divergences. Exchanging the models leaves it unchanged.
+- **Perplexity** measures how surprising the actual continuation of a passage is, averaged on a logarithmic scale and converted back. Lower means the model assigned higher probability to those observed tokens on average.
+
+An unchanged copy should give essentially zero divergence. A short passage can reveal a warning sign, but it cannot establish how well confidence tracks accuracy across topics.
+
+**Predict.** Which comparison would weaken the claim that the model learned something specific to school buses? Decide before looking at the gains.
+
+### Try it in GPT-2
+
+Compare the full distributions and the purple gains, then look for a frame that challenges your prediction. Keep the matched results alongside the stopping rule from Lab 2.
 
 **[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
-## Reading your results
-
-| Measurement | What it tells you |
-| --- | --- |
-| Probability (%) | How much probability one token receives |
-| Gain (percentage points) | Adapted percentage minus parent percentage |
-| Logit margin | First answer score minus the second. Zero means a tie. |
-| Entropy | How spread out the next-token distribution is |
-| KL and JS divergence | How the distribution changes. KL depends on order. JS treats both models symmetrically. |
-
 ## Milestone checkpoint
 
-Use your Lab 3 notes as the checkpoint. A change in behaviour alone cannot locate its cause. Explain why training performance and transfer can disagree. Save your matched prompts, numerical results, an identical-copy check and an observation that challenges your explanation.
+Use your Lab 3 notes to finish this sentence in your own words. “I think the model responds to ___ because ___, but ___ could also explain it.” Bring the strongest counterexample forward. Next you will look for the change inside the model.
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 
-[Course overview](../../../README.md)
+[Project overview](../../../README.md)

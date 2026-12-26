@@ -1,88 +1,150 @@
-# Milestone 2 · Internal representations
+# Milestone 2 · Where does the change appear?
 
-Trace the change through the network, look for directions that encode a clue and test whether learned features reconstruct it on unseen text.
+In Milestone 1 you measured a difference in predictions. Now imagine two models that give *purple* the same probability. Could they have arrived there differently?
 
-## From a word to a contextual representation
+We will follow four questions. Where do the internal states diverge? Can we read a clue from them? Can we describe the change with a few features? What might we lose when we subtract the models?
 
-Compare “the river bank” with “the savings bank”. Even when *bank* has the same token ID, the preceding words change the state computed at that position. An embedding supplies the starting vector. A contextual representation is the vector after a block has processed the surrounding text available to it.
+## 4 · Follow one sentence through the layers
 
-Return to the bus and boat prompts. Both end in *of*. The shared ending lets you hold the final token fixed while looking for evidence that the earlier words have changed its representation. A probe can read a difference without proving the model uses it.
+Return to “The local school bus is a shade of”. As each block processes the sentence, it leaves a vector at every token position. These temporary numbers are **activations**. The weights stay in the model between sentences. The activations depend on the sentence currently being processed.
 
-## Lab 4 · Activation analysis
+To compare two models fairly, pause them at the same block and the same token of the same prompt. A **hook** is a way of observing that intermediate value. For now, let the calculation continue unchanged.
 
-**Which parts of a transformer block change on the same input?**
+```mermaid
+flowchart TD
+    X[Same prompt] --> A[Parent · blocks 0–6]
+    X --> B[Trained copy · blocks 0–6]
+    A --> C[Original block 7]
+    B --> D[Updated block 7]
+    C --> E[Later blocks · original weights]
+    D --> F[Later blocks · original weights]
+    E --> G[Compare final states]
+    F --> G
+```
 
-The residual stream carries a running vector for each token. Attention adds information from earlier positions. The MLP transforms the updated state at each position. If the input vector is [2,1] and the two additions are [1,0] and [0,−1], the result is [3,0]. A large difference in a later block may simply carry forward an earlier change.
+**Where could a difference first appear?** Earlier blocks have the same inputs and weights. Their outputs should agree within numerical tolerance. Block 7 can introduce a change. Block 8 can make that change larger even though nobody trained block 8. A difference in output tells you where the effect is visible. It takes a separate check to locate the edited weights.
 
-**Work through an example.** Suppose block 7 changes by [3,4]. Its Euclidean change is 5. If frozen block 8 passes that vector through unchanged, its output also changes by 5. Only one block needed a weight update.
+### Look inside a block
 
-**Think about this as you open the lab.** Can a block whose weights are frozen still produce different activations?
+The running vector enters the block. Attention adds one contribution, then the MLP adds another. If the input is (2, 1), attention adds (1, −1) and the MLP adds (0, 3), the output is (3, 3). Reconstructing the output from these parts checks that you observed the intended quantities.
+
+To measure a change, subtract the parent vector from the trained vector. The length of the difference gives a **distance**. Relative distance divides that length by the length of the parent vector.
+
+| Position | Parent length | Distance | Relative distance |
+| --- | ---: | ---: | ---: |
+| A | 100 | 2 | 2% |
+| B | 5 | 1 | 20% |
+
+A changes more in absolute terms. B changes more relative to its starting size. If the starting length is nearly zero, the ratio becomes unstable. Neither ranking alone tells us which position affects the answer more.
+
+### Try it in GPT-2
+
+Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot and one observation that changes when you normalise the distances.
 
 **[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
-## Lab 5 · Representation geometry
+## 5 · Can we read a clue from the change?
 
-Imagine two changes, [40, 0] for the bus and [10, 0] for the boat. Subtract their mean [25, 0]. What remains is variation along one direction.
+Imagine plotting one point for every prompt. You colour points according to whether the prompt contains *school* or *city*. What would it mean if the colours separated?
+
+A vector can have hundreds of coordinates. We need a way to look at the collection without choosing two coordinates arbitrarily. **Principal component analysis (PCA)** finds directions along which the examples vary most.
+
+Imagine the bus gained 40 purple tickets and the boat gained 10. Give each a second coordinate of zero. Start with two example changes, (40, 0) and (10, 0). Their mean is (25, 0). Subtracting the mean places the points equally far from the origin.
 
 ![The boat gained 10 tickets and the bus gained 40. Centering at 25 places them at −15 and +15.](../figures/center.svg)
 
-Now move the boat change to [10, 30]. The direction of greatest variation rotates. The two points still fit on one line, so the fit itself cannot establish that you found a general pattern.
+Move the second point to (10, 30). The main direction rotates.
 
 ![Each plot has the first coordinate across and the second up. The centered points move from a horizontal line to a descending diagonal. Rank remains one.](../figures/pca.svg)
 
-**Can a direction reveal the prompt even when GPT-2 barely uses it?**
+Two points always fit on a line. A beautiful plot can arise from too little data. In the lab, **singular value decomposition (SVD)** supplies the principal directions from the centred training examples. We keep those directions fixed when projecting new examples.
 
-PCA finds directions with high variance after centring the examples. SVD gives those directions and their strengths. Cosine similarity measures alignment independently of length. A linear probe learns to read a label. A logit lens reads a state using GPT-2’s own final normalization and output weights. These measurements answer different questions.
+### Can a simple rule predict a label?
 
-**Work through an example.** Two centred changes [15,0] and [−15,0] have variance 225 along the first axis and zero along the second. A perfect line through two examples says little about new examples.
+A **probe** is a small predictor trained to recover a property from a representation. Imagine marking the average point for *school* and the average point for *city*. For a new example, predict whichever centre is closer. With two centres, the decision boundary is a straight line in a two-dimensional plot.
 
-**Think about this as you open the lab.** Will the largest direction of variation separate school objects from city objects?
+Keep both versions of a noun on the same side of the split. Otherwise seeing “school truck” during fitting might help identify “city truck” during testing. Shuffle the training labels and repeat to estimate how often an apparently good result occurs accidentally. On four test prompts, one correct answer moves accuracy by 25 percentage points.
+
+| Question | Measurement |
+| --- | --- |
+| Do two vectors point in a similar direction? | Cosine similarity. A value near 1 means alignment even when lengths differ. |
+| Can a reader recover the label? | Probe accuracy on unseen nouns, compared with shuffled labels |
+| Does an intermediate state already favour purple? | A **logit lens** applies the model’s final readout to that earlier state. |
+
+The lens is an approximation. Later blocks can still redirect the prediction. A probe could recover the word *school* even if the model uses another clue to choose a colour.
+
+For a visual introduction, see [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis).
+
+### Try it in GPT-2
+
+Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate purple reading with the final one.
 
 **[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
-## Lab 6 · Sparse autoencoders
+## 6 · Can a few features describe the change?
 
-An internal coordinate can respond to several kinds of input. The same location in a representation can also have several possible explanations. In this sketch, one purple arrow reaches the same point as a combination of two other arrows.
+A coordinate in a model can respond to several unrelated things. Imagine the following two-dimensional sketch. An arrow can be described as a sum of shorter arrows pointing in different directions.
 
 ![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the purple arrow.](../feature-directions.svg)
 
-A sparse code tries to describe each input with a few active directions. Check the strongest examples and look for counterexamples before naming a direction.
+The purple arrow has a contribution of 0.7 in each of two directions. Calling those directions “school” and “bus” is a hypothesis. A different pair of directions might reconstruct the same arrow.
 
-**Can a few active features explain a change in a 768-number vector?**
+A **sparse autoencoder** learns a collection of directions, sometimes called a dictionary. It tries to rebuild each input using only a few of them.
 
-An encoder assigns strengths to learned directions. A decoder adds their contributions. Top-k keeps at most k positive strengths per token. For example, a strength of 3 on [1,0] and 2 on [0,1] reconstructs [3,2]. Here the input is the tuned state minus the parent state. A feature can respond to several unrelated patterns.
+```mermaid
+flowchart LR
+    A[Change vector] --> B[Encoder scores features]
+    B --> C[Keep top positive scores]
+    C --> D[Decoder adds contributions]
+    D --> E[Reconstruction]
+```
 
-**Work through an example.** If a mean baseline makes 100 units of squared error and a reconstruction makes 60, FVE is 1 − 60/100 = 0.40. An error of 130 gives −0.30. Record negative values.
+Suppose the input is (3, 2) and the two directions are horizontal and vertical. Keeping both contributions reconstructs it exactly. Keeping only the strongest gives (3, 0), with squared error 4. A smaller active budget makes the description shorter and can cost information.
 
-**Think about this as you open the lab.** Will allowing more active features improve validation reconstruction and make examples easier to describe?
+### What makes a feature convincing?
+
+A good reconstruction and a good explanation are different achievements. **Fraction of variance explained (FVE)** compares reconstruction error with the error from always predicting the mean training change. If the baseline error is 100 and the reconstruction error is 30, FVE is 0.70. A negative value means the mean prediction did better.
+
+To interpret one feature, inspect the text immediately before its strongest responses. If it seems to detect vehicles, try a vehicle in new wording and a nonvehicle in the old wording. Could punctuation, token position or a familiar phrase explain the activity instead? Keep the feature ID fixed for both tests.
+
+Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/Autoencoder) or the [sparse autoencoder paper](https://arxiv.org/abs/2309.08600).
+
+### Try it in GPT-2
+
+Compare budgets of 4 and 16 active features on validation passages. Use the model that permits four active features per token to investigate one candidate. Keep the last two passages untouched for Lab 7.
 
 **[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
-## Lab 7 · Model diffing
+## 7 · What disappears when we subtract two models?
 
-**What information disappears when we subtract two models?**
+Imagine a parent state of (10, 2) and an adapted state of (10, 5). The change is (0, 3). Now compare (100, 2) with (100, 5). The change is identical. Subtraction has removed a large difference in what the two pairs had in common.
 
-A Diff-SAE reconstructs the update directly. A crosscoder reads both states and uses a shared code to reconstruct each. If [10,1] becomes [50,1], subtraction preserves the change of 40 but removes the common coordinate. Paired reconstruction can retain it. Evaluate both methods on the same change vectors.
+This gives us three ways to study the same data.
 
-**Work through an example.** If the paired reconstruction gives 12 and 48 instead of 10 and 50, it estimates a change of 36 rather than 40. Small errors on both states can add up in their difference.
+| Method | What it sees | What it tries to capture |
+| --- | --- | --- |
+| PCA | Centred changes | A small set of directions accounting for variation |
+| Difference sparse autoencoder | Adapted state minus parent state | A sparse reconstruction of the change |
+| Crosscoder | Both states side by side | One shared feature code that reconstructs both states |
 
-**Think about this as you open the lab.** Which objective will better preserve the change on unseen passages?
+For a fair comparison, subtract the two crosscoder reconstructions and evaluate all methods on the same target change. Holding the active budget fixed still allows the methods to have different numbers of trainable parameters.
+
+### Does a particular feature matter to reconstruction?
+
+Choose a feature on validation passages. Remove its contribution from the reconstruction, then try a different scale fitted on training passages. If test error rises after removal, that feature helped reconstruct the change. The language model itself has not been altered.
+
+Across independent fits, the same feature number can mean different things. Compare the directions the features add and the positions where they activate. If one fires at positions 1 and 2 and another at 2 and 3, their overlap is one shared position out of three distinct positions. If neither fires, overlap is undefined. Compare the matched pair with randomly paired active features to see how surprising the overlap is.
+
+### Try it in GPT-2
+
+Freeze your matching rule before viewing the test scores. Compare the three reconstructions and a random active feature pair. Keep one result that makes your favourite explanation less convincing.
 
 **[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
-## Reading your results
-
-| Measurement | What it tells you |
-| --- | --- |
-| Distance | Size of a change. Divide by the parent norm to compare relative changes. |
-| Cosine similarity | Directional alignment when both vectors have nonzero length |
-| Probe accuracy | How well a readout predicts a label on unseen examples |
-| Fraction of variance explained (FVE) | Reconstruction quality relative to predicting the training mean. Negative values mean the baseline did better. |
-
 ## Milestone checkpoint
 
-Use your Lab 7 notes. Detecting a signal does not establish that the model uses it. Show one internal signal from the layer plot, one probe result and one candidate feature. Separate successful reconstruction from predicting a label. Make a prediction you can test with an intervention.
+Use one layer observation, one probe result and one feature example to make a prediction. “If the model uses this clue, replacing ___ at position ___ should change ___.” In the next milestone you will actually make that replacement.
 
 [Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 
-[Course overview](../../../README.md)
+[Project overview](../../../README.md)

@@ -1,59 +1,132 @@
-# Milestone 3 · Which internal changes affect the prediction?
+# Milestone 3 · Which internal changes affect the answer?
 
-Intervene on the model, challenge your interpretation with new wording and test the same claim on a new prompt pair.
+Suppose a probe can identify school-related prompts with perfect accuracy. Does the model use that information when it predicts *purple*?
 
-## From a clue to a test
+Imagine a thermometer that reliably tells you when a room is warm. Changing the reading on its display might leave the room exactly as warm as before. To find out whether a signal influences an outcome, we need to change the signal and measure what follows.
 
-Changing *school bus* to *school van* is a change to the input. A different prediction could arise through many internal pathways. An activation patch keeps the recipient sentence fixed while replacing a particular internal value. First copy the recipient’s own value back. If that changes the result appreciably, resolve the problem before using the donor.
+## 8 · Change one internal state
 
-Write down one prediction that distinguishes your feature hypothesis from a simpler explanation, such as a response to the word *school* regardless of the vehicle.
+Changing *school bus* to *fishing boat* alters the input and potentially thousands of calculations. Instead, keep the boat sentence on the screen and change one internal value during its processing. This experiment is called **activation patching**.
 
-## Lab 8 · Causal interventions
+Start with two ordinary runs through the **same model**, then try a third run with a swap.
 
-**If we change an internal state and keep the words fixed, does the prediction move?**
-
-A donor provides a stored activation. The recipient keeps its own input. A self-patch should leave its prediction unchanged. Moving the probability from 20% to 35% is a 15 percentage point effect. Copying a whole vector moves many clues together.
-
-**Work through an example.** If a self-patch changes a 20% prediction to 20.001%, check numerical precision. If it jumps to 25%, investigate the hook, token and model state before interpreting any donor.
-
-**Think about this as you open the lab.** Which layer will show the largest change, and how much will an unrelated donor move the result?
-
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
-
-## Lab 9 · Circuit discovery
-
-Treat the attention head and the MLP as two possible steps in a pathway. First let the MLP respond to the swapped head. Next restore the MLP output from the original boat run. In this earlier demonstration, the difference was 0.463 − 0.104 = 0.359 percentage points. Your selected head and values may differ.
-
-![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](../figures/head-gap.svg)
-
-The gap describes this specific intervention. Test other prompts before claiming the head carries a bus-specific signal.
-
-**Does the response of an MLP explain part of a head intervention?**
-
-Before the attention output projection, heads occupy different slices of the vector. Swap one slice and allow the MLP to respond. Repeat while fixing the MLP to its original recipient output. If the first effect is +3 points and the second +1, the gap is +2. Other routes through the residual stream remain available.
-
-**Work through an example.** A free effect of −2 points and a fixed effect of +1 give a gap of −3 points. Rank by magnitude for discovery, then keep the sign for validation.
-
-**Think about this as you open the lab.** Will the head with the largest absolute gap keep its sign when the sentence is reworded?
-
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
-
-### Follow the signal through the block
+- The **donor** is “The local school bus is a shade of”. Save the state at a chosen block and position.
+- The **receiver** is “The local fishing boat is a shade of”. Measure its usual probability of purple.
+- Run the receiver again. At that same location substitute the saved donor state and let the model finish.
 
 ```mermaid
 flowchart TD
-    A[Swap one attention head] --> B[Let the MLP respond]
-    A --> C[Restore the receiver MLP output]
-    B --> D[Measure the free effect]
-    C --> E[Measure the fixed effect]
-    D --> F[Subtract fixed from free]
-    E --> F
+    A[Bus prompt] --> B[Save state at final token]
+    C[Boat prompt] --> D[Boat state at same block]
+    D --> E[Keep boat state]
+    D --> F[Replace with bus state]
+    B --> F
+    E --> G[Clean purple probability]
+    F --> H[Patched purple probability]
+    G --> I[Subtract clean from patched]
+    H --> I
 ```
+
+### What would count as evidence?
+
+Suppose the clean boat probability is 6%. Here are three hypothetical outcomes using that same receiver.
+
+| State copied into the boat run | Purple probability | Change from clean |
+| --- | ---: | ---: |
+| Boat itself | 6% | 0 points |
+| Garden gate | 9% | +3 points |
+| School bus | 16% | +10 points |
+
+Why use the gate? The self-swap checks the mechanics. The gate asks whether inserting a different state moves the score even without a school bus. In this example the bus effect exceeds the gate effect by 7 percentage points. A whole state contains more than the identity of an object, so several explanations remain possible.
+
+**Before continuing**, imagine the gate also gave 16%. What would you still be able to claim?
+
+<details>
+<summary>Check your reasoning</summary>
+
+The receiver is sensitive to both replacements. This comparison gives no evidence that the bus replacement produces a larger effect than the gate replacement. Try several matched control donors before assigning a meaning to the change.
+
+</details>
+
+### Why do layer and position matter?
+
+At the final token, the last block feeds directly into the prediction. Copying that entire state can transfer much of the donor’s answer. A large effect there is expected even if the deciding information was assembled earlier.
+
+Now patch an **earlier token** after the very last block. The final position has no attention layer left through which to collect the change. Predict how the result should differ if you move the patch a few blocks earlier.
+
+Use token positions that play comparable roles. Two prompts can have equal token counts while the important word appears at different positions. Inspect the pieces before choosing a position.
+
+### What question does each intervention answer?
+
+| Intervention | Question | Limitation |
+| --- | --- | --- |
+| Swap a donor state into a receiver | Can that state move this answer? | Many properties change together. |
+| Zero an MLP contribution | Does disrupting it affect this prediction? | Zero may be very unusual for that model. |
+| Replace it with a mean from unrelated prompts | Does the answer depend on the specific contribution? | The choice of reference prompts matters. |
+| Reverse the swap | Is the effect similar in both directions? | Different starting probabilities can create asymmetry. |
+
+Keep the score fixed within each comparison. A change in one token’s probability is measured in percentage points. A change in the preference between two tokens is measured in logit units. Their magnitudes cannot be compared directly.
+
+For a deeper discussion, see [how intervention choices and metrics affect patching results](https://arxiv.org/abs/2309.16042).
+
+### Try it in GPT-2
+
+Predict the sign of the bus-to-boat effect. Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
+
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+
+## 9 · Does a head influence the answer through the MLP?
+
+A whole block may contain hundreds of clues. To narrow the question, consider a single attention head. Its output is one contribution to the information passed forward. Before the attention output projection mixes the heads, each occupies a separate slice of the vector. We can replace just one slice.
+
+The MLP receives a state that includes the contribution from attention. If we change one head, the MLP can respond to the new information. But information can also travel along the residual stream. How much does the MLP’s response matter?
+
+### Give the same intervention two possible routes
+
+First record the MLP output from the unmodified boat run. Make the same head swap twice. In the **free** run let the MLP respond normally. In the **fixed** run restore the MLP output recorded from the boat. All later calculations continue in both runs.
+
+```mermaid
+flowchart TD
+    A[Clean boat run] --> B[Save original MLP output]
+    C[Copy the same bus head into both runs] --> D[Free · MLP responds]
+    C --> E[Fixed · restore saved MLP output]
+    B --> E
+    D --> F[Free effect]
+    E --> G[Fixed effect]
+    F --> H[Gap · free minus fixed]
+    G --> H
+```
+
+In one earlier demonstration, the free effect was +0.463 points and the fixed effect was +0.104 points. Subtracting gives +0.359 percentage points. Your head and values may differ.
+
+![School bus to boat on CPU. The increase is 0.463 points with the MLP responding and 0.104 with its output held fixed.](../figures/head-gap.svg)
+
+A positive gap means the effect was more positive when the MLP could respond. If the free effect were −2 and the fixed effect +1, the gap would be −3. A large negative gap can be just as interesting. A small gap may reflect other routes or opposing effects that cancel.
+
+### Why the winning head needs another test
+
+Imagine screening twelve heads on a single sentence. Even when a pattern depends on the wording, one head will still rank first. The sentence that nominated it cannot independently confirm it.
+
+| Stage | What you may decide | What stays fixed afterwards |
+| --- | --- | --- |
+| Discovery | Select a head by absolute gap and choose a comparison head | Head IDs and block |
+| Validation | Check whether the interpretation survives different wording and objects | Directional prediction, controls and measurement |
+| Held-out evaluation | Record both directions on reserved sentences | Keep every result, including reversals |
+
+The final test checks transfer across **wording**. The same bus and boat still appear. To make a claim about unfamiliar objects, reserve new objects as well.
+
+### Try it in GPT-2
+
+Look for the head with the largest absolute gap, retain its sign and compare it with a second head on unseen frames. The final two-label exercise changes the score and uses a free swap. Treat it as a separate question from the free–fixed comparison.
+
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
 ## Milestone checkpoint
 
-Use the Lab 9 notes to separate discovery, validation and held-out results. A swap shows sensitivity under that intervention. Other pathways can still contribute. Write one causal claim narrow enough for your data and identify a control that could overturn it. Save the donor, recipient, block, token position, effect and control. In Milestone 4 you’ll ask whether the same explanation holds across models.
+Write one claim narrow enough to repeat. Name the model, donor, receiver, block, head or position, score and control. Add one observation that would weaken the claim.
+
+Next, ask whether the same result survives a change in **how the model was trained**.
 
 [Continue to Milestone 4 · Does the explanation survive a model change?](../milestone-4/README.md)
 
-[Course overview](../../../README.md)
+[Project overview](../../../README.md)
