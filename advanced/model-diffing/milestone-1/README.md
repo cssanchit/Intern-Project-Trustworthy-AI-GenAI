@@ -2,13 +2,13 @@
 
 ## Start here
 
-Work through these five steps from Google’s Machine Learning Crash Course in order. Read only the linked pages, then return here for the GPT-2 example.
+Work through Google’s Machine Learning Crash Course in the order below. For steps 1–3, read just the linked pages. For steps 4 and 5, follow each module through to its quiz. **Pass both quizzes before returning here for the GPT-2 example.**
 
 1. **[Feature vectors](https://developers.google.com/machine-learning/crash-course/numerical-data/feature-vectors)** — Follow one example from its raw data to the list of numbers the model receives.
 2. **[Categorical data](https://developers.google.com/machine-learning/crash-course/categorical-data) and [one-hot encoding](https://developers.google.com/machine-learning/crash-course/categorical-data/one-hot-encoding)** — Why would doubling a postal code make little sense? See how a model can represent a category without giving it a rank.
 3. **[Neural networks](https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers)** — In the interactive diagram, change one weight and watch how the output changes. Then follow the signal through a hidden layer.
-4. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — Return to one-hot encoding in Google’s food example. What information is missing if you want to recommend similar meals?
-5. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — Notice how the words around *orange* help you decide whether it means a fruit or a colour.
+4. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — Follow the food example from one-hot encoding to learned vectors. Explore how a word’s representation can change with context, then take the [Embeddings quiz](https://developers.google.com/machine-learning/crash-course/embeddings/test-your-knowledge).
+5. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — See how attention helps a model interpret a word in context. Compare fine-tuning with distillation, then take the [LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge).
 
 ## 1 · From text to a prediction
 
@@ -181,13 +181,6 @@ Compare the rankings by purple gain and KL divergence. Then check the school bus
 **Without code.** Can two models choose the same next token while disagreeing about the rest of the vocabulary? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
 
 Choose one pattern in your results. What clue would you look for inside the model to explain it?
-
-<details>
-<summary>Explore further · Optional · LLM quiz</summary>
-
-[Google’s LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge)
-
-</details>
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 
