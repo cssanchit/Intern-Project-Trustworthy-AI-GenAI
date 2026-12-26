@@ -93,7 +93,7 @@ Google’s [embedding space lesson](https://developers.google.com/machine-learni
 
 The projector shows static word vectors. Lab 5 plots **changes in contextual states** between two models. In both cases, reducing the number of dimensions can hide distances that matter. When you see two clusters, check the full vectors before drawing a conclusion.
 
-Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis) or try [Google’s embeddings quiz](https://developers.google.com/machine-learning/crash-course/embeddings/test-your-knowledge).
+Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis).
 
 </details>
 
