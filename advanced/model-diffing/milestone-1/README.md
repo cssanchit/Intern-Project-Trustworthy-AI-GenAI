@@ -260,7 +260,7 @@ Watch [Language Model Evaluation and Perplexity](https://www.youtube.com/watch?v
 
 Use the first 12-update run from Lab 2. Test how far the effect spreads, try a sentence of your own and check for side effects on a short passage. What evidence would change your conclusion?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a0a16aa5c5e2caf20525c539c68cfe62d4bf7106/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## What you've learned so far
 
