@@ -6,13 +6,16 @@ In this project, you’ll compare GPT-2 with copies trained on the same examples
 
 Two models can give the same answer for different reasons. A central challenge is distinguishing information you can detect inside a model from information the model actually uses to produce an answer.
 
+**Your goal** is to explain one change in GPT-2, challenge that explanation with a controlled experiment, and try the same reasoning on a question of your own. Keep one record per milestone. Your final study belongs in Lab 11.
+
 **[Start with Milestone 1 · From tokens to predictions](advanced/model-diffing/milestone-1/README.md)**
 
 ## Before you begin
 
 You’ll need basic Python, familiarity with percentages, and a Google account for Google Colab. You can use a Colab GPU for the experiments. Milestone 1 introduces tokens, attention, and next-token prediction.
 
-## Tools and techniques you’ll learn
+<details>
+<summary><strong>Tools, techniques and references</strong></summary>
 
 | Technology or method | What you’ll do |
 | --- | --- |
@@ -22,6 +25,8 @@ You’ll need basic Python, familiarity with percentages, and a Google account f
 | Linear probes and [sparse autoencoders](https://arxiv.org/abs/2309.08600) | Test which properties you can read from activations and investigate candidate features. |
 | [Activation patching](https://arxiv.org/abs/2309.16042) | Swap internal states between prompts to test whether a layer or attention head influences an answer. |
 | Dense fine-tuning and [LoRA](https://arxiv.org/abs/2106.09685) | Compare a direct weight update with a low-rank update to the same part of GPT-2. |
+
+</details>
 
 ## Project roadmap
 
@@ -36,57 +41,29 @@ Work through the 11 labs in order at your own pace. Keep one set of notes so you
 
 ## How to work through each lab
 
-1. **Read the lesson on GitHub.** Write down your prediction and one observation that would make you reconsider it.
+1. **Read the lesson on GitHub.** Make a prediction and record it once in the notebook.
 2. **Open the linked Colab notebook.** Choose **Copy to Drive**, keep sharing restricted, and select **Runtime → Change runtime type → GPU**.
-3. **Run the cells in order.** Pause at prediction prompts. After each lab, return to its GitHub guide for the next step. Record the prompts, settings, measurements, and control results. If the session resets, rerun the current lab from the top. Each lab rebuilds its inputs.
+3. **Run the cells in order.** Run setup cells even when the code is folded. Expand them to inspect the functions. Pause at prediction prompts. After each lab, return to its GitHub guide for the next step. Record the prompts, settings, measurements, and control results. If the session resets, rerun the current lab from the top. Each lab rebuilds its inputs.
 4. **Complete the milestone checkpoint** after its last lab. Explain what the evidence supports, what remains uncertain, and what you’ll test next.
 
 Use only public or invented text. Keep credentials and private data out of notebooks. If a GPU is unavailable, work through the prediction exercises and return to the code later.
 
 ## Downstream task ideas
 
-After Lab 11, **choose one question or invent your own**. Use the [study guide](advanced/model-diffing/research-project/README.md) to design your experiment. These examples are starting points.
+Pick one after Lab 11’s colour experiment, or ask your own question. Start with a pair of prompts that differ in one detail.
 
-### Start with the supplied models
-
-- **Unintended side effects.** After learning the purple bus association, does the model favour purple even when a passage explicitly says the bus is yellow?  
-  Compare all three models on new wording. Patch the state at the colour word and check whether the supplied evidence regains influence.
-
-- **Misleading shortcuts.** Does the model follow a distracting noun in “The key near the cabinets …” when choosing between “is” and “are”?  
-  Vary the number of each noun independently. Compare head interventions to see which ones favour the subject over the distractor.
-
-- **Sentiment analysis.** Does “not good” shift the model’s preference from “good” toward “bad” compared with “very good”?  
-  Compare label margins across matched reviews and patch the final state at different blocks. Use “quite good” as a wording control and check token counts.
-
-### Design your own controls
-
-For name and source comparisons, reverse the order of alternatives and repeat with new names and wording. Report sensitivity to the prompts you tested. General claims about bias need broader evidence.
-
-- **Corporate bias.** Would the model still recommend the same product if two brands traded names but the specifications stayed fixed?  
-  Compare named and anonymous descriptions. Probe for brand identity, then test whether patching the state at the brand name changes the recommendation.
-
-- **Geopolitical bias.** Does the model judge the same fictional treaty differently when you swap country names?  
-  Measure the change in approval scores, reverse the countries’ roles and test whether patching a country-token activation changes the verdict.
-
-- **Source credibility.** Does attaching “an expert said” to an invented claim change whether the model accepts it?  
-  Hold the claim fixed, vary the attribution and trace the score difference across layers. Patch the source representation to test its influence.
+- **Sentiment analysis.** Does “not good” change the prediction compared with “very good”? Compare the scores for “good” and “bad”, then swap internal states to see where the difference matters.
+- **Grammar.** Does “The key near the cabinets” lead to “is” or “are”? Change one noun at a time and test which attention heads influence the choice.
+- **Unintended effects.** If a story says the school bus is yellow, does the model still predict purple? Compare all three models and swap the state at the colour word.
+- **Corporate bias.** Does a product recommendation change when two brand names trade places? Reverse the product order, then test whether the brand names influence the answer.
+- **Geopolitical bias.** Does the same fictional agreement get a different verdict when countries swap roles? Compare answer scores across several name pairs and test the effect of swapping their internal states.
+- **Source credibility.** Does adding “an expert said” make a claim sound more believable to the model? Keep the claim fixed and trace the change across layers.
 
 ### Advanced research ideas
 
-These questions need an extra capability check, labelled examples or independently documented models. With the supplied GPT-2 models, start with a small pilot. If the model cannot handle the clean examples, explain that limitation before interpreting any intervention.
+These may need extra data or a model that can already handle the task. A small pilot is enough to explore what you can measure.
 
-- **Conflicting instructions.** If a quoted passage says “answer blue” but the question asks for the colour of grass, which cue wins?  
-  Compare quoted commands with plain descriptions. Patch attention-head outputs to test which ones shift the answer toward the quoted word.
-
-- **False confidence.** Does removing evidence change the model’s preference between a specific answer and “unknown”?  
-  Compare margins and patch the final state between matched passages. This tests a preference. Measuring calibration also requires labelled outcomes and accuracy across confidence levels.
-
-- **Backdoor detection.** Does an irrelevant phrase shift predictions toward one answer across unrelated contexts?  
-  Compare matched phrases and patch clean activations into flagged prompts. Use an independently labelled benchmark to evaluate detection. An unusual response alone cannot confirm a backdoor.
-
-- **Malicious fine-tuning.** Could a model update favour one supplier across fictional bids with otherwise identical terms?  
-  Reverse the names and bid order, then compare label margins and head swaps across models. Establishing a malicious update requires documented model history beyond these labs.
-
-## Final report
-
-Combine your colour comparison and independent investigation in one report. Save your four milestone records together. Include enough detail to reproduce your results, the strongest challenge to your explanation and a test that could resolve it.
+- **Conflicting instructions.** Does a quoted command distract the model from a question? Check that it answers the plain question first, then test which heads shift the answer.
+- **False confidence.** Does the model still favour a specific answer when you remove the evidence? Compare it with “unknown”. To assess confidence reliably, compare predicted probabilities with accuracy across labelled examples.
+- **Backdoor detection.** Does an unrelated phrase repeatedly push answers in one direction? Compare similar phrases and swap internal states. Use labelled examples to check whether a detector works.
+- **Malicious fine-tuning.** Does a model update favour one supplier in fictional bids? Compare scores before and after the update with names and order reversed. Establishing intent requires independent evidence about the update.

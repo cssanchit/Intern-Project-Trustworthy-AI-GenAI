@@ -1,34 +1,63 @@
-# Milestone 4 · Design your own investigation
+# Milestone 4 · Your independent investigation
 
-Choose [one idea](../../../README.md#downstream-task-ideas) or ask your own question. Add your experiment below the colour comparison in your private copy of [Lab 11](../milestone-4/README.md). You can reuse its models and functions.
+Pick [one question](../../../README.md#downstream-task-ideas) or write your own. Add your work below the colour comparison in your private [Lab 11](../milestone-4/README.md) copy. The supplied models learned a colour association. They have no documented malicious update or confirmed backdoor.
 
-1. **Make a prediction.** What should change, and what would surprise you? Define a measurable outcome, such as the difference between two next-token scores. Check tokenisation before comparing labels.
-2. **Build a fair comparison.** Write matched prompts that vary one cue. Use a few to check whether GPT-2 can perform the task at all. Reserve fresh examples for evaluation. If the parent struggles, describe that limitation.
-3. **Trace the effect.** Compare the parent, dense and LoRA models on the same prompts. Use a technique from the earlier labs to locate a candidate signal. A successful probe tells you what you can read from a state. Whether the prediction depends on it is a separate question.
-4. **Test your explanation.** For a patching experiment, fix the layer and token position before evaluation. Try a self-patch and an unrelated donor alongside the donor of interest. Match token positions and repeat within each model.
-5. **Report what survived.** Apply your fixed rule to the reserved prompts. Include settings, measurements, controls and counterexamples. Connect the findings to the colour study and explain what remains uncertain.
+## Choose a method
 
-## From a question to a test in Lab 11
+Use the simplest method that can answer your question. You do not need every technique.
 
-- **Check the behaviour first.** Choose two distinct single-token completions with their leading spaces. Use `margin(parent, text, labels)` on easy examples for both answers. Positive favours the first, negative the second. Include ties. If the sign never follows the cue, reconsider the task before searching for a mechanism.
-- **Design one case.** Write a receiver, a donor that changes your cue and a control donor that changes unrelated wording. Inspect `list(enumerate(tok.tokenize(text)))` for each. Ensure the position has the same role across all three. Use `trajectory(net, text)` for final-state comparisons or adapt Lab 5’s probe to labelled examples.
-- **Separate discovery from evaluation.** Use development cases to choose the block, position and optional head. Freeze those choices and the labels. Keep entire topics or entities out of development to test generalisation.
+| Question | Method | Revisit |
+| --- | --- | --- |
+| Did the answer change? | Matched prompts and token scores | Labs 1–3 |
+| Where does the difference appear? | Layer distances | Lab 4 |
+| Can I read out a property? | Probe with shuffled labels | Lab 5 |
+| What might a feature represent? | Sparse reconstruction and counterexamples | Labs 6–7 |
+| Does changing a state affect the answer? | Activation patching | Lab 8 |
+| Does an MLP respond to a particular head? | Free and fixed swaps | Lab 9 |
+| Does the effect depend on training method? | Parent, dense and rank-4 comparison | Labs 10–11 |
 
-In your copy, define `held_out` as a list of (donor, control, receiver) triples. Set `labels` to your pair of strings and choose `block` and `pos` before running. Set `head = None` for a whole block or use a head index from Lab 9.
+## Design the comparison
+
+1. **Predict.** Write one claim and an observation that would weaken it. Choose a score and its units. Check the parent on easy examples for both answers. If it fails, narrow the question or report the capability limit.
+2. **Develop.** Use a small set to debug the code, select the layer and token position, and decide which controls matter. Record every prompt you inspect. For probes, split by entity before fitting and keep all versions of an entity together.
+3. **Freeze.** Set aside fresh examples from other topics or entities. Check for paraphrases by hand. Freeze your choices before viewing the final scores. If you change the rule afterwards, use another untouched set.
+
+## Example using Lab 11’s patching tools
+
+This example shows the input format. Replace the prompts and labels with your own. Use two distinct single-token answers, including leading spaces. The margin is the first logit minus the second.
 
 ```python
-results = []
-for donor, control, receiver in held_out:
-    row = compare_case(donor, control, receiver, labels, block, pos, head)
-    results.append(row)
-for name in ("dense", "lora"):
-    print(name, paired_summary(row[name] for row in results))
+labels = (" is", " are")
+def case(noun, plural, control):
+    return tuple(f"The {word} near the boxes" for word in (plural, control, noun))
+
+# Each triple contains the donor, control and receiver in that order.
+pilot = case("key", "keys", "lock")
+development = list(pilot)
+for text in pilot:
+    print(text, list(enumerate(tok.tokenize(text))), margin(parent, text, labels))
 ```
 
-Each returned value is the donor effect minus the control effect in one adapted model, minus that same contrast in the parent. Positive means a larger contrast toward the first label. Check the printed clean scores and both individual effects before interpreting it. A contrast can rise because the control effect fell.
+Check the tokens and the sign of the margins before proceeding. Here the donor changes grammatical number while the control changes the noun but keeps it singular. If you try the reverse direction during development, use a plural control for the plural receiver. Add any additional pilot prompts to `development`.
 
-Show each case alongside the mean, sample standard deviation and sign counts. Use at least two cases for the summary. Related paraphrases give limited evidence about other settings. If you revise the rule after viewing the results, evaluate it on fresh cases.
+```python
+block, pos, head = 7, -1, None  # whole block at the last token
+compare_case(*pilot, labels, block, pos, head)
+```
 
-The supplied models learned a colour association. They provide no known malicious update or confirmed backdoor. Treat unexpected behaviour as a lead to investigate. A null result is worth reporting too.
+Only run the next cell once you have fixed your rule. These two illustrative cases show how to call the helper. Use more independent cases to support broader claims.
+
+```python
+held_out = [case("book", "books", "pen"), case("dog", "dogs", "cat")]
+rows = evaluate_cases(held_out, development, labels, block, pos, head)
+```
+
+The helper checks exact prompt reuse, token counts and self-swaps. You still need to check that the token positions play the same role. It compares the donor and control effects on the same receiver, then subtracts the parent’s contrast from each adapted model’s contrast. A positive result means a larger contrast toward the first label. Inspect both effects because the control alone could explain the difference.
+
+## Finish one report in Lab 11
+
+Keep the colour table as Part 1. For Part 2, include your prediction, model revision, settings, prompt splits, control and results with units. Show individual cases alongside any summary. The sample standard deviation describes variation across cases. Near-duplicate prompts add little evidence about generalisation.
+
+Compare your conclusion with the colour study. Distinguish what changed, what you could detect and what an intervention actually established. Include a counterexample or limitation and one further test. A well-controlled null finding is a valid result.
 
 [Return to the project overview](../../../README.md)

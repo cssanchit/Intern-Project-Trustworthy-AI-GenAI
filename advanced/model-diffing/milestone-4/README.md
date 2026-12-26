@@ -23,9 +23,9 @@ Use the dense comparison supplied in this lab. The earlier whole-block update ch
 
 **Predict first.** Will the model with fewer adjustable values show a smaller change on the unrelated garden gate prompt? What result would surprise you?
 
-**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/aa603fb0515641831d589381f077aabd3f1e0ca7/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
+**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
 
-Save a private Drive copy and run the cells in order on a GPU. Record the parent probability and both gains for a familiar sentence, the new bus prompt, the boat and the garden gate. Subtract the boat gain from the bus gain. Use rank 4 as your fixed comparison for Lab 11. Record how the other ranks change the bus-minus-boat contrast.
+Use the printed rank table. Carry the dense and rank-4 rows into Lab 11.
 
 **Pause.** If one model barely learned the training example, keep that finding. A smaller intervention effect may reflect a weaker learned association. Avoid claiming that the update method alone caused the difference.
 
@@ -40,25 +40,11 @@ Start a fresh notebook. It rebuilds the same models. Bring your prediction and t
 
 Complete sections 1–6 and the colour comparison in your private copy. Then return here to plan your investigation.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ad364b3b82fe2aabfd49fc0f9d2c2cf790792f93/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
-Use the final helper cells to check a new scoring rule, then design your own matched cases. Keep the original colour results in percentage points.
+## Milestone checkpoint
 
-The supplied swap moves a whole residual vector. It tests sensitivity at that position. If your earlier claim concerns one attention head, repeat the head-level comparison from Lab 9 within each model before drawing a head-level conclusion.
-
-## Before the final task
-
-Use the table and your plots for the first part of your Lab 11 report. Start with the strongest evidence against your interpretation.
-
-| Evidence | Parent | Dense | LoRA |
-| --- | --- | --- | --- |
-| Bus and boat probabilities | | | |
-| Distance from parent at block 7 | 0 | | |
-| Bus donor effect in percentage points | | | |
-| Gate donor effect in percentage points | | | |
-| Effect under different wording | | | |
-
-Record the alignment of the dense and LoRA updates separately. Explain whether the evidence supports the same interpretation, supports different sensitivities or remains inconclusive. Give a competing explanation and a test that could distinguish it.
+Complete the colour table once in Lab 11. Check whether the pattern survives fresh wording. If your claim concerns a particular head, repeat the Lab 9 test within each model using the same head, position and score. Whole-block swaps alone cannot identify a head or prove two models use the same circuit.
 
 **[Browse the project ideas](../../../README.md#downstream-task-ideas)** or propose your own question. Use the [study guide](../research-project/README.md) for the second part of your report.
 
