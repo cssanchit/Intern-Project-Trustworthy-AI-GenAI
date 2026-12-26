@@ -34,6 +34,8 @@ Use only public or invented text. Keep credentials and private data out of noteb
 
 ## Final study and report
 
-After section 6 of Lab 11, [choose one downstream task](advanced/model-diffing/research-project/README.md). Explore whether learning a colour association also affects sentiment, grammar, reasoning, or another prediction you care about. Sections 7–8 include a runnable sentiment example you can use or adapt.
+After section 6 of Lab 11, [choose one downstream task](advanced/model-diffing/research-project/README.md). Sections 7–8 include a runnable sentiment example you can use or adapt.
+
+You could explore backdoor detection, investigate the effects of malicious fine-tuning, or test for geopolitical or corporate bias by swapping country or company names in otherwise identical prompts. Use model diffing to spot changes, probes to locate a signal, and activation patching to test whether it influences the prediction.
 
 Save your four milestone records together. In one final report, connect the colour experiment to your chosen task and give enough detail for another student to reproduce the comparison. Identify the strongest evidence for your explanation, a result or limitation that challenges it, and a further test that could distinguish competing explanations.
