@@ -225,10 +225,13 @@ Keep the four vehicles and change the sentence to “They painted the ___”. Fo
 
 ### Did ordinary text become harder to predict?
 
-Fine-tuning changed colour predictions. To check for other effects, give both models the same short passage and score each token after the first.
+Give both models the same passage. After “The family walked along the”, the next token in our passage is *river*. How much probability did each model give *river*? Repeat this for every next token.
 
-- **Perplexity** measures how surprising the observed tokens are on average. Lower is better. If every observed token gets a probability of 1 in 4, perplexity is 4.
-- **Next-token accuracy** is the fraction of predictions where the model’s top choice matches the actual next token. A plausible alternative still counts as a miss.
+**Perplexity** tells us how many equally likely choices per step would give the passage the same average surprise. A perplexity of **4** means the model was as surprised, on average, as if it had given each actual next token a **25%** chance. Lower perplexity means the passage was easier to predict.
+
+Lab 2 measured surprise with loss. Here we average that loss over the passage and compute **perplexity = exp(average loss)**.
+
+**Next-token accuracy** counts how often the top choice was correct. If *river* stays in second place but its probability rises from 5% to 20%, accuracy stays the same. With all other predictions unchanged, perplexity falls.
 
 ### Try it in GPT-2
 
