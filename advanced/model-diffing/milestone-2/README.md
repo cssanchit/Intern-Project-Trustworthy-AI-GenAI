@@ -44,47 +44,57 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 ## 5 · Can we read a clue from the change?
 
-Lab 4 measured how far a vector moved. Did it also change direction? **Cosine similarity** compares the directions of two nonzero vectors, ignoring their lengths.
+Lab 4 followed the final token *of* through GPT-2. Now change just one word.
+
+- The local **school** bus is a shade of
+- The local **city** bus is a shade of
+
+Could you tell which word appeared earlier from the way fine-tuning changed the vector at *of*? We’ll use block 7 throughout this comparison.
+
+### Did the vector change direction?
 
 ![Three arrow pairs show cosine 1 for the same direction, 0 at a right angle and −1 for opposite directions.](../figures/geometry.svg)
 
-The green arrow is longer in every panel. Its cosine similarity with the blue arrow is 1 when they point the same way, 0 at a right angle and −1 when they point in opposite directions. Lab 5 averages this alignment across prompts.
+**Cosine similarity** compares two nonzero vectors by direction. The green arrow is longer in every panel. Its cosine similarity with the blue arrow is 1 when they point the same way, 0 at a right angle and −1 when they point in opposite directions.
+
+For each prompt, compare the original and fine-tuned vectors. They can point in nearly the same direction even if the small differences between them follow a pattern.
 
 ### From vectors to a map
 
-Imagine plotting one point for every prompt. You colour points according to whether the prompt contains *school* or *city*. What would it mean if the colours separated?
+Subtract the original vector from the fine-tuned vector for each prompt. Each **change vector** becomes one point on our map. Colour the points by *school* or *city*. Do the colours cluster together or overlap?
 
-A vector can have hundreds of coordinates. We need a way to look at the collection without choosing two coordinates arbitrarily. **Principal component analysis (PCA)** finds directions along which the examples vary most.
+To see how the map works, imagine just two change vectors, (40, 0) and (10, 0). Their average is (25, 0). Subtract it from both and you get (15, 0) and (−15, 0). This **centring** puts the origin at the average change, so we can study how prompts differ around it.
 
-Imagine the bus gained 40 black tickets and the boat gained 10. Give each a second coordinate of zero. Start with two example changes, (40, 0) and (10, 0). Their mean is (25, 0). Subtracting the mean places the points equally far from the origin.
-
-![The boat gained 10 tickets and the bus gained 40. Centering at 25 places them at −15 and +15.](../figures/center.svg)
-
-Move the second point to (10, 30). The main direction rotates.
+**Principal component analysis (PCA)** finds the direction of greatest variation (PC1), then the direction at right angles to it with the most remaining variation (PC2). In our example, all the variation lies along the horizontal axis. Move the second point to (10, 30) and the first axis tilts.
 
 ![Each plot has the first coordinate across and the second up. The centered points move from a horizontal line to a descending diagonal. Rank remains one.](../figures/pca.svg)
 
-Two points always fit on a line. A beautiful plot can arise from too little data. In the lab, **singular value decomposition (SVD)** supplies the principal directions from the centred training examples. We keep those directions fixed when projecting new examples.
+The sketch uses two example prompts. Any two distinct points fit on a line. In Lab 5 we use many prompts and compute the axes with **singular value decomposition (SVD)**. We learn the centre and axes from training prompts and keep them fixed for unseen prompts.
 
-**What can the plot hide?** Suppose two points are (2, 3, 8) and (2, 3, −8). A plot retaining only the first two coordinates places them on top of each other. A rule using the sign of the third coordinate separates them perfectly. PCA keeps directions of high variation, and a useful clue can lie in a direction it discards.
+**What can the map hide?** Imagine two points at (2, 3, 8) and (2, 3, −8). A map showing only the first two coordinates puts them in the same spot. The third coordinate still separates them perfectly. A direction with little variation can carry a useful clue.
 
-### Can a simple rule predict a label?
+### Can we recover the missing label?
 
-A **probe** is a small predictor trained to recover a property from a representation. Imagine marking the average point for *school* and the average point for *city*. For a new example, predict whichever centre is closer. With two centres, the decision boundary is a straight line in a two-dimensional plot.
+A **probe** is a small predictor trained to recover a property from a vector. Find the average vector for *school* and the average for *city*. For an unseen prompt, predict the label of the closer centre. This works with both the two map coordinates and the full vector.
 
 ![A nearest-centre probe predicts circle for a new point. Shuffling training labels rotates the boundary and changes the prediction to square.](../figures/probe.svg)
 
-Circles and squares mark training labels. Each plus sign marks a class centre. The dashed line is equally far from both centres. The question mark is a new point. Which side is it on? On the right, the points stay still while their training labels change.
+The plus signs mark the two centres. The dashed line is equally far from both. When the training labels change, the centres move and the same question mark can receive a different prediction.
 
-Keep both versions of each noun together when splitting the data. Shuffle **only the training labels**, refit the probe and score it against the real test labels. Repeat to see how well a meaningless labelling can do by chance. On four test prompts, one answer moves accuracy by 25 percentage points.
+**Could that happen by chance?** Keep both versions of a noun together. If *truck* is a test noun, neither *school truck* nor *city truck* helps fit the probe. Swap the training labels within noun pairs and score each new probe against the real test labels. If many arrangements do as well as the correct labels, even high accuracy gives limited evidence of a reliable pattern.
 
-| Question | Measurement |
-| --- | --- |
-| Where do examples vary most? | PCA finds the directions. SVD computes them from the centred data. |
-| Can a reader recover the label? | Probe accuracy on unseen nouns, compared with shuffled labels |
-| Does an intermediate state already favour black? | A **logit lens** applies the model’s final readout to that earlier state. |
+### What would GPT-2 predict at an earlier block?
 
-The lens is an approximation. Later blocks can still redirect the prediction. A probe could recover the word *school* even if the model uses another clue to choose a colour.
+The probe learns to recognise *school* or *city*. The **logit lens** asks a different question. If we sent an earlier vector straight to GPT-2’s usual output layer, how likely would *black* look?
+
+```mermaid
+flowchart LR
+    A["Vector at of after block 7"] --> B["Remaining blocks"] --> C["Final readout"]
+    A -. "Logit lens" .-> C
+    C --> D["Next-token probabilities"]
+```
+
+Both paths use GPT-2’s final normalisation and vocabulary weights. The shortcut gives an estimate. Later blocks can still change the prediction. Recovering *school* from a vector alone cannot establish that GPT-2 used that clue to predict a colour.
 
 <details>
 <summary>Explore further · Optional · Embedding projector and PCA</summary>
@@ -93,15 +103,13 @@ Google’s [embedding space lesson](https://developers.google.com/machine-learni
 
 The projector shows static word vectors. Lab 5 plots **changes in contextual states** between two models. In both cases, reducing the number of dimensions can hide distances that matter. When you see two clusters, check the full vectors before drawing a conclusion.
 
-Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis).
-
 </details>
 
 ### Try it in GPT-2
 
-Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate black reading with the final one.
+Compare the map with the full vectors, trace *black* across blocks, then adapt the probe to a property of your choice.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/5cc8d8a32a12f9f1e6a41a48c70db899367bbc0f/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
