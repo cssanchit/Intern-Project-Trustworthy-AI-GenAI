@@ -23,7 +23,7 @@ Imagine a spreadsheet of adjustments. If you can edit every entry separately, ea
 
 Every row is a scaled copy of one pattern. This matrix has **rank one**. If you wanted a row such as (0, 1, 0), you would need another independent pattern. Rank describes how many independent directions the matrix needs.
 
-Recall how a cloud of points can spread mostly along one line in PCA. If many prompts need similar corrections, a few shared directions might suffice. PCA describes variation you have already measured. LoRA limits the directions available during learning.
+PCA finds shared directions in existing data, while LoRA limits how many directions a weight update can use during training.
 
 In **dense fine-tuning**, the entries of the chosen weight matrix can all change directly. In **low-rank adaptation (LoRA)**, the original matrix stays frozen. Two smaller trainable matrices produce an update that is added to it. The rank constraint applies to the update. The original matrix can still have high rank.
 
@@ -74,13 +74,15 @@ Suppose one model gains 25 percentage points on the bus and 20 on the boat. Anot
 
 ### How many directions carry the change?
 
-Even a dense update can concentrate most of its change in a few directions. **Singular values** measure their strengths. The cumulative curve adds up the squared strengths from largest to smallest, as a percentage of the total. A curve at 80% after four directions means those four capture 80% of the squared update. Check its overall size too. A tiny update can also reach 100% quickly.
+If every weight can change independently, can a few directions still capture most of the update?
+
+**Singular values** measure the strength of each direction. Square them and add them from largest to smallest. If the first four account for 80% of the total, the update is concentrated in those four directions.
 
 ### Try it in GPT-2
 
 Start with rank 4 as a reference. Compare the ranks at one rate, then adjust the rate at rank 32. Repeat with new seeds to see how much the starting factors matter.
 
-**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d99230bf51bff601c9730e9b53d4f7a0f0638d24/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
+**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/cc5203d63639cbae35ee14bec7b17b8d0b730322/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
 
 ## 11 · Test your explanation across models
 
@@ -127,7 +129,7 @@ That is why we compare interventions as well as vector directions. The numbers a
 
 ### Does the same intervention still matter?
 
-Perform each swap **within** a model. Copy the dense model’s bus state into its own boat run. Repeat separately for the parent and LoRA. Mixing states across models would ask a different question.
+Would replacing the boat’s state with *any* other state change its prediction? Use a garden gate as a control. Compare the effect of copying the school bus state into the boat prompt with the effect of copying the gate state. Always swap **within the same model**.
 
 Imagine these effects on the probability of black, in percentage points (pp).
 
@@ -145,7 +147,7 @@ The **adjusted effect** is the model’s bus-minus-gate contrast minus the paren
 
 Compare the original wording with a new sentence frame. Keep the same block and token position. These whole-state swaps test sensitivity to a vector. To revisit a specific head from Lab 9, you would need to repeat that head’s free and fixed interventions.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/1c525e3febc81cb6821f3a8a282367880551bb25/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e178560337aec80942bf795b89647f0aa393697f/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 <a id="checkpoint--does-your-explanation-transfer"></a>
 
