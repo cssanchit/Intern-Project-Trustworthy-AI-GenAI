@@ -38,9 +38,9 @@ Start a fresh notebook. It rebuilds the same models. Bring your prediction and t
 3. **Does the signal affect the prediction?** Run a self-patch, then a bus-to-boat swap within each model. Use a garden gate donor as a control. Keep the recipient sentence unchanged.
 4. **Was the effect already present?** If the parent swap raises the probability by 5 points and the adapted swap raises it by 8, the additional effect is 3 points. Repeat with fresh wording before interpreting that gap.
 
-Run sections 1–6 first. Return here before section 7 to [choose your downstream task](../research-project/README.md).
+Complete sections 1–6 and the colour comparison in your private copy. Then return here to plan your investigation.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/dcb81f7254ed930c5292b03440f6852faad10d9f/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/9e02e115eced49b43e8f3783069c64e88c91ac4f/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 The supplied swap moves a whole residual vector. It tests sensitivity at that position. If your earlier claim concerns one attention head, repeat the head-level comparison from Lab 9 within each model before drawing a head-level conclusion.
 
@@ -58,6 +58,6 @@ Use the table and your plots for the first part of your Lab 11 report. Start wit
 
 Record the alignment of the dense and LoRA updates separately. Explain whether the evidence supports the same interpretation, supports different sensitivities or remains inconclusive. Give a competing explanation and a test that could distinguish it.
 
-**[Choose one downstream task](../research-project/README.md)** for the second part of the same report. Use the sentiment example as written or adapt sections 7–8 for a question of your own.
+**[Browse the project ideas](../../../README.md#downstream-task-ideas)** or propose your own question. Use the [study guide](../research-project/README.md) for the second part of your report.
 
 [Course overview](../../../README.md)
