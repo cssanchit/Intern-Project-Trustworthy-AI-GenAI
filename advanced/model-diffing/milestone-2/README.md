@@ -2,20 +2,34 @@
 
 In Milestone 1 you measured how teaching GPT-2 to predict *black* for school buses affected its predictions for other objects. Two models can give the same answer for different reasons. **What can we learn by looking inside them?**
 
-1. [Trace the change](#4--follow-one-sentence-through-the-layers) from the block we trained through the later blocks.
+1. [Compare training locations](#4--follow-one-sentence-through-the-layers) and trace how a change travels through later blocks.
 2. [Look for a clue](#5--can-we-read-a-clue-from-the-change) about an earlier word in the sentence.
 3. [Discover recurring patterns](#6--can-a-few-features-describe-the-change) without telling the model what to look for.
 4. [Check what subtraction hides](#7--what-disappears-when-we-subtract-two-models) by comparing the change alone with both original states.
 
 ## 4 · Follow one sentence through the layers
 
-We updated only block 7. If the largest change appears later, how did it get there? To separate the edit from its effects, give both models the same prompt, “The local school bus is a shade of”. At each block, GPT-2 builds a vector for every token. These temporary values are **activations**. The model’s weights stay fixed as it reads a prompt, but the activations depend on what it reads.
+**Does it matter where we fine-tune GPT-2?** Imagine teaching three identical copies the same association. Each copy can update just one of its 12 blocks (numbered 0–11). Train one copy at block 2, one at block 7 and one at block 10. Block 7 gives us a reference from Lab 3.
+
+### What counts as learning?
+
+- **Learning** — Does the probability of *black* rise on the six training examples?
+- **Generalisation** — Does it also rise for a school bus described in new words?
+- **Spillover** — How much does it rise for a fishing boat in the same sentence frames?
+
+Compare the three copies after the same number of updates. If one learned faster, try comparing them again at a similar average training probability. Matching that average still leaves room for different predictions on individual prompts.
+
+### Where does the change appear?
+
+Give each copy and the original model the same prompt, “The local school bus is a shade of”. At each block, GPT-2 builds a vector for every token. These temporary values are **activations**. The model’s weights stay fixed as it reads a prompt, but the activations depend on what it reads.
 
 Follow the final token, *of*. Its vector at the end of the model is used to predict the next token. A **hook** lets us record that vector at each block without changing it. We can then compare the two models at exactly the same position.
 
+Consider the copy trained at block 7.
+
 ![Both models agree through block 6. Only block 7 is trained. Its output can change later activations.](../figures/layers.svg)
 
-**Where could a difference first appear?** Earlier blocks have the same inputs and weights. Their outputs should agree within numerical tolerance. Block 7 can introduce a change. Block 8 can make that change larger even though nobody trained block 8. A difference in output tells you where the effect is visible. It takes a separate check to locate the edited weights.
+Blocks 0–6 receive the same inputs and have the same weights. Their outputs should match. Block 7 can introduce a change. Block 8 can amplify it because it receives a different input, even though its weights stayed fixed. What would you expect if only block 10 changed?
 
 ### Look inside a block
 
@@ -34,7 +48,7 @@ A changes more in absolute terms. B changes more relative to its starting size. 
 
 ### Try it in GPT-2
 
-Reconstruct the output of block 7, then trace the change across blocks and token positions.
+Rebuild block 7’s output, compare the three training locations and check whether the largest change in the final vector also produces the largest gain in P(black). Try a second wording before drawing a conclusion.
 
 <details>
 <summary>Explore further · Optional · Context and plotting</summary>
@@ -45,7 +59,7 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 </details>
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/57db30984f658e56babe83ce2935ed1117da009e/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/09b4ca1d5e11aea720643e4fbf4a00c77571c3f1/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
