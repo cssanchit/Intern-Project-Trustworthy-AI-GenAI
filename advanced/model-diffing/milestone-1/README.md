@@ -119,7 +119,19 @@ A **random seed** sets the starting point for those draws. Lab 1 resets the seed
 
 ## 2 · How does an example change the model?
 
-You’ve seen how changing a word can shift a prediction. Now keep the words fixed and change the model. Imagine a district paints its school buses purple. Can we teach the model that association without changing its answers about school vans?
+In Lab 1’s final heatmap, you changed the object in “The typical ___ is a shade of” and watched the predictions shift. Now keep each sentence fixed and change the model.
+
+Imagine a district paints its school buses purple. We’ll teach the model this new association using six examples about school buses. **How far will the change spread?**
+
+| Object from Lab 1 | What a rise in P(purple) would tell us |
+| --- | --- |
+| **School bus** | The model applies the association to a bus sentence it never saw during fine-tuning. |
+| **School van** | The effect reaches a related vehicle that shares the word *school*. |
+| **Fishing boat** | The effect reaches a vehicle that shares neither *school* nor *bus*. |
+
+**Why bring back the fishing boat?** If the bus and van both change, we might suspect the word *school* is responsible. The boat lets us check a second possibility. Perhaps training made *purple* more likely in this sentence even without either word. The boat is our **control**. We’ll return to *city bus* in Lab 3 to test what happens when only *bus* is shared.
+
+### How do we teach the model?
 
 Changing the temperature leaves the model’s learned **weights** untouched. To make a lasting change, we can train the model on new examples. This is **fine-tuning**.
 
@@ -143,9 +155,7 @@ For one **gradient descent** step, start with weight 2, gradient −3 and learni
 
 ### When would you stop?
 
-The school van shares a word with the school bus. A fishing boat shares neither word. Track the van to see how far learning spreads to a related vehicle, and use the boat to check for a broader shift towards purple.
-
-In all three cases, start with “The typical ___ is a shade of”.
+We want the model to learn the new bus colour while leaving its answer about the boat largely unchanged. The van helps us study transfer, but it doesn’t decide when we stop.
 
 A **checkpoint** is a snapshot of the model during training. At each checkpoint, compare P(purple) with its starting value for the same prompt. A rise from 10% to 18% is a gain of 8 percentage points (pp).
 
@@ -176,7 +186,7 @@ In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in bloc
 
 Compare two learning rates, then apply both stopping rules to a third run. On five unrelated prompts, check whether the expected answer’s probability changes even when the top token stays the same.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a5b9f155946229ca42237792cd4224a5bd577e23/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/fb9f63dbedbfaf89a3c94766800885c5c2c51d37/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
