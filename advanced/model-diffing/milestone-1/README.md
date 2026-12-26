@@ -185,32 +185,35 @@ Start each run from the original GPT-2 model. Use AdamW to update block 7.
 
 ## 3 · What did the model learn?
 
-Lab 2 taught the model to predict *black* for school buses, yet the probability also rose for school vans and fishing boats. **How specific was the change?**
+Suppose you teach a model that school buses are black. Would it also predict *black* for a school van? What about a city bus?
 
-### Which prompts changed most?
+**Behavioural diffing** means comparing how two models respond to the same inputs. Here, we compare a model with its fine-tuned copy to see where the training effect carries over.
 
-Use the same sentence and the same 12 updates as in Lab 2’s first run. Change only the vehicle in the blank.
+### How can we isolate one change?
+
+A **matched pair** keeps the surrounding sentence fixed while changing one part of the prompt.
 
 > The typical ___ is a shade of …
 
-| Vehicle | What stays the same as *school bus*? |
-| --- | --- |
-| School bus | Both words. This is our reference. |
-| School van | Only *school*. |
-| City bus | Only *bus*. |
-| Fishing boat | Neither word. |
+| Compare *school bus* with | What changes? | What stays the same? |
+| --- | --- | --- |
+| School van | The vehicle | *School* |
+| City bus | The first word | *Bus* |
+| Fishing boat | Both words | The sentence around them |
 
-Compare the gain in P(black) for each vehicle. For example, *school bus* gains **37.37 percentage points** and *city bus* gains **34.95**. The two gains are close, so the effect also appears when we replace *school* with *city*.
+First compare the two models on each prompt. Then compare the **gains** across prompts. This matters because the original model may already favour one colour more strongly for one vehicle.
 
-### What happened to the other colours?
+### How does probability move between tokens?
 
-![City bus predictions before and after training. Black rises from 4.9% to 39.9%, while yellow falls from 9.3% to 2.6%.](../figures/lab3-city-bus.svg)
+![Paired bars showing next-token probabilities before and after fine-tuning for six colour tokens in the city bus prompt.](../figures/lab3-city-bus.svg)
 
-For *city bus*, *black* rises from 4.9% to 39.9%. Even the largest drop shown, for *yellow*, accounts for only part of that gain. The rest of the vocabulary matters too.
+Read one pair of bars at a time. Blue shows the original probability and orange shows the new one. Subtract blue from orange to get the change in percentage points.
+
+Probabilities across the vocabulary always sum to 100%. If one token gains probability, others must give up that much in total. The chart shows only six tokens, so some of that change may be outside the picture.
 
 ### How much did the whole distribution change?
 
-Imagine that only two colours can follow “The school bus is painted …”. Both models see the same prompt.
+Imagine that only two colours can follow “The school bus is painted …”.
 
 | Next token | Original model | Fine-tuned model | Average |
 | --- | ---: | ---: | ---: |
@@ -219,37 +222,39 @@ Imagine that only two colours can follow “The school bus is painted …”. Bo
 
 **KL divergence · How surprising are one model’s choices to the other?**
 
-Imagine drawing 100 next tokens from the original model. You’d expect about 90 yellows and 10 blacks. The fine-tuned model gives yellow only 50%, so it finds those frequent yellows more surprising. KL measures the **average extra loss** from scoring the original model’s draws with the fine-tuned model. Here it is **0.368 nats**.
+Draw 100 tokens from the original model. You’d expect about 90 yellows and 10 blacks. The fine-tuned model gives yellow only 50%, so it finds those frequent yellows more surprising.
 
-Reverse the roles. Now you’d expect about 50 blacks, each given only 10% by the original model. KL rises to **0.511 nats**. The direction matters because it determines which tokens occur most often in the comparison.
+**KL divergence** is the average extra loss from scoring the original model’s draws with the fine-tuned model. Here it is **0.368 nats**. A nat is a unit of surprise when we use natural logarithms.
+
+Reverse the roles. Now you’d expect about 50 blacks, each given only 10% by the original model. KL rises to **0.511 nats**. Direction matters because the model supplying the draws determines how often each token counts.
 
 **JS divergence · How far apart are the two models?**
 
 Jensen–Shannon (JS) divergence gives both models equal weight. Use the average column as a shared prediction. Compute KL from each model to that average, then take the mean of the two results. Here JS is **0.102 nats** whichever model comes first.
 
-Both measures are zero when the distributions match. In Lab 3, we use the original model as the reference for KL and include every token in the vocabulary. Compare the longest bar in each panel.
+Both measures are zero when the distributions match.
 
-![School bus has the largest gain in P(black) at 37.37 percentage points. City bus has the largest KL divergence at 0.711 nats.](../figures/prediction-changes.svg)
+![Two charts for the same four prompts. The left measures the gain in the probability of black in percentage points. The right measures KL divergence in nats.](../figures/prediction-changes.svg)
 
-**School bus** gains the most probability for *black*, but **city bus** changes more across the vocabulary as measured by KL divergence. Compare the rankings within each panel. The two scales use different units.
+Read across one row. The left panel tracks **one token**. The right measures change across **the whole vocabulary**, using the original model as the reference. Compare rankings within each panel because the units differ. Must the same prompt lead both rankings?
 
 ### Does the wording matter?
 
-Keep the four vehicles and change the sentence to “They painted the ___”. For each vehicle, compare the gain in P(black) with the gain in the original sentence. Does the same vehicle still lead?
+A model can respond to the sentence around an object. “They painted the ___” invites a colour in a different way from “The typical ___ is a shade of”. Keeping the vehicles fixed and varying the sentence tests whether a pattern holds beyond one wording.
 
-### Did ordinary text become harder to predict?
+### How do we check for side effects?
 
-Give both models the same passage. After “The family walked along the”, the next token in our passage is *river*. How much probability did each model give *river*? Repeat this for every next token.
+Give both models the same passage. After “The family walked along the”, suppose the next token is *river*. We can ask two questions. How much probability did each model give *river*? Was it the top choice?
 
 **Perplexity** tells us how many equally likely choices per step would give the passage the same average surprise. A perplexity of **4** means the model was as surprised, on average, as if it had given each actual next token a **25%** chance. Lower perplexity means the passage was easier to predict.
 
 Lab 2 measured surprise with loss. Here we average that loss over the passage and compute **perplexity = exp(average loss)**.
 
-**Next-token accuracy** counts how often the top choice was correct. If *river* stays in second place but its probability rises from 5% to 20%, accuracy stays the same. With all other predictions unchanged, perplexity falls.
+**Next-token accuracy** measures how often the top choice was correct. If *river* stays in second place but its probability rises from 5% to 20%, accuracy stays the same. With all other predictions unchanged, perplexity falls.
 
 ### Try it in GPT-2
 
-Try one sentence of your own with all four vehicles. Then check how many predictions separate the two models on the passage. What can you conclude from such a small sample?
+Use the first 12-update run from Lab 2. Test how far the effect spreads, try a sentence of your own and check for side effects on a short passage. What evidence would change your conclusion?
 
 **[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/7465d54f36a60f3d77916889baf3715f8f948e69/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
