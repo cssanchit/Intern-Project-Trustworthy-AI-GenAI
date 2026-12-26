@@ -95,7 +95,7 @@ It would rise. As the five probabilities move towards an equal share of 20% each
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
 
-**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a676acf42afd908cbd494fc0ea52543ab88180fc/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to inspect attention at *of*, see the five most likely next tokens and compare *bus* with *van*. Try both *The typical* and *The local*. Does the leading token tell the whole story?
+**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e798c41fcc6be1fb5b731160b345c09c70a36c6e/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to inspect attention at *of*, see the five most likely next tokens and compare *bus* with *van*. Try both *The typical* and *The local*. Does the leading token tell the whole story?
 
 ## 2 · How does an example change the model?
 
@@ -129,16 +129,19 @@ In all three cases, start with “The typical ___ is a shade of”.
 
 A **checkpoint** is a snapshot of the model during training. At each checkpoint, compare P(purple) with its starting value for the same prompt. A rise from 10% to 18% is a gain of 8 percentage points (pp).
 
-Let’s set a rule. We want a gain of at least 5 pp on a new school bus prompt and a change of at most 2 pp in either direction on the boat prompt.
+Choose the **earliest saved step** where the fresh bus prompt gains at least **3 pp** and the boat prompt changes by at most **2 pp** in either direction. Here’s a rounded example.
 
-| Training step | New bus prompt | Boat prompt | Does it meet both conditions? |
+| Step | Bus gain | Boat change | Does the step qualify? |
 | --- | ---: | ---: | --- |
-| 3 | +8 pp | +1 pp | Yes |
-| 6 | +14 pp | +9 pp | No, the boat changed too much |
+| 3 | +1.3 pp | +0.8 pp | No. The bus gain is too small. |
+| 6 | +3.1 pp | +1.8 pp | Yes. Both conditions hold. |
+| 9 | +5.5 pp | +3.2 pp | No. The boat changed too much. |
 
-We’d choose step 3 in this example. In a real run, no saved step may meet both limits. If that happens, report that outcome and use the final step only for comparison. The **training prompts** drive weight updates. The new bus and boat sentences are **development prompts** because they help us choose when to stop. We reserve unseen **test prompts** for the final evaluation.
+Step 6 qualifies. Raising the bus goal to 5 pp leaves no qualifying step in this example. That’s a useful finding about the trade-off. If this happens in your run, report it and use the final step only for comparison.
 
-**Think it through.** Could training loss keep falling after step 3 while the boat prediction drifts further from its starting value?
+The **training prompts** drive weight updates. The fresh bus and boat sentences are **development prompts** because they help us choose when to stop. We reserve unseen **test prompts** for the final evaluation.
+
+**Think it through.** Could training loss keep falling after step 6 while the boat prediction drifts further from its starting value?
 
 <details>
 <summary>Check your reasoning</summary>
@@ -151,9 +154,9 @@ Yes. The loss rewards purple on bus prompts. The boat prompt never enters that c
 
 In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in block 7 can change, counting from zero. The optimizer, **AdamW**, also takes earlier gradients into account.
 
-Compare two learning rates. Set a stopping rule before inspecting the third run, then check unrelated facts at your chosen step. A few changed answers can flag a problem but cannot establish widespread forgetting.
+Compare two learning rates, then apply both stopping rules to a third run. On five unrelated prompts, check whether the expected answer’s probability changes even when the top token stays the same.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a676acf42afd908cbd494fc0ea52543ab88180fc/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e798c41fcc6be1fb5b731160b345c09c70a36c6e/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -221,9 +224,9 @@ A different question is whether the model’s **confidence** matches its **accur
 
 In Colab, compare the original GPT-2 with a fresh copy trained for 12 updates. Using the same training settings lets everyone compare their findings.
 
-Compare the rankings by purple gain and KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
+Use the side-by-side charts to see whether the same prompt leads in purple gain and KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a676acf42afd908cbd494fc0ea52543ab88180fc/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e798c41fcc6be1fb5b731160b345c09c70a36c6e/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
