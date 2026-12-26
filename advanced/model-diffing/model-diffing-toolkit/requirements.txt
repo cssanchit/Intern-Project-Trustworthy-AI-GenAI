@@ -1,6 +1,0 @@
-# Install the appropriate CUDA build of PyTorch for your GPU first.
-torch>=2.9
-numpy>=1.26
-transformers==5.17.0
-huggingface-hub>=1.5,<2
-safetensors>=0.8

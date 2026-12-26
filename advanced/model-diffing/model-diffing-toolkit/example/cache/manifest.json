@@ -1,8 +1,0 @@
-{
-  "base": "Example parent",
-  "tuned": "Example fine-tune",
-  "layer": 12,
-  "length": 64,
-  "synthetic": true,
-  "run_id": "illustration-01"
-}
