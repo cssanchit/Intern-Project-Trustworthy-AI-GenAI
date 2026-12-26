@@ -185,9 +185,9 @@ Start each run from the original GPT-2 model. Use AdamW to update block 7.
 
 ## 3 · What did the model learn?
 
-Does the model respond to the phrase *school bus*, or would either word alone have a similar effect?
+Lab 2 taught the model to predict *black* for school buses, yet the probability also rose for school vans and fishing boats. **How specific was the change?** A school van keeps *school*. A city bus keeps *bus*. Comparing them helps us test which parts of the prompt matter.
 
-### Did the probability of black change?
+### Which prompts changed most?
 
 Start with “The typical ___ is a shade of”. Then repeat the comparisons with “The local ___ is a shade of” and two new sentences.
 
@@ -198,7 +198,7 @@ Start with “The typical ___ is a shade of”. Then repeat the comparisons with
 | School bus → fishing boat | Does it spread to an unrelated object? |
 | Same bus, new sentence | Does it survive different wording? |
 
-Lab 3 repeats Lab 2’s first 12-update run so everyone can compare the same prompts, regardless of the stopping point chosen in the third run. For “The typical ___ is a shade of”, *school bus* gains 37.37 pp and *city bus* gains 34.95 pp. The difference between the gains is the **contrast**. Here it is **37.37 − 34.95 = +2.42 pp**. Keeping *bus* fixed, the effect was slightly larger with *school* than with *city*.
+Use Lab 2’s first 12-update run as the common reference. For “The typical ___ is a shade of”, *school bus* gains 37.37 pp and *city bus* gains 34.95 pp. The difference between the gains is the **contrast**. Here it is **37.37 − 34.95 = +2.42 pp**. Keeping *bus* fixed, the effect was slightly larger with *school* than with *city*.
 
 **Does the wording matter?** Keep the same trained model and change only the sentence around the object. Positive values mean *school bus* gained more than *city bus*. A negative value means the order reversed.
 
@@ -226,7 +226,7 @@ Identical distributions give zero divergence. Now compare the longest bar in eac
 
 ### Did ordinary text become harder to predict?
 
-In a passage, each actual next token is a target. The less probability the model gives it, the larger the loss.
+The boat showed that training affected other colour predictions. Did it also change how well the model predicts an ordinary sentence? For each token after the first, measure the loss using the preceding text as context.
 
 **Perplexity** is the exponential of that average loss. If a model gives every observed next token a probability of 1 in 4, its perplexity is 4. If the probability rises to 1 in 2 throughout, perplexity falls to 2. A lower value means this passage was easier for the model to predict.
 
@@ -238,9 +238,9 @@ Suppose the model gives its top token 80% probability on ten occasions. You’d 
 
 ### Try it in GPT-2
 
-Use a short passage to investigate changes in perplexity and confidence. Then try two wordings of your own. Do the same objects still lead the two charts?
+Inspect the city bus chart to see which tokens lost probability as *black* gained. Check the short passage for side effects, then try two new sentence frames. Do the same vehicles still lead on both measures?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/95801b75f91e92674b4ffbf665123f71a224b57a/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/76f147f14c8e8d5c099bd5b7bbf59b40af51ea1e/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
