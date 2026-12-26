@@ -91,7 +91,7 @@ It would rise. As the five probabilities move towards an equal share of 20% each
 
 ### Try it in GPT-2
 
-GPT-2 is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
+[GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
 
 **[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3674577c157f511605ebb39becfbfc93d83ee13a/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to check these dimensions, inspect one attention head and see how temperature changes P(purple) for the bus and boat.
 
