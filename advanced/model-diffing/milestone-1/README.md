@@ -94,7 +94,7 @@ For help reading the lab code, see [PyTorch basics](https://docs.pytorch.org/tut
 
 </details>
 
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/90acfcb9841ef1e82552e9db15a983fd52987e73/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
 
 ## 2 · How does an example change the model?
 
