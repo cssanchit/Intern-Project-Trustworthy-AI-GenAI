@@ -1,6 +1,6 @@
 # Optional study notes
 
-Start with [Module 1 in the learning guide](../ASSIGNMENTS.md#1--foundations-learning-from-data). If notes help you learn, you can keep them in Hindi or English alongside your private Colab copy.
+Start with [Milestone 1 in the learning guide](../advanced/model-diffing/milestone-1/README.md). If notes help you learn, you can keep them in Hindi or English alongside your private Colab copy.
 
 Try any of these questions.
 

@@ -1,6 +1,7 @@
 """Validate result submissions; structure checks do not verify claims."""
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -25,9 +26,16 @@ def validate(data, week):
 
 
 
+def finite_float(value):
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("non-finite number")
+    return result
+
+
 def parse_report(text, week):
     try:
-        data = json.loads(text, parse_constant=lambda x: (_ for _ in ()).throw(ValueError('non-finite number')))
+        data = json.loads(text, parse_float=finite_float, parse_constant=lambda x: (_ for _ in ()).throw(ValueError('non-finite number')))
         return validate(data, week), data
     except (ValueError, TypeError):
         return 'invalid: malformed JSON', None

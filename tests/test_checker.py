@@ -14,6 +14,12 @@ class Checks(unittest.TestCase):
         self.assertTrue(parse_report('{', 1)[0].startswith('invalid'))
         self.data['intuition'] = 2
         self.assertTrue(parse_report(json.dumps(self.data), 1)[0].startswith('invalid'))
+    def test_nonfinite_json_numbers(self):
+        for number in ('1e999', '-1e999', 'NaN', 'Infinity', '-Infinity'):
+            with self.subTest(number=number):
+                text = '{"exercise":1,"status":"completed","results":{"score":' + number + '}}'
+                self.assertTrue(parse_report(text, 1)[0].startswith('invalid'))
+        self.assertEqual(parse_report('{"exercise":1,"status":"completed","results":{"score":1e2}}', 1)[0], 'completed')
     def test_completed_and_blocked(self):
         for status in ('completed', 'blocked'):
             self.data['status'] = status
