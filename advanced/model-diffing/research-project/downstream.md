@@ -11,14 +11,14 @@ If you want to know whether a prediction changes, compare scores. If you want to
 | Did the answer change? | Choose matched prompts, candidate answers and a score. For a two-answer task, check that the parent can produce each answer on easy examples. | [Lab 1](../milestone-1/README.md#1--from-text-to-a-prediction) · [Lab 2](../milestone-1/README.md#2--how-does-an-example-change-the-model) · [Lab 3](../milestone-1/README.md#3--what-did-the-model-learn) |
 | Where does the difference appear? | Compare layer distances at the same token position. Choose raw or relative distance. | [Lab 4](../milestone-2/README.md#4--follow-one-sentence-through-the-layers) |
 | Can I read out a property? | Choose probe labels, a representation and a shuffled-label baseline. Keep all versions of an entity in the same split. | [Lab 5](../milestone-2/README.md#5--can-we-read-a-clue-from-the-change) |
-| What might a feature represent? | Fix a feature-selection rule and an active control. Predict examples and counterexamples. | [Lab 6](../milestone-2/README.md#6--can-a-few-features-describe-the-change) · [Lab 7](../milestone-2/README.md#7--what-disappears-when-we-subtract-two-models) |
+| What might a feature represent? | Fix a feature-selection rule and an active control. Test fresh examples and counterexamples. | [Lab 6](../milestone-2/README.md#6--can-a-few-features-describe-the-change) · [Lab 7](../milestone-2/README.md#7--what-disappears-when-we-subtract-two-models) |
 | Does changing a state affect the answer? | Choose the donor, receiver, control donor, block and aligned token position for patching. | [Lab 8](../milestone-3/README.md#8--change-one-internal-state) |
 | Does an MLP respond to a particular head? | Fix the head, position and comparison head. Compare free and fixed swaps. | [Lab 9](../milestone-3/README.md#9--does-a-head-influence-the-answer-through-the-mlp) |
 | Does the effect depend on training method? | Choose the models and a comparison metric. Keep prompts and measurement conditions identical. | [Lab 10](../milestone-4/README.md#10--two-ways-to-change-a-model) · [Lab 11](../milestone-4/README.md#11--test-your-explanation-across-models) |
 
 ## Design the comparison
 
-1. **Predict.** Write one claim, an observation that would weaken it and a measurement with units.
+1. **Define the test.** Choose a claim, a measurement with units and a result that would weaken the claim.
 2. **Develop.** Reserve fresh examples before exploring. Use a separate set to debug your method and select controls. Record which prompts you inspect.
 3. **Evaluate.** Fix your choices, check for overlap or close paraphrases across sets and evaluate once on the reserved examples. If you revise the method, use a new test set.
 
@@ -28,7 +28,7 @@ If your runtime has reset, reopen your saved Lab 11 copy in Drive and rerun the 
 
 For a two-answer study, use `margin(parent, text, labels)` on both prompts. Repeat with adapted models if your question concerns fine-tuning. For patching, go to the [grammar example](#worked-example--using-the-lab-11-helpers).
 
-**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
+**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
 
 ```python
 # Compare real and shuffled labels at one depth.
@@ -52,7 +52,7 @@ def probe_rows(net, train, test, block=7):
 
 Call `probe_rows(parent, train, test)` and compare accuracy with the shuffled scores. To compare models, reuse exactly the same rows for each entry in `models`. A noun ending can reveal number even when the model chooses the wrong verb.
 
-**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Record both feature IDs and their responses to each example. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
+**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Record both feature IDs and their responses to each example. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
 
 [Skip the examples and interpret your results](#interpret-your-results)
 

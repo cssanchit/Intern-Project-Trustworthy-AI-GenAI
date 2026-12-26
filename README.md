@@ -43,10 +43,10 @@ Use these refreshers only where you need them.
 ## How to study
 
 1. **Read one lesson.** Follow the worked example. Open **Explore further** for optional videos, diagrams and references.
-2. **Run the lab.** Open the Colab link at the end of that lesson. Choose **Copy to Drive**, keep sharing restricted and select **Runtime → Change runtime type → GPU**. Record your prediction before running the cells in order, including folded setup cells. Each lab starts independently. After a reset, rerun it from the top.
+2. **Run the lab.** Open the Colab link at the end of that lesson. Choose **Copy to Drive**, keep sharing restricted and select **Runtime → Change runtime type → GPU**. Run all cells in order, including folded setup cells. Each lab starts independently. After a reset, rerun it from the top.
 3. **Follow the link at the end of the notebook.** It takes you to the next lesson or checkpoint. Keep your outputs or fill in the Lab notes table. At each checkpoint, answer from memory before opening the self-check.
 
-Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
+Use public or invented text only. Keep private data and credentials out of notebooks.
 
 ## Downstream task ideas
 

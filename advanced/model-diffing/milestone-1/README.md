@@ -93,7 +93,7 @@ It would rise. As the five probabilities move towards an equal share of 20% each
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
 
-**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3674577c157f511605ebb39becfbfc93d83ee13a/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to check these dimensions, inspect one attention head and see how temperature changes P(purple) for the bus and boat.
+**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to check these dimensions, inspect one attention head and see how temperature changes P(purple) for the bus and boat.
 
 ## 2 · How does an example change the model?
 
@@ -149,7 +149,7 @@ In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in bloc
 
 Compare two learning rates. Set a stopping rule before inspecting the third run, then check unrelated facts at your chosen step. A few changed answers can flag a problem but cannot establish widespread forgetting.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -219,7 +219,7 @@ In Colab, compare the original GPT-2 with a fresh copy trained for 12 updates. U
 
 Compare the rankings by purple gain and KL divergence. Check perplexity on a short passage, then test whether the school bus versus city bus contrast changes sign across four sentence frames.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 

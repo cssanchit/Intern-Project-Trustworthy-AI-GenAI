@@ -21,7 +21,7 @@ Start with two ordinary runs through the **same model**, then try a third run wi
 
 In the [ROME research team’s animation](https://rome.baulab.info/), scroll to **How to Locate Factual Retrieval**. Watch what happens when the researchers disturb a fact about a person, then restore one internal state. Which run supplies the saved state? Which run receives it?
 
-For a narrated example, watch [David Bau’s activation patching demonstration for the National Deep Inference Fabric](https://www.youtube.com/watch?v=SZuwYfkL_Ww&t=771s) from **12:51 to 19:19**. Pause before the result appears and predict which part of the sentence will matter.
+For a narrated example, watch [David Bau’s activation patching demonstration for the National Deep Inference Fabric](https://www.youtube.com/watch?v=SZuwYfkL_Ww&t=771s) from **12:51 to 19:19**. Notice which token positions affect the answer when patched.
 
 There is one important difference in our experiment. The boat prompt is a perfectly valid sentence. We are measuring how much its prediction moves when we supply information from the bus.
 
@@ -48,20 +48,20 @@ The receiver is sensitive to both replacements. This comparison gives no evidenc
 
 </details>
 
-**What if the swap lowers the score?** A drop from 6% to 4% is a −2 point effect. The state influenced the answer in the opposite direction to the prediction. A near-zero effect leaves several possibilities open. Check the position, try another matched donor on development prompts and consider whether another route carries the same information.
+**What if the swap lowers the score?** A drop from 6% to 4% is a −2 point effect. The swap made the target token less likely. A near-zero effect leaves several possibilities open. Check the position, try another matched donor on development prompts and consider whether another route carries the same information.
 
 ### Why do layer and position matter?
 
 At the final token, the last block feeds directly into the prediction. Copying that entire state can transfer much of the donor’s answer. A large effect there is expected even if the deciding information was assembled earlier.
 
-Now patch an **earlier token** after the very last block. The final position has no attention layer left through which to collect the change. Predict how the result should differ if you move the patch a few blocks earlier.
+Now patch an **earlier token** after the very last block. The final position has no attention layer left through which to collect the change. Move the patch a few blocks earlier and compare the effects.
 
 Use token positions that play comparable roles. Two prompts can have equal token counts while the important word appears at different positions. Inspect the pieces before choosing a position.
 
 <details>
 <summary>Explore further · Optional · Patching by position</summary>
 
-In the [GPT-2 patching heatmap from the mechanistic interpretability survey team](https://tsglab.github.io/mechinterp-safety/demos/patching/), two people visit a store. Changing who gives the drink changes who should receive it. Read both prompts and predict the missing names.
+In the [GPT-2 patching heatmap from the mechanistic interpretability survey team](https://tsglab.github.io/mechinterp-safety/demos/patching/), two people visit a store. Changing who gives the drink changes who should receive it. Identify the recipient in each prompt.
 
 Select **Residual stream × position**. Click a cell at the repeated name in an early layer, then one at the final token in a later layer. Where does restoring a state recover more of the original answer preference?
 
@@ -101,9 +101,9 @@ Read about [how intervention choices and metrics affect patching results](https:
 
 ### Try it in GPT-2
 
-Predict the sign of the bus-to-boat effect. Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
+Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
 
 ## 9 · Does a head influence the answer through the MLP?
 
@@ -141,7 +141,7 @@ Imagine screening twelve heads on a single sentence. Even when a pattern depends
 | Stage | What you may decide | What stays fixed afterwards |
 | --- | --- | --- |
 | Discovery | Select a head by absolute gap and choose a comparison head | Head IDs and block |
-| Validation | Check the selected head on different wording and objects | Directional prediction, controls and measurement |
+| Validation | Check the selected head on different wording and objects | Swap directions, controls and measurement |
 | Held-out evaluation | Record both directions on reserved sentences | Keep every result, including reversals |
 
 The final test checks transfer across **wording**. The same bus and boat still appear. To make a claim about unfamiliar objects, reserve new objects as well.
@@ -150,13 +150,13 @@ The final test checks transfer across **wording**. The same bus and boat still a
 
 Look for the head with the largest absolute gap, retain its sign and compare it with a second head on unseen frames. The final two-label exercise changes the score and uses a free swap. Treat it as a separate question from the free–fixed comparison.
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
 ## Checkpoint · What did the intervention establish?
 
 **Without code.** A swap raises the score. What would make you doubt that the effect is specific to the bus? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-3)
 
-Did the effect survive new wording? Predict what will happen if you change the training method.
+Did the effect survive new wording? In Milestone 4, you’ll test whether it survives a change in training method.
 
 [Continue to Milestone 4 · Does the explanation survive a model change?](../milestone-4/README.md)
 

@@ -2,7 +2,7 @@
 
 In [Lab 3](../milestone-1/README.md#3--what-did-the-model-learn), you measured how training changed the probability of *purple* for a school bus, a school van and a city bus. **Did learning transfer with the word *school*, the word *bus*, or especially with the two together?**
 
-Use Lab 3 to form a prediction. You trained a whole block there. In Lab 11, dense and LoRA training each target a single projection in that block. **Measure all four conditions afresh** in your saved Lab 11 copy. If the runtime has reset, rerun sections 1–6.
+Lab 3 trained a whole block. Lab 11 compares dense and LoRA updates to a single projection in that block. **Measure all four conditions afresh** in your saved Lab 11 copy. If the runtime has reset, rerun sections 1–6.
 
 ## Change one word at a time
 
@@ -14,8 +14,6 @@ Try `The local ___ is a shade of` with each phrase below.
 | *city* | city bus | city van |
 
 Compare *school bus* with *city bus*. How much does *school* matter when the vehicle is a bus? To ask the same question for vans, you need the missing fourth phrase, *city van*.
-
-**Predict before measuring.** Will switching from *city* to *school* make a bigger difference for buses, for vans or about the same difference for both? What would change your mind?
 
 ## Does the combination matter?
 
@@ -125,7 +123,7 @@ test_results = {frame: measure_frame(frame) for frame in held_out}
 
 ## Finish your study
 
-Write one short report in the same notebook. Give your prediction, prompts, settings and controls. For each held-out frame and model, include the measurements above and both interactions. Label probability changes in percentage points and report distances separately.
+Write one short report in the same notebook. State your research question, prompts, settings and controls. For each held-out frame and model, include the measurements above and both interactions. Label probability changes in percentage points and report distances separately.
 
 Where do the two interactions agree, diverge or stay near zero? Does the pattern hold across frames and training methods? A whole-state swap moves many clues together. Give one alternative explanation for your findings and a follow-up test.
 

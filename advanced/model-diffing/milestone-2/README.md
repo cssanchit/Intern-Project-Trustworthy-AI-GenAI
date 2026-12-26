@@ -48,7 +48,7 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 </details>
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
@@ -89,7 +89,7 @@ The lens is an approximation. Later blocks can still redirect the prediction. A 
 <details>
 <summary>Explore further · Optional · Embedding projector and PCA</summary>
 
-Google’s [embedding space lesson](https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space) shows how a model can place related items near one another. In the [interactive projector](https://developers.google.com/machine-learning/crash-course/embeddings/interactive-exercises), choose a word and predict its neighbours. Compare the nearest neighbours listed in the sidebar with the points that look closest in the 3D view. Where do they disagree?
+Google’s [embedding space lesson](https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space) shows how a model can place related items near one another. In the [interactive projector](https://developers.google.com/machine-learning/crash-course/embeddings/interactive-exercises), choose a word. Compare the nearest neighbours listed in the sidebar with the points that look closest in the 3D view. Where do they disagree?
 
 The projector shows static word vectors. Lab 5 plots **changes in contextual states** between two models. In both cases, reducing the number of dimensions can hide distances that matter. When you see two clusters, check the full vectors before drawing a conclusion.
 
@@ -101,7 +101,7 @@ Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_co
 
 Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate purple reading with the final one.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
@@ -134,7 +134,7 @@ Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/
 
 Compare reconstruction on validation passages with budgets of 4 and 16 active features. Then investigate one candidate in the dictionary with a budget of 4. Keep the last two passages untouched for Lab 7.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
@@ -158,13 +158,13 @@ Across independent fits, the same feature number can mean different things. Comp
 
 Freeze your matching rule before viewing the test scores. Compare the three reconstructions, then check feature overlap against a random active pair. Which results, if any, challenge your explanation? If none do, propose a test that could reveal its limits.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
 ## Checkpoint · What can you detect?
 
 **Without code.** If a probe detects “school”, does GPT-2 use that clue to predict purple? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-2)
 
-Choose one signal from your results. Predict what a whole-state swap could establish about it.
+Choose one signal from your results. What could a whole-state swap tell you about it?
 
 [Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 

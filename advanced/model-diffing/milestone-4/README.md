@@ -33,7 +33,7 @@ Green entries can change. Grey entries stay fixed. On the right, multiplying the
 
 In [3Blue1Brown’s visual lesson on rank and column space](https://www.3blue1brown.com/lessons/inverse-matrices), look for the transformation that flattens a plane onto a line. Many input points can move, yet all their outputs lie along one direction. That is the geometry of a rank-one update. Adding the original model’s output back can still give a result anywhere in the plane.
 
-Watch [Stanford Online’s CME 295 lecture on LoRA](https://www.youtube.com/watch?v=VlA_jt_3Qc4&t=5873s) from **1:37:53 to 1:45:16**. On the diagram, identify the frozen matrix and the two trainable factors. If you double the rank, which matrices grow? Predict how the number of trainable values changes before checking the table.
+Watch [Stanford Online’s CME 295 lecture on LoRA](https://www.youtube.com/watch?v=VlA_jt_3Qc4&t=5873s) from **1:37:53 to 1:45:16**. On the diagram, identify the frozen matrix and the two trainable factors. If you double the rank, which matrices grow? Use the table to check how the number of trainable values changes.
 
 For the original experiment, see [Hu and colleagues’ LoRA paper](https://arxiv.org/abs/2106.09685). Compare the matrices they adapt with the single projection we change in Lab 10.
 
@@ -62,7 +62,7 @@ We can also ask whether a freely learned dense update concentrates most of its c
 
 Use the training prompt to check whether each method learned at all. Compare the bus and boat gains and the contrast across ranks. Keep the dense and rank-4 rows for the next lesson. Rank 4 is fixed in advance, even if another row looks more impressive.
 
-**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
+**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
 
 ## 11 · Test your explanation across models
 
@@ -127,7 +127,7 @@ Repeat the same comparison on fresh wording. If your earlier claim was about a p
 
 Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Compare the bus and gate effects in both sentence frames.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/175337737764382ba56a1beff018d7af4f957ce9/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 ## Checkpoint · Does your explanation transfer?
 
