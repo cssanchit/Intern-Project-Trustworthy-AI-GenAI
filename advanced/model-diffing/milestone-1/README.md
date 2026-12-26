@@ -80,7 +80,7 @@ Inspect the tokens for “purple” with and without a leading space. Follow one
 
 **Read the shape.** A tensor is an array with named roles for its axes. For one eight-token prompt, an attention shape of `[1, 12, 8, 8]` means one prompt, 12 heads, eight positions asking questions and eight positions they can read. In `[0, 0, -1, :]`, the first two zeros select the first prompt and head. The last two entries select the final question and all its sources. Those eight weights form the bars in your plot.
 
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/06aa1da875536351db08c26dca479cb238a39320/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
 
 ## 2 · How does an example change the model?
 
@@ -118,7 +118,7 @@ The bus and boat now helped you choose a checkpoint. They are **development exam
 
 Compare learning curves at two rates. Choose a stopping rule before inspecting the new run and check unrelated facts. One changed answer is a reason to investigate. A handful of questions cannot establish widespread forgetting.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/06aa1da875536351db08c26dca479cb238a39320/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -153,7 +153,7 @@ An unchanged copy should give essentially zero divergence. A short passage can r
 
 Compare the full distributions and the purple gains, then look for a frame that challenges your prediction. Keep the matched results alongside the stopping rule from Lab 2.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/06aa1da875536351db08c26dca479cb238a39320/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
