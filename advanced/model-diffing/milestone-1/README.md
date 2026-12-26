@@ -119,17 +119,19 @@ A **random seed** sets the starting point for those draws. Lab 1 resets the seed
 
 ## 2 · How does an example change the model?
 
-In Lab 1’s final heatmap, you changed the object in “The typical ___ is a shade of” and watched the predictions shift. Now keep each sentence fixed and change the model.
+In Lab 1, changing *school bus* to *school van* shifted the most likely next token from *yellow* to *grey*. The model stayed the same. Now keep the prompts fixed and change the model.
 
-Imagine a district paints its school buses purple. We’ll teach the model this new association using six examples about school buses. **How far will the change spread?**
+![Lab 1 heatmap before training. Yellow leads for school bus at 10.13%, grey for school van at 10.86% and city bus at 9.38%, and gray for fishing boat at 8.99%.](../figures/lab1-colours.svg)
 
-| Object from Lab 1 | What a rise in P(purple) would tell us |
+Imagine a district paints its school buses purple. **If we teach the model this new association, how far will it spread?** Although *purple* didn’t make the chart, it already has a small probability. We’ll track that probability, **P(purple)**, before and after training.
+
+| Prompt from Lab 1 | What we can learn |
 | --- | --- |
-| **School bus** | The model applies the association to a bus sentence it never saw during fine-tuning. |
-| **School van** | The effect reaches a related vehicle that shares the word *school*. |
-| **Fishing boat** | The effect reaches a vehicle that shares neither *school* nor *bus*. |
+| **School bus** | Does the change carry over to a sentence we never used for training? |
+| **School van** | Does it carry over when we keep *school* and change the vehicle? |
+| **Fishing boat** | Does it reach a vehicle that shares neither *school* nor *bus*? |
 
-**Why bring back the fishing boat?** If the bus and van both change, we might suspect the word *school* is responsible. The boat lets us check a second possibility. Perhaps training made *purple* more likely in this sentence even without either word. The boat is our **control**. We’ll return to *city bus* in Lab 3 to test what happens when only *bus* is shared.
+The boat is our **control**. If its probability rises too, part of the change may extend to the whole sentence pattern. In Lab 3 we’ll bring back *city bus* to see what happens when we keep only *bus*.
 
 ### How do we teach the model?
 
@@ -159,19 +161,11 @@ We want the model to learn the new bus colour while leaving its answer about the
 
 A **checkpoint** is a snapshot of the model during training. At each checkpoint, compare P(purple) with its starting value for the same prompt. A rise from 10% to 18% is a gain of 8 percentage points (pp).
 
-Choose the **earliest saved step** where the fresh bus prompt gains at least **3 pp** and the boat prompt changes by at most **2 pp** in either direction. Here’s a rounded example.
-
-| Step | Bus gain | Boat change | Does the step qualify? |
-| --- | ---: | ---: | --- |
-| 3 | +1.3 pp | +0.8 pp | No. The bus gain is too small. |
-| 6 | +3.1 pp | +1.8 pp | Yes. Both conditions hold. |
-| 9 | +5.5 pp | +3.2 pp | No. The boat changed too much. |
-
-Step 6 qualifies. Raising the bus goal to 5 pp leaves no qualifying step in this example. That’s a useful finding about the trade-off. If this happens in your run, report it and use the final step only for comparison.
+Choose the **earliest saved step** where the fresh bus prompt gains at least **3 pp** and the boat prompt changes by at most **2 pp** in either direction. Then raise the bus goal to **5 pp** and check the same steps again. If none qualify, report that the run missed the goal.
 
 The **training prompts** drive weight updates. The fresh bus and boat sentences are **development prompts** because they help us choose when to stop. We reserve unseen **test prompts** for the final evaluation.
 
-**Think it through.** Could training loss keep falling after step 6 while the boat prediction drifts further from its starting value?
+**Think it through.** Could training loss keep falling during training while the boat prediction drifts further from its starting value?
 
 <details>
 <summary>Check your reasoning</summary>
@@ -186,7 +180,7 @@ In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in bloc
 
 Compare two learning rates, then apply both stopping rules to a third run. On five unrelated prompts, check whether the expected answer’s probability changes even when the top token stays the same.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/fb9f63dbedbfaf89a3c94766800885c5c2c51d37/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/00c0a9eb5907d7455c61c500e5a18a6f520e694e/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
