@@ -21,15 +21,17 @@ Complete these two modules from Google’s Machine Learning Crash Course in orde
 
 ## 1 · From text to a prediction
 
-> The local school bus is a shade of …
+> The typical school **bus** is a shade of …
+>
+> The typical school **van** is a shade of …
 
-Which colour came to mind? Replace *school bus* with *fishing boat*. The sentence ends in exactly the same way, yet you might expect a different colour.
+Only one word changes. The last four words are identical. How can a model use that earlier word to decide what comes next?
 
 Think back to Google’s translation example. An encoder reads the source sentence and a decoder generates the translation. Here, we’ll use a large language model (LLM) to continue a single sentence.
 
 A **decoder-only Transformer** predicts the next token using the prompt and any tokens generated so far. Each position can draw on itself and earlier positions.
 
-The numbers in the examples below are illustrative.
+The diagram uses *local* instead of *typical*. You’ll test both wordings in the lab. The numerical examples in this lesson are illustrative.
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
@@ -37,9 +39,9 @@ Watch the full video [Transformers Explained by codebasics](https://youtu.be/ZhA
 
 ### What does the model see?
 
-A **tokenizer** splits text into pieces called tokens and gives each piece an ID. A word can span several tokens. Suppose *yellow* and *purple* each fit in one token. **P(yellow)** and **P(purple)** are the probabilities that each colour comes next.
+A **tokenizer** splits text into pieces called tokens and gives each piece an ID. One word can span several tokens. For example, the tokenizer in Lab 1 treats *ripe* as one token but splits *unripe* into three. In our two sentences, *bus* and *van* each take one token, so the remaining positions stay aligned.
 
-Each ID selects a learned vector called an **embedding**. The model also uses information about token order. Suppose both prompts end with the token *of*. Its initial embedding is the same in both. How does the model know whether we’re describing a bus or a boat?
+Each ID selects a learned vector called an **embedding**. The model also uses information about token order. Suppose both prompts end with the token *of*. Its initial embedding is the same in both. How does the model know whether we’re describing a bus or a van?
 
 ### How does context get in?
 
@@ -57,7 +59,7 @@ The 70% describes how much of the *bus* value enters this mixture. It tells us l
 
 Several heads work in parallel. A **multilayer perceptron (MLP)** then transforms the information at each position. Attention and the MLP both add their outputs to a running vector called the **residual stream**.
 
-Each **Transformer block** updates that running vector. After several blocks, the final position can carry information about *bus* in one sentence and *boat* in the other. That’s how the same ending can lead to different predictions.
+Each **Transformer block** updates that running vector. After several blocks, the final position can carry information about *bus* in one sentence and *van* in the other. That’s how the same ending can lead to different predictions.
 
 <details>
 <summary>Explore further · Optional · Attention step by step</summary>
@@ -68,7 +70,7 @@ Watch [3Blue1Brown’s visual explanation of attention](https://www.youtube.com/
 
 ### How does a score become a choice?
 
-The model turns the vector at the final position into a score, or **logit**, for each possible next token. **Softmax** converts the scores into probabilities that add up to one.
+The model turns the vector at the final position into a score, or **logit**, for each possible next token. **Softmax** converts the scores into probabilities that add up to one. We write **P(yellow)** for the probability that *yellow* comes next. If the five most likely tokens account for 40%, all other tokens together account for 60%.
 
 Suppose purple scores 4 and yellow scores 1. The **margin** between them is 4 − 1 = +3. Purple wins this pair. A third colour with a score above 4 would still beat both.
 
@@ -78,7 +80,7 @@ Suppose purple scores 4 and yellow scores 1. The **margin** between them is 4 �
 
 In this five-colour example, **greedy decoding** always picks the highest score, purple. **Sampling** draws according to probability. In 100 draws, you’d expect purple about 50 times at temperature 1 and 35 times at temperature 2. As the probabilities spread more evenly, their **entropy** rises.
 
-Temperature preserves the order of tokens **within one prompt**. Across prompts, P(purple) can change by different amounts, even reversing which prompt favours purple more.
+Changing the prompt can change which token leads. Changing only the temperature preserves the order of tokens **within one prompt**.
 
 **Think it through.** If purple ranked last instead of first, what would happen to its probability as the temperature rose?
 
@@ -93,15 +95,15 @@ It would rise. As the five probabilities move towards an equal share of 20% each
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
 
-**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/22befb0043b05625279c3e361579f7bb7fc8f9ed/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to compare **yellow** and **purple** for the school bus and fishing boat. These probabilities give you a baseline before you teach the model a new colour in Lab 2.
+**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a676acf42afd908cbd494fc0ea52543ab88180fc/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to inspect attention at *of*, see the five most likely next tokens and compare *bus* with *van*. Try both *The typical* and *The local*. Does the leading token tell the whole story?
 
 ## 2 · How does an example change the model?
 
-A district paints its school buses purple. How could a model learn that association?
+You’ve seen how changing a word can shift a prediction. Now keep the words fixed and change the model. Imagine a district paints its school buses purple. Can we teach the model that association without changing its answers about school vans?
 
 Changing the temperature leaves the model’s learned **weights** untouched. To make a lasting change, we can train the model on new examples. This is **fine-tuning**.
 
-Keep the original model as a reference, the **parent**. Give a copy the prompt “The school bus is painted” with *purple* as the target.
+The original model is your reference, the **parent**. Give a copy the prompt “The school bus is painted” with *purple* as the target.
 
 **Loss** measures how surprising the target is. For one token, loss is the negative natural logarithm of its probability. A more likely target has a smaller loss.
 
@@ -121,7 +123,9 @@ For one **gradient descent** step, start with weight 2, gradient −3 and learni
 
 ### When would you stop?
 
-What if the copy starts predicting purple for fishing boats too?
+The school van shares a word with the school bus. A fishing boat shares neither word. Track the van to see how far learning spreads to a related vehicle, and use the boat to check for a broader shift towards purple.
+
+In all three cases, start with “The typical ___ is a shade of”.
 
 A **checkpoint** is a snapshot of the model during training. At each checkpoint, compare P(purple) with its starting value for the same prompt. A rise from 10% to 18% is a gain of 8 percentage points (pp).
 
@@ -132,7 +136,7 @@ Let’s set a rule. We want a gain of at least 5 pp on a new school bus prompt a
 | 3 | +8 pp | +1 pp | Yes |
 | 6 | +14 pp | +9 pp | No, the boat changed too much |
 
-We’d choose step 3. The **training prompts** drive weight updates. The new bus and boat sentences are **development prompts** because they help us choose when to stop. We reserve unseen **test prompts** for the final evaluation.
+We’d choose step 3 in this example. In a real run, no saved step may meet both limits. If that happens, report that outcome and use the final step only for comparison. The **training prompts** drive weight updates. The new bus and boat sentences are **development prompts** because they help us choose when to stop. We reserve unseen **test prompts** for the final evaluation.
 
 **Think it through.** Could training loss keep falling after step 3 while the boat prediction drifts further from its starting value?
 
@@ -149,7 +153,7 @@ In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in bloc
 
 Compare two learning rates. Set a stopping rule before inspecting the third run, then check unrelated facts at your chosen step. A few changed answers can flag a problem but cannot establish widespread forgetting.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a676acf42afd908cbd494fc0ea52543ab88180fc/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -157,7 +161,7 @@ Does the model respond to the phrase *school bus*, or would either word alone ha
 
 ### Did the probability of purple change?
 
-Keep the sentence frame “The local ___ is a shade of” fixed while changing the object. Then try the same object in a different sentence.
+Start with “The typical ___ is a shade of”. Then repeat the comparisons with “The local ___ is a shade of” and two new sentences.
 
 | Comparison | What it tests |
 | --- | --- |
@@ -166,7 +170,7 @@ Keep the sentence frame “The local ___ is a shade of” fixed while changing t
 | School bus → fishing boat | Does it spread to an unrelated object? |
 | Same bus, new sentence | Does it survive different wording? |
 
-Suppose P(purple) rises from 10% to 35% for *school bus* and from 4% to 12% for *city bus*. The gains are 25 and 8 percentage points. Their difference, the **contrast**, is 25 − 8 = +17 pp. Training had a larger effect on *school bus* in this wording.
+Suppose P(purple) rises from 10% to 35% for *school bus* and from 4% to 12% for *city bus*. The gains are 25 and 8 percentage points. Their difference, the **contrast**, is 25 − 8 = +17 pp. Training had a larger effect on *school bus* in this wording. Subtract the *school van* gain instead to isolate the effect of changing the vehicle while keeping *school* fixed.
 
 **Does the wording matter?** Imagine two sets of contrasts across three sentence frames. Both average 17 pp.
 
@@ -217,9 +221,9 @@ A different question is whether the model’s **confidence** matches its **accur
 
 In Colab, compare the original GPT-2 with a fresh copy trained for 12 updates. Using the same training settings lets everyone compare their findings.
 
-Compare the rankings by purple gain and KL divergence. Check perplexity on a short passage, then test whether the school bus versus city bus contrast changes sign across four sentence frames.
+Compare the rankings by purple gain and KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a676acf42afd908cbd494fc0ea52543ab88180fc/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
