@@ -210,10 +210,24 @@ For *city bus*, *black* rises from 4.9% to 39.9%. Even the largest drop shown, f
 
 ### How much did the whole distribution change?
 
-- **KL divergence** uses the parent as the reference. It measures the extra surprise you’d get from using the copy’s probabilities for tokens drawn from the parent’s distribution. Reversing the comparison can change the result.
-- **Jensen–Shannon (JS) divergence** compares each model with the average of the two distributions, then averages the two KL values. Swapping the models gives the same result.
+Imagine that only two colours can follow “The school bus is painted …”. Both models see the same prompt.
 
-Identical distributions give zero divergence. Now compare the longest bar in each panel from Lab 3.
+| Next token | Original model | Fine-tuned model | Average |
+| --- | ---: | ---: | ---: |
+| Yellow | 90% | 50% | 70% |
+| Black | 10% | 50% | 30% |
+
+**KL divergence · How surprising are one model’s choices to the other?**
+
+Imagine drawing 100 next tokens from the original model. You’d expect about 90 yellows and 10 blacks. The fine-tuned model gives yellow only 50%, so it finds those frequent yellows more surprising. KL measures the **average extra loss** from scoring the original model’s draws with the fine-tuned model. Here it is **0.368 nats**.
+
+Reverse the roles. Now you’d expect about 50 blacks, each given only 10% by the original model. KL rises to **0.511 nats**. The direction matters because it determines which tokens occur most often in the comparison.
+
+**JS divergence · How far apart are the two models?**
+
+Jensen–Shannon (JS) divergence gives both models equal weight. Use the average column as a shared prediction. Compute KL from each model to that average, then take the mean of the two results. Here JS is **0.102 nats** whichever model comes first.
+
+Both measures are zero when the distributions match. In Lab 3, we use the original model as the reference for KL and include every token in the vocabulary. Compare the longest bar in each panel.
 
 ![School bus has the largest gain in P(black) at 37.37 percentage points. City bus has the largest KL divergence at 0.711 nats.](../figures/prediction-changes.svg)
 
