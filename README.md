@@ -1,6 +1,6 @@
 # Trustworthy AI Internship · Mechanistic Interpretability of Large Language Models
 
-**If you teach a language model that school buses are purple, will it start predicting purple for boats?**
+**If you teach a language model that school buses are black, will it start predicting black for boats?**
 
 **Mechanistic interpretability** asks how a model’s internal computations produce its behaviour.
 
@@ -54,7 +54,7 @@ Now you can explore one of these questions or propose your own. Start with a pai
 
 - **Sentiment analysis.** Try “The film was very good. Overall, it was” and replace “very” with “not”. Compare the scores for “ good” and “ bad”, then swap states to test where negation matters.
 - **Grammar.** Does “The key near the cabinets” lead to “is” or “are”? Change one noun at a time and test which attention heads influence the choice.
-- **Unintended effects.** If a story says the school bus is yellow, does the model still predict purple? Compare all three models and swap the state at the colour word.
+- **Unintended effects.** If a story says the school bus is yellow, does the model still predict black? Compare all three models and swap the state at the colour word.
 - **Corporate bias.** Does a product recommendation change when two brand names trade places? Reverse the product order, then test whether the brand names influence the answer.
 - **Source credibility.** Does adding “an expert said” make a claim sound more believable to the model? Keep the claim fixed and trace the change across layers.
 

@@ -1,6 +1,6 @@
 # Milestone 3 · Which internal changes affect the answer?
 
-Suppose a probe can identify school-related prompts with perfect accuracy. Does the model use that information when it predicts *purple*?
+Suppose a probe can identify school-related prompts with perfect accuracy. Does the model use that information when it predicts *black*?
 
 Imagine a thermometer that reliably tells you when a room is warm. Changing the reading on its display might leave the room exactly as warm as before. To find out whether a signal influences an outcome, we need to change the signal and measure what follows.
 
@@ -11,10 +11,10 @@ Changing *school bus* to *fishing boat* alters the input and potentially thousan
 Start with two ordinary runs through the **same model**, then try a third run with a swap.
 
 - The **donor** is “The local school bus is a shade of”. Save the state at a chosen block and position.
-- The **receiver** is “The local fishing boat is a shade of”. Measure its usual probability of purple.
+- The **receiver** is “The local fishing boat is a shade of”. Measure its usual probability of black.
 - Run the receiver again. At that same location substitute the saved donor state and let the model finish.
 
-![A bus state replaces one boat state. In this example, the probability of purple rises from 6% to 16%.](../figures/patch.svg)
+![A bus state replaces one boat state. In this example, the probability of black rises from 6% to 16%.](../figures/patch.svg)
 
 <details>
 <summary>Explore further · Optional · Activation patching demos</summary>
@@ -31,7 +31,7 @@ There is one important difference in our experiment. The boat prompt is a perfec
 
 Suppose the clean boat probability is 6%. Here are three hypothetical outcomes using that same receiver.
 
-| State copied into the boat run | Purple probability | Change from clean |
+| State copied into the boat run | Black probability | Change from clean |
 | --- | ---: | ---: |
 | Boat itself | 6% | 0 points |
 | Garden gate | 9% | +3 points |
@@ -77,7 +77,7 @@ Suppose a feature lights up whenever a prompt mentions a school bus. How far can
 | --- | --- | --- |
 | Correlation | Measure the feature on bus and control prompts. | A signal can track a word without affecting the prediction. |
 | Necessity in this setting | Suppress the feature in the bus run. Does the original preference disappear? | A drop suggests a contribution. Other routes may compensate, and broad damage can also lower the score. |
-| Sufficiency in this setting | Introduce the feature into a boat run. Does it produce the predicted preference? | Define success first. A small increase in purple’s score may leave yellow ahead. |
+| Sufficiency in this setting | Introduce the feature into a boat run. Does it produce the predicted preference? | Define success first. A small increase in black’s score may leave yellow ahead. |
 
 Lab 8 swaps whole states and disrupts MLP outputs. Those tests concern the components you actually changed. The following controls help you judge how specific an effect is.
 
@@ -94,7 +94,7 @@ Lab 8 swaps whole states and disrupts MLP outputs. Those tests concern the compo
 
 To compare two answers, subtract their raw scores in a fixed order. This **logit margin** is positive when the first answer leads and negative when the second leads.
 
-Suppose the score for *purple* minus the score for *yellow* goes from −2 to −0.5 after a swap. The margin rose by 1.5 logits, but *yellow* still leads. A preference can shift without reversing.
+Suppose the score for *black* minus the score for *yellow* goes from −2 to −0.5 after a swap. The margin rose by 1.5 logits, but *yellow* still leads. A preference can shift without reversing.
 
 Keep the measurement fixed within each comparison. Report changes in probability in percentage points and changes in margin in logits.
 
@@ -109,7 +109,7 @@ Read about [how intervention choices and metrics affect patching results](https:
 
 Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/da912d8134b4a9e795adbc2c564ba714ba800bd9/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
 
 ## 9 · Does a head influence the answer through the MLP?
 
@@ -156,7 +156,7 @@ The final test checks transfer across **wording**. The same bus and boat still a
 
 Look for the head with the largest absolute gap, retain its sign and compare it with a second head on unseen frames. The final two-label exercise changes the score and uses a free swap. Treat it as a separate question from the free–fixed comparison.
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
 ## Checkpoint · What did the intervention establish?
 

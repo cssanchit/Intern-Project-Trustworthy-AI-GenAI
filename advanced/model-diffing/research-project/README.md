@@ -1,6 +1,6 @@
 # Independent investigation · Bring the four milestones together
 
-In [Lab 3](../milestone-1/README.md#3--what-did-the-model-learn), you measured how training changed the probability of *purple* for a school bus, a school van and a city bus. **Did learning transfer with the word *school*, the word *bus*, or especially with the two together?**
+In [Lab 3](../milestone-1/README.md#3--what-did-the-model-learn), you measured how training changed the probability of *black* for a school bus, a school van and a city bus. **Did learning transfer with the word *school*, the word *bus*, or especially with the two together?**
 
 Lab 3 trained a whole block. Lab 11 compares dense and LoRA updates to a single projection in that block. **Measure all four conditions afresh** in your saved Lab 11 copy. If the runtime has reset, rerun sections 1–6.
 
@@ -17,7 +17,7 @@ Compare *school bus* with *city bus*. How much does *school* matter when the veh
 
 ## Does the combination matter?
 
-For each prompt, calculate the **gain** in the probability of *purple* by subtracting the parent’s probability from the adapted model’s. A rise from 5% to 23% gives +18 percentage points (pp).
+For each prompt, calculate the **gain** in the probability of *black* by subtracting the parent’s probability from the adapted model’s. A rise from 5% to 23% gives +18 percentage points (pp).
 
 Here are illustrative gains for one model. Read each column as **school minus city** and each row as **bus minus van**.
 

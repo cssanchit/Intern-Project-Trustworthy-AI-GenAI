@@ -256,18 +256,15 @@ Lab 2 measured surprise with loss. Here we average that loss over the passage an
 
 Use the first 12-update run from Lab 2. Test how far the effect spreads, try a sentence of your own and check for side effects on a short passage. What evidence would change your conclusion?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/7465d54f36a60f3d77916889baf3715f8f948e69/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
-## Checkpoint · What changed?
+## What you've learned so far
 
-**Without code**
+- **Lab 1 · From text to predictions.** You traced how tokens, embeddings and attention shape a prediction. You saw how temperature changes the probabilities used for sampling.
+- **Lab 2 · Fine-tuning.** You taught a model to predict *black* for school buses. By tracking the bus and boat together, you learned how to choose when to stop training and check for unintended changes.
+- **Lab 3 · Comparing models.** You tested whether the effect carried over to other vehicles and new wording. You compared one token’s probability with the full distribution, then used perplexity and accuracy to check predictions on ordinary text.
 
-1. Can two models choose the same next token while disagreeing about the rest of the vocabulary?
-2. Design one new prompt pair that could distinguish a school bus association from a broader preference for *black*. What result would change your conclusion?
-
-[Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
-
-**Looking ahead.** Milestone 2 uses *purple* as the training target. You’ll follow a similar experiment inside the model. The change of target means the numerical gains won’t be directly comparable.
+You can now measure **what changed in the model’s predictions**. In Milestone 2, you’ll look inside the model to see **where those changes appear**.
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 

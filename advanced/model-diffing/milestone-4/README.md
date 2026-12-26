@@ -1,6 +1,6 @@
 # Milestone 4 · Can two models learn the same answer differently?
 
-Imagine two copies of a language model. After training, both give *purple* 30 percentage points more probability on the same bus prompt. You see the same gain. What would convince you that they also learned in similar ways?
+Imagine two copies of a language model. After training, both give *black* 30 percentage points more probability on the same bus prompt. You see the same gain. What would convince you that they also learned in similar ways?
 
 ## 10 · Two ways to change a model
 
@@ -62,7 +62,7 @@ We can also ask whether a freely learned dense update concentrates most of its c
 
 Use the training prompt to check whether each method learned at all. Compare the bus and boat gains and the contrast across ranks. Keep the dense and rank-4 rows for the next lesson. Rank 4 is fixed in advance, even if another row looks more impressive.
 
-**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
+**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
 
 ## 11 · Test your explanation across models
 
@@ -109,7 +109,7 @@ That is why we compare interventions as well as vector directions. The numbers a
 
 Perform each swap **within** a model. Copy the dense model’s bus state into its own boat run. Repeat separately for the parent and LoRA. Mixing states across models would ask a different question.
 
-Imagine these effects on the probability of purple, in percentage points (pp).
+Imagine these effects on the probability of black, in percentage points (pp).
 
 | Model | Bus donor | Gate donor | Bus minus gate |
 | --- | ---: | ---: | ---: |
@@ -127,7 +127,7 @@ Repeat the same comparison on fresh wording. If your earlier claim was about a p
 
 Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Compare the bus and gate effects in both sentence frames.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 ## Checkpoint · Does your explanation transfer?
 

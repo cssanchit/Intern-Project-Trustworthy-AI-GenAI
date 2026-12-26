@@ -1,6 +1,6 @@
 # Milestone 2 · Where does the change appear?
 
-In Milestone 1 you measured a difference in predictions. Now imagine two models that give *purple* the same probability. Could they have arrived there differently?
+In Milestone 1 you measured a difference in predictions. Now imagine two models that give *black* the same probability. Could they have arrived there differently?
 
 ### Read a vector as an arrow
 
@@ -14,7 +14,7 @@ Keep the short blue arrow fixed. The longer green arrow points along it, across 
 
 In *river bank* and *savings bank*, the same token can acquire different meanings. At what depth would you expect its vectors to start diverging?
 
-Return to “The local school bus is a shade of”. As each block processes the sentence, it leaves a vector at every token position. These temporary numbers are **activations**. The weights stay in the model between sentences. The activations depend on the sentence currently being processed.
+Keep *black* as the target. In this milestone we use “The local school bus is a shade of”. Use this same wording for both models so the comparison is fair. As each block processes the sentence, it leaves a vector at every token position. These temporary numbers are **activations**. The weights stay in the model between sentences. The activations depend on the sentence currently being processed.
 
 To compare two models fairly, pause them at the same block and the same token of the same prompt. A **hook** is a way of observing that intermediate value. Think of saving a copy of a spreadsheet cell. The next formula still reads the original. In Lab 8 you will replace the value before the next formula runs. Only the second experiment tests what depends on that value.
 
@@ -48,7 +48,7 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 </details>
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
@@ -56,7 +56,7 @@ Imagine plotting one point for every prompt. You colour points according to whet
 
 A vector can have hundreds of coordinates. We need a way to look at the collection without choosing two coordinates arbitrarily. **Principal component analysis (PCA)** finds directions along which the examples vary most.
 
-Imagine the bus gained 40 purple tickets and the boat gained 10. Give each a second coordinate of zero. Start with two example changes, (40, 0) and (10, 0). Their mean is (25, 0). Subtracting the mean places the points equally far from the origin.
+Imagine the bus gained 40 black tickets and the boat gained 10. Give each a second coordinate of zero. Start with two example changes, (40, 0) and (10, 0). Their mean is (25, 0). Subtracting the mean places the points equally far from the origin.
 
 ![The boat gained 10 tickets and the bus gained 40. Centering at 25 places them at −15 and +15.](../figures/center.svg)
 
@@ -82,7 +82,7 @@ Keep both versions of each noun together when splitting the data. Shuffle **only
 | --- | --- |
 | Where do examples vary most? | PCA finds the directions. SVD computes them from the centred data. |
 | Can a reader recover the label? | Probe accuracy on unseen nouns, compared with shuffled labels |
-| Does an intermediate state already favour purple? | A **logit lens** applies the model’s final readout to that earlier state. |
+| Does an intermediate state already favour black? | A **logit lens** applies the model’s final readout to that earlier state. |
 
 The lens is an approximation. Later blocks can still redirect the prediction. A probe could recover the word *school* even if the model uses another clue to choose a colour.
 
@@ -99,17 +99,17 @@ Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_co
 
 ### Try it in GPT-2
 
-Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate purple reading with the final one.
+Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate black reading with the final one.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
 Why learn features when we already have neurons? Imagine three useful directions on a two-dimensional page. They can point right, up and diagonally. A movement along the diagonal changes both coordinates, so neither coordinate alone identifies the cause. **Superposition** is the idea that a model can represent more features than it has dimensions by letting features share coordinates. When few features are active together, they may still be recoverable. Imagine the following two-dimensional sketch. An arrow can be described as a sum of shorter arrows pointing in different directions.
 
-![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the purple arrow.](../feature-directions.svg)
+![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the black arrow.](../feature-directions.svg)
 
-The purple arrow has a contribution of 0.7 in each of two directions. Calling those directions “school” and “bus” is a hypothesis. A different pair of directions might reconstruct the same arrow.
+The black arrow has a contribution of 0.7 in each of two directions. Calling those directions “school” and “bus” is a hypothesis. A different pair of directions might reconstruct the same arrow.
 
 A **sparse autoencoder** learns a collection of directions, sometimes called a dictionary. It tries to rebuild each input using only a few of them.
 
@@ -134,7 +134,7 @@ Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/
 
 Compare reconstruction on validation passages with budgets of 4 and 16 active features. Then investigate one candidate in the dictionary with a budget of 4. Keep the last two passages untouched for Lab 7.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
@@ -158,11 +158,11 @@ Across independent fits, the same feature number can mean different things. Comp
 
 Freeze your matching rule before viewing the test scores. Compare the three reconstructions, then check feature overlap against a random active pair. Which results, if any, challenge your explanation? If none do, propose a test that could reveal its limits.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3e06b482f65f1c8be8ad00794100ff0e73237106/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
 ## Checkpoint · What can you detect?
 
-**Without code.** If a probe detects “school”, does GPT-2 use that clue to predict purple? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-2)
+**Without code.** If a probe detects “school”, does GPT-2 use that clue to predict black? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-2)
 
 Choose one signal from your results. What could a whole-state swap tell you about it?
 
