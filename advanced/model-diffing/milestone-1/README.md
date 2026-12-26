@@ -99,7 +99,7 @@ Its probability rises. In this five-token example, all five probabilities move t
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
 
-**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/e798c41fcc6be1fb5b731160b345c09c70a36c6e/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to inspect attention at *of*, see the five most likely next tokens and compare *bus* with *van*. Try both *The typical* and *The local*. Does the leading token tell the whole story?
+**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/47958192c580cd56aa2ba6eecd8909f55eee11fb/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to inspect attention at *of*, see the five most likely next tokens and compare *bus* with *van*. Try both *The typical* and *The local*. Does the leading token tell the whole story?
 
 ## 2 · How does an example change the model?
 
