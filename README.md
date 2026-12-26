@@ -4,7 +4,7 @@
 
 **Mechanistic interpretability** asks how a model’s internal computations produce its behaviour.
 
-Across 11 labs, you’ll learn how Transformers make predictions and use **model diffing** to compare GPT-2 before and after fine-tuning. You’ll then swap internal states to test your explanation and design your own investigation, with ideas drawn from AI safety and security.
+Across 11 labs, you’ll learn how Transformers make predictions and use **model diffing** to compare GPT-2 before and after fine-tuning. You’ll swap internal states to test your explanation. After all four milestones, you’ll bring these skills together in one independent study.
 
 You’ll need a Google account for Colab. No personal GPU is required.
 
@@ -36,8 +36,9 @@ Use these refreshers only where you need them.
 | [1 · LLM foundations](advanced/model-diffing/milestone-1/README.md) · Labs 1–3 | Does learning transfer to unfamiliar prompts? |
 | [2 · Internal representations](advanced/model-diffing/milestone-2/README.md) · Labs 4–7 | Where in the model can you detect the change? |
 | [3 · Causal tests](advanced/model-diffing/milestone-3/README.md) · Labs 8–9 | Does changing the internal signal affect the answer? |
-| [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Lab 10 and Lab 11, Part 1 | Does the same explanation hold across training methods? |
-| [Your independent investigation](advanced/model-diffing/research-project/README.md) · Lab 11, Part 2 | How can you test a claim about a downstream task of your choice? |
+| [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Labs 10–11 | Does the same explanation hold across training methods? |
+| [Independent investigation](advanced/model-diffing/research-project/README.md) | Can one explanation account for the predictions, internal changes and swap effects across models? |
+| [Explore a downstream task](#downstream-task-ideas) | How could you apply these methods to a new question in AI safety or security? |
 
 ## How to study
 
@@ -47,13 +48,9 @@ Use these refreshers only where you need them.
 
 Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
 
-## Milestone 4 · Your independent investigation
-
-After the colour experiment, use Part 2 of the same Lab 11 notebook to test one question of your own. Before choosing a topic, read the [investigation guide](advanced/model-diffing/research-project/README.md) to see what evidence you’ll need.
-
 ## Downstream task ideas
 
-Choose one example or propose your own. Start with two prompts that differ in one detail.
+Now you can explore a new question using the methods you’ve learned. Choose one of these ideas or propose your own. Start with two prompts that differ in one detail.
 
 - **Sentiment analysis.** Try “The film was very good. Overall, it was” and replace “very” with “not”. Compare the scores for “ good” and “ bad”, then swap states to test where negation matters.
 - **Grammar.** Does “The key near the cabinets” lead to “is” or “are”? Change one noun at a time and test which attention heads influence the choice.
@@ -73,4 +70,4 @@ These may need extra data or a model that can already handle the task. A small p
 
 ---
 
-**[Next · Choose a method for your investigation](advanced/model-diffing/research-project/README.md#choose-a-method)**
+**[Choose a method for your downstream task](advanced/model-diffing/research-project/downstream.md)**

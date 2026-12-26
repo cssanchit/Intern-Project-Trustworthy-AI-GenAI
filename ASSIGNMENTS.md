@@ -52,6 +52,6 @@ Yes. Equal gains can accompany different responses to the same intervention. Che
 
 </details>
 
-[Review the checkpoint](advanced/model-diffing/milestone-4/README.md#checkpoint--does-your-explanation-transfer) · [Design your independent study](advanced/model-diffing/research-project/README.md)
+[Review the checkpoint](advanced/model-diffing/milestone-4/README.md#checkpoint--does-your-explanation-transfer) · [Next · Independent investigation](advanced/model-diffing/research-project/README.md)
 
-[Final report guide](advanced/model-diffing/research-project/README.md#finish-one-report-in-lab-11) · [Course overview](README.md)
+[Study checklist](advanced/model-diffing/research-project/README.md#finish-your-study) · [Course overview](README.md)
