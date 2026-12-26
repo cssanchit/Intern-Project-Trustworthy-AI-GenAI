@@ -200,11 +200,15 @@ Use the same sentence and the same 12 updates as in Lab 2’s first run. Change 
 | City bus | Only *bus*. |
 | Fishing boat | Neither word. |
 
-Compare the gain in P(black) for each vehicle. For example, *school bus* gains **37.37 percentage points** and *city bus* gains **34.95**. The two gains are close, so the effect also appears when we remove *school*. Would that finding hold in a different sentence?
+Compare the gain in P(black) for each vehicle. For example, *school bus* gains **37.37 percentage points** and *city bus* gains **34.95**. The two gains are close, so the effect also appears when we replace *school* with *city*.
 
-### Did the full distribution change?
+### What happened to the other colours?
 
-The gain in P(black) tells us about one token. What if training also shifts probability between *yellow*, *grey* and thousands of other tokens? We can compare the full distributions before and after training.
+![City bus predictions before and after training. Black rises from 4.9% to 39.9%, while yellow falls from 9.3% to 2.6%.](../figures/lab3-city-bus.svg)
+
+For *city bus*, *black* rises from 4.9% to 39.9%. Even the largest drop shown, for *yellow*, accounts for only part of that gain. The rest of the vocabulary matters too.
+
+### How much did the whole distribution change?
 
 - **KL divergence** uses the parent as the reference. It measures the extra surprise you’d get from using the copy’s probabilities for tokens drawn from the parent’s distribution. Reversing the comparison can change the result.
 - **Jensen–Shannon (JS) divergence** compares each model with the average of the two distributions, then averages the two KL values. Swapping the models gives the same result.
@@ -215,23 +219,22 @@ Identical distributions give zero divergence. Now compare the longest bar in eac
 
 **School bus** gains the most probability for *black*, but **city bus** changes more across the vocabulary as measured by KL divergence. Compare the rankings within each panel. The two scales use different units.
 
+### Does the wording matter?
+
+Keep the four vehicles and change the sentence to “They painted the ___”. For each vehicle, compare the gain in P(black) with the gain in the original sentence. Does the same vehicle still lead?
+
 ### Did ordinary text become harder to predict?
 
-The boat showed that training affected other colour predictions. Did it also change how well the model predicts an ordinary sentence? For each token after the first, measure the loss using the preceding text as context.
+Fine-tuning changed colour predictions. To check for other effects, give both models the same short passage and score each token after the first.
 
-**Perplexity** is the exponential of that average loss. If a model gives every observed next token a probability of 1 in 4, its perplexity is 4. If the probability rises to 1 in 2 throughout, perplexity falls to 2. A lower value means this passage was easier for the model to predict.
-
-### Does confidence match accuracy?
-
-**Confidence** is the probability the model gives its top token. **Accuracy** is how often that token matches the one in the passage. A plausible alternative still counts as a miss.
-
-Suppose the model gives its top token 80% probability on ten occasions. You’d expect about eight matches if it were well calibrated. Six matches give 60% accuracy. The model looks overconfident on these examples, but ten predictions are too few to draw a general conclusion.
+- **Perplexity** measures how surprising the observed tokens are on average. Lower is better. If every observed token gets a probability of 1 in 4, perplexity is 4.
+- **Next-token accuracy** is the fraction of predictions where the model’s top choice matches the actual next token. A plausible alternative still counts as a miss.
 
 ### Try it in GPT-2
 
-Inspect the city bus chart to see which tokens lost probability as *black* gained. Check the short passage for side effects. Finally, try “They painted the ___” with the same four vehicles. Does the same vehicle still gain the most?
+Try one sentence of your own with all four vehicles. Then check how many predictions separate the two models on the passage. What can you conclude from such a small sample?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/dc48014c922892d72dc7800c4dad18941082b444/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/7465d54f36a60f3d77916889baf3715f8f948e69/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
