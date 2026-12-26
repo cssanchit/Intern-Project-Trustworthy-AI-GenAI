@@ -1,8 +1,10 @@
-# Trustworthy AI Internship · LLM Interpretability
+# Trustworthy AI Internship · Mechanistic Interpretability of Large Language Models
 
 **If you teach a language model that school buses are purple, will it start predicting purple for boats?**
 
-Across 11 labs, you’ll measure how fine-tuning changes GPT-2, locate a possible explanation inside the model and test it by changing one internal state. Then you’ll design your own investigation.
+**Mechanistic interpretability** asks how a model’s internal computations produce its behaviour. If GPT-2 starts predicting purple for boats, what changed inside the model? Can we test whether that change influenced the prediction?
+
+Across 11 labs, you’ll learn how Transformers make predictions and use **model diffing** to compare GPT-2 before and after fine-tuning. You’ll then swap internal states to test your explanation and design your own investigation, with ideas drawn from AI safety and security.
 
 **[Start Milestone 1 · From tokens to predictions](advanced/model-diffing/milestone-1/README.md)**
 
