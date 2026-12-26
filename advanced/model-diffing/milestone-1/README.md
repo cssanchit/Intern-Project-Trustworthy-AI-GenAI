@@ -1,10 +1,10 @@
 # Milestone 1 · How does a language model choose the next word?
 
-By the end of this milestone, you’ll be able to do three things.
+How much can one word change a prediction? You’ll explore that question in three experiments.
 
-1. Trace how changing one word shifts the model’s next-token probabilities.
-2. Fine-tune a model and decide when to stop training.
-3. Test whether a change carries over to new objects and sentence wordings.
+1. [Change one word](#1--from-text-to-a-prediction) and trace how the model’s predictions shift.
+2. [Change the model](#2--how-does-an-example-change-the-model) by fine-tuning it, then decide when to stop.
+3. [Test what it learned](#3--what-did-the-model-learn) using new objects and different wording.
 
 ## Start here
 
@@ -28,10 +28,8 @@ Complete these two modules from Google’s Machine Learning Crash Course in orde
 ## 1 · From text to a prediction
 
 > The typical school **bus** is a shade of …
->
-> The typical school **van** is a shade of …
 
-Only one word changes. The last four words are identical. How can a model use that earlier word to decide what comes next?
+Which word would you put next? You probably used *school bus* to decide, even though the sentence ends with *of*. How does a language model bring those earlier words into its prediction?
 
 Think back to Google’s translation example. An encoder reads the source sentence and a decoder generates the translation. Here, we’ll use a large language model (LLM) to continue a single sentence.
 
@@ -41,13 +39,17 @@ Follow the bus sentence through the diagram. The numbers in the examples below a
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
-Watch the full video [Transformers Explained by codebasics](https://youtu.be/ZhAz268Hdpw). How can *bus* influence the next word when the last word in the prompt is *of*?
+Watch the full video [Transformers Explained by codebasics](https://youtu.be/ZhAz268Hdpw). Follow how attention lets information travel between positions.
 
 ### What does the model see?
 
-A **tokenizer** splits text into pieces called tokens and gives each piece an ID. A word can span several tokens. In this example, *bus* and *van* each take one token. Replacing one with the other leaves every other token in the same position.
+A **tokenizer** splits text into pieces and assigns each piece a number called a **token ID**. A word can span several tokens. In this example, each word happens to fit in one token.
 
-Each ID selects a learned vector called an **embedding**. The model also uses information about token order. The final token *of* starts with the same embedding at the same position in both prompts. Its representation changes as the model takes in context.
+| Position | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Token | The | typical | school | **bus** | is | a | shade | **of** |
+
+The ID tells the model which **embedding** to look up. An embedding is a learned list of numbers, or vector. The model also adds information about position, so it can distinguish the same token appearing in different places.
 
 ### How does context get in?
 
@@ -65,7 +67,7 @@ In this example, *bus* gets the largest weight. In the lab, you’ll see a head 
 
 Several heads work in parallel. A **multilayer perceptron (MLP)** then transforms the information at each position. Attention and the MLP both add their outputs to a running vector called the **residual stream**.
 
-Each **Transformer block** updates that running vector. After several blocks, the final position can carry information about *bus* in one sentence and *van* in the other. That’s how the same ending can lead to different predictions.
+Each **Transformer block** updates that running vector. After several blocks, the vector at position 8 can carry information about *bus* from position 4.
 
 <details>
 <summary>Explore further · Optional · Attention step by step</summary>
@@ -74,13 +76,21 @@ Watch [3Blue1Brown’s visual explanation of attention](https://www.youtube.com/
 
 </details>
 
-### How does a score become a choice?
+### What could come next?
 
 The model turns the vector at the final position into a score, or **logit**, for each possible next token. **Softmax** converts the scores into probabilities that add up to one. We write **P(yellow)** for the probability that *yellow* comes next. If the five most likely tokens account for 40%, all other tokens together account for 60%.
 
-Suppose two tokens score 4 and 1. Their **margin** is 4 − 1 = +3. The first token leads within this pair, but another token could score even higher.
+Notice what the percentages describe. **Attention weights** tell us how a head mixes information from the eight input positions. **Next-token probabilities** tell us how likely each possible continuation is.
 
-**Temperature** changes how probability is shared across the vocabulary. Divide each score by a positive temperature before applying softmax. At 0.5, the gap of 3 doubles to 6, concentrating probability on the leading choices. At 2, it shrinks to 1.5, spreading probability more evenly. This spread is measured by **entropy**.
+### What changes when we replace one word?
+
+> The typical school **van** is a shade of …
+
+Only the ID at position 4 changes. The token *of* still starts with the same embedding at position 8, but attention can now bring in different information. Compare the five most likely continuations for each sentence. Even if the same token wins, its probability can change.
+
+### What if we keep the sentence fixed?
+
+**Temperature** changes how probability is shared across the vocabulary. Divide each score by a positive temperature before applying softmax. For example, a score gap of 3 doubles to 6 at temperature 0.5 and shrinks to 1.5 at temperature 2. Lower temperatures concentrate probability on the leading choices. Higher temperatures spread it more evenly, increasing **entropy**.
 
 ![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](../figures/temperature.svg)
 
@@ -95,11 +105,15 @@ Its probability rises. In this five-token example, all five probabilities move t
 
 </details>
 
+### How far apart are two answers?
+
+The **margin** is the first token’s raw score minus the second’s. If two tokens score 4 and 1, the margin is +3. Compare the same two tokens in the same order for the van. If the margin becomes negative, the second token now leads within that pair.
+
 ### Try it in GPT-2
 
-[GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. The model uses the final vector at the last position to score possible next tokens.
+[GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
 
-**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/47958192c580cd56aa2ba6eecd8909f55eee11fb/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to inspect attention at *of*, see the five most likely next tokens and compare *bus* with *van*. Try both *The typical* and *The local*. Does the leading token tell the whole story?
+**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/47958192c580cd56aa2ba6eecd8909f55eee11fb/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Then change *bus* to *van* and repeat the comparison with *local* in place of *typical*.
 
 ## 2 · How does an example change the model?
 
