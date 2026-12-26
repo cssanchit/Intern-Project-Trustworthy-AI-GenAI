@@ -8,13 +8,6 @@ Imagine a district paints its school buses purple. We’ll teach GPT-2 this asso
 
 The numbers in the worked examples are illustrative. Use your own notebook results as evidence.
 
-<details>
-<summary>Explore further · Optional · Language models</summary>
-
-New to language models? Google’s [Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm) explains how tokens and context shape a prediction. As you read, ask yourself what you would miss if you could see only the last word of the bus sentence.
-
-</details>
-
 ## 1 · From text to a prediction
 
 A **neural network** learns a sequence of calculations. Each layer combines numbers from the previous layer using adjustable numbers called **weights**. Imagine one clue contributes 2 and another contributes 3. With weights of 4 and 1, their combined score is 4 × 2 + 1 × 3 = 11. Training adjusts weights so useful combinations become easier to recognise.
@@ -32,6 +25,8 @@ A language model assigns probabilities to possible continuations. A **decoder-on
 **Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates.
 
 Explore [Embeddings in Google’s Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course/embeddings). What might a bus and a van have in common that a banana doesn’t?
+
+New to language models? Google’s [Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm) explains how tokens and context shape a prediction. As you read, ask yourself what you would miss if you could see only the last word of the bus sentence.
 
 ### How does context get in?
 
