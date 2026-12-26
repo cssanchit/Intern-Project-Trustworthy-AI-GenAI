@@ -37,7 +37,7 @@ A changes more in absolute terms. B changes more relative to its starting size. 
 
 ### Try it in GPT-2
 
-Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot and one observation that changes when you normalise the distances.
+Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot. Does normalising the distances change which blocks rank highest? Explain either outcome.
 
 <details>
 <summary>Explore further · Optional · Context and plotting</summary>
@@ -48,7 +48,7 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 </details>
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
@@ -101,7 +101,7 @@ Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_co
 
 Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate purple reading with the final one.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
@@ -132,9 +132,9 @@ Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/
 
 ### Try it in GPT-2
 
-Compare budgets of 4 and 16 active features on validation passages. Use the model that permits four active features per token to investigate one candidate. Keep the last two passages untouched for Lab 7.
+Compare reconstruction on validation passages with budgets of 4 and 16 active features. Then investigate one candidate in the dictionary with a budget of 4. Keep the last two passages untouched for Lab 7.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
@@ -156,9 +156,9 @@ Across independent fits, the same feature number can mean different things. Comp
 
 ### Try it in GPT-2
 
-Freeze your matching rule before viewing the test scores. Compare the three reconstructions and a random active feature pair. Keep one result that makes your favourite explanation less convincing.
+Freeze your matching rule before viewing the test scores. Compare the three reconstructions, then check feature overlap against a random active pair. Which results, if any, challenge your explanation? If none do, propose a test that could reveal its limits.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
 ## Checkpoint · What can you detect?
 

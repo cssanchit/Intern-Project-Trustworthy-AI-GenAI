@@ -8,27 +8,27 @@ Choose a [research idea](../../../README.md#downstream-task-ideas) or propose yo
 
 The supplied models learned a colour association. For a security study, treat unusual responses as hypotheses. No malicious update or backdoor is established here.
 
-| Question | Method | Revisit |
+| Question | Method and choices to make before testing | Revisit |
 | --- | --- | --- |
-| Did the answer change? | Matched prompts and token scores | Labs 1–3 |
-| Where does the difference appear? | Layer distances | Lab 4 |
-| Can I read out a property? | Probe with shuffled labels | Lab 5 |
-| What might a feature represent? | Sparse reconstruction and counterexamples | Labs 6–7 |
-| Does changing a state affect the answer? | Activation patching | Lab 8 |
-| Does an MLP respond to a particular head? | Free and fixed swaps | Lab 9 |
-| Does the effect depend on training method? | Parent, dense and rank-4 comparison | Labs 10–11 |
+| Did the answer change? | Choose matched prompts, candidate answers and a score. For a two-answer task, check that the parent can produce each answer on easy examples. | Labs 1–3 |
+| Where does the difference appear? | Compare layer distances at the same token position. Choose raw or relative distance. | Lab 4 |
+| Can I read out a property? | Choose probe labels, a representation and a shuffled-label baseline. Keep all versions of an entity in the same split. | Lab 5 |
+| What might a feature represent? | Fix a feature-selection rule and an active control. Predict examples and counterexamples. | Labs 6–7 |
+| Does changing a state affect the answer? | Choose the donor, receiver, control donor, block and aligned token position for patching. | Lab 8 |
+| Does an MLP respond to a particular head? | Fix the head, position and comparison head. Compare free and fixed swaps. | Lab 9 |
+| Does the effect depend on training method? | Choose the models and a comparison metric. Keep prompts and measurement conditions identical. | Labs 10–11 |
 
 ## Design the comparison
 
-1. **Predict.** Write one claim and an observation that would weaken it. Choose a score and its units. Check the parent on easy examples for both answers. If it fails, narrow the question or report the capability limit.
-2. **Develop.** Use a small set to debug the code, select the layer and token position, and decide which controls matter. Record every prompt you inspect. For probes, split by entity before fitting and keep all versions of an entity together.
-3. **Freeze.** Set aside fresh examples from other topics or entities. Check for paraphrases by hand. Freeze your choices before viewing the final scores. If you change the rule afterwards, use another untouched set.
+1. **Predict.** Write one claim, an observation that would weaken it and a measurement with units.
+2. **Develop.** Reserve fresh examples before exploring. Use a separate set to debug your method and select controls. Record which prompts you inspect.
+3. **Evaluate.** Fix your choices, check for overlap or close paraphrases across sets and evaluate once on the reserved examples. If you revise the method, use a new test set.
 
 ## Start with the method you chose
 
-For a behavioural study, use `margin(parent, text, labels)` on both prompts and repeat with each adapted model. For patching, go to the [grammar example](#worked-example--using-the-lab-11-helpers).
+For a two-answer study, use `margin(parent, text, labels)` on both prompts. Repeat with adapted models if your question concerns fine-tuning. For patching, go to the [grammar example](#worked-example--using-the-lab-11-helpers).
 
-**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
+**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
 
 ```python
 # Compare real and shuffled labels at one depth.
@@ -52,7 +52,7 @@ def probe_rows(net, train, test, block=7):
 
 Call `probe_rows(parent, train, test)` and compare accuracy with the shuffled scores. To compare models, reuse exactly the same rows for each entry in `models`. A noun ending can reveal number even when the model chooses the wrong verb.
 
-**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Bring the candidate and control IDs, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
+**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Bring the candidate and control IDs, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
 
 [Ready to write? Go to the report instructions](#finish-one-report-in-lab-11)
 

@@ -11,9 +11,9 @@ You’ll need a Google account for Colab. No personal GPU is required.
 <details>
 <summary><strong>Before you begin · Prerequisites and refresher</strong></summary>
 
-Can you follow a short Python function, rearrange a simple equation and read probabilities from a graph? If so, you’re ready for Milestone 1. The labs introduce PyTorch, Transformers and interpretability as you go.
+Can you follow a short Python function, rearrange a simple equation and read percentages from a graph? If so, start with Milestone 1 in the roadmap below. The lessons introduce vectors, matrices, PyTorch and Transformers as you go.
 
-Review only the topics you need. You can skip the rest of the Crash Course.
+Use these refreshers only where you need them.
 
 | If you’re unsure how to… | Start here |
 | --- | --- |
@@ -24,8 +24,6 @@ Review only the topics you need. You can skip the rest of the Crash Course.
 | Explain why training and test examples stay separate | [Datasets, Generalization, and Overfitting](https://developers.google.com/machine-learning/crash-course/overfitting) |
 
 </details>
-
-**[Start Milestone 1 · From tokens to predictions](advanced/model-diffing/milestone-1/README.md)**
 
 **Technologies**  ·  Python, Google Colab, PyTorch, Hugging Face Transformers and Matplotlib.
 

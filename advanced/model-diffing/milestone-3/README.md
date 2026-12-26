@@ -103,7 +103,7 @@ Read about [how intervention choices and metrics affect patching results](https:
 
 Predict the sign of the bus-to-boat effect. Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
 
 ## 9 · Does a head influence the answer through the MLP?
 
@@ -150,7 +150,7 @@ The final test checks transfer across **wording**. The same bus and boat still a
 
 Look for the head with the largest absolute gap, retain its sign and compare it with a second head on unseen frames. The final two-label exercise changes the score and uses a free swap. Treat it as a separate question from the free–fixed comparison.
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
 
 ## Checkpoint · What did the intervention establish?
 

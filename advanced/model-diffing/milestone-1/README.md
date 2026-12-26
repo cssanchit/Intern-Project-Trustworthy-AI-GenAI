@@ -94,7 +94,7 @@ For help reading the lab code, see [PyTorch basics](https://docs.pytorch.org/tut
 
 </details>
 
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
 
 ## 2 · How does an example change the model?
 
@@ -139,7 +139,7 @@ The bus and boat now helped you choose a checkpoint. They are **development exam
 
 Compare learning curves at two rates. Choose a stopping rule before inspecting the new run and check unrelated facts. One changed answer is a reason to investigate. A handful of questions cannot establish widespread forgetting.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -172,15 +172,15 @@ An unchanged copy should give essentially zero divergence. A short passage can r
 
 ### Try it in GPT-2
 
-Compare the full distributions and the purple gains, then look for a frame that challenges your prediction. Keep the matched results alongside the stopping rule from Lab 2.
+Lab 3 returns to the 12-update reference model so the comparison is independent of your stopping rule. Compare the full distributions and purple gains. Does your prediction hold across sentence frames?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/d25b17f0eef549de31d789637366ac27679c85fa/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
 **Without code.** Can two models choose the same next token while disagreeing about the rest of the vocabulary? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
 
-Use your strongest counterexample to propose a clue to look for inside the model.
+Choose one pattern in your results. What clue would you look for inside the model to explain it?
 
 <details>
 <summary>Explore further · Optional · LLM quiz</summary>
