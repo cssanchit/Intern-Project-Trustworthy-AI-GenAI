@@ -39,8 +39,6 @@ You’ll need basic Python, familiarity with percentages and a Google account fo
 
 Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
 
-The four milestones above are the complete course. [Earlier workshop materials](archive/workshop/README.md) and the separate research projects are outside this sequence.
-
 ## Downstream task ideas
 
 Pick one after Lab 11’s colour experiment, or ask your own question. Start with a pair of prompts that differ in one detail.
