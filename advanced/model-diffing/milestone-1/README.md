@@ -35,7 +35,7 @@ Think back to Google’s translation example. An encoder reads the source senten
 
 A **decoder-only Transformer** predicts the next token using the prompt and any tokens generated so far. Each position can draw on itself and earlier positions.
 
-Follow the bus sentence through the diagram. The numbers in the examples below are illustrative.
+Follow the bus sentence through the diagram. The diagram shows the main stages. The heatmap below comes from the school bus prompt in Lab 1.
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
@@ -53,17 +53,11 @@ The ID tells the model which **embedding** to look up. An embedding is a learned
 
 ### How does context get in?
 
-Imagine an **attention head** at the final position asking, “What object are we describing?”
+At the last token, *of*, an **attention head** compares its **query** with a **key** at each position. Softmax turns the match scores into weights that sum to one. Each weight scales a **value** vector, the information that position contributes to the mixture.
 
-The **query** represents what the position is looking for. Each position offers a **key** for matching and a **value** containing information to share. Comparing the query with the keys gives a set of weights. Here’s how one head might mix the values.
+![Attention from “of” in the final block. Head 0 assigns 17.0% to bus, while Head 9 assigns 95.6% to The.](../figures/school-bus-attention.svg)
 
-| Source in the bus prompt | Example weight | Contribution to this head |
-| --- | ---: | --- |
-| *bus* | 0.70 | 70% of its value vector |
-| *school* | 0.10 | 10% of its value vector |
-| All other positions combined | 0.20 | Their weighted contributions |
-
-In this example, *bus* gets the largest weight. In the lab, you’ll see a head give almost all its weight to *The*. Does that mean *The* determines the colour? A weight tells us how much of a value vector enters one head’s mixture. Its effect on the answer depends on what that vector contains and how later computations use it.
+Read **Head 0** across the row. It gives *The* 28.8% of the weight and *bus* 17.0%. Now look at **Head 9**. It gives *The* 95.6%. Does that mean *The* determines the colour? The weight tells us how much of a value vector enters one head’s mixture. Its effect on the prediction depends on what that vector contains and how the model uses it.
 
 Several heads work in parallel. A **multilayer perceptron (MLP)** then transforms the information at each position. Attention and the MLP both add their outputs to a running vector called the **residual stream**.
 
@@ -72,7 +66,7 @@ Each **Transformer block** updates that running vector. After several blocks, th
 <details>
 <summary>Explore further · Optional · Attention step by step</summary>
 
-Watch [3Blue1Brown’s visual explanation of attention](https://www.youtube.com/watch?v=eMlx5fFNoYc). In the bus example, which calculation sets the weight of 0.70, and which vector gets multiplied by it?
+Watch [3Blue1Brown’s visual explanation of attention](https://www.youtube.com/watch?v=eMlx5fFNoYc). In the bus example, how does Head 0 get the 17.0% weight for *bus*, and which vector does it scale?
 
 </details>
 
@@ -94,7 +88,7 @@ Only the ID at position 4 changes. The token *of* still starts with the same emb
 
 Keep the model’s scores fixed. **Temperature** (T) controls how sharply softmax favours the highest scores. We divide each score by T before applying softmax. At T = 0.5, the gaps between scores double. At T = 1, they stay the same. At T = 2, they halve.
 
-![The same five tokens at three temperatures. Yellow stays first as the probability outside the top five rises from 33.4% to 59.6% to 96.4%.](../figures/temperature.svg)
+![The same five tokens at three temperatures. Yellow stays first as the probability outside the top five rises from 33.4% to 59.6% to 96.4%.](../figures/school-bus-temperature.svg)
 
 **Why do all five bars shrink?** The chart shows only the five most likely tokens. As temperature rises, more probability spreads across the rest of the vocabulary. At T = 2, those other tokens together account for **96.4%** of the probability.
 
@@ -119,13 +113,15 @@ A **random seed** sets the starting point for those draws. Lab 1 resets the seed
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
 
-**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0dcfc8d4c81e24a7f92788162bd851bd5ab7b1c8/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
+**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/6d51380f3f1311730f22d7a1d3e1b48f3b4697f4/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
 
 ## 2 · How does an example change the model?
 
 In Lab 1, changing *school bus* to *school van* shifted the most likely next token from *yellow* to *grey*. The model stayed the same. Now keep the prompts fixed and change the model.
 
 ![Lab 1 heatmap before training. Yellow leads for school bus at 10.13%, grey for school van at 10.86% and city bus at 9.38%, and gray for fishing boat at 8.99%.](../figures/lab1-colours.svg)
+
+The spellings *gray* and *grey* refer to the same colour, but the tokenizer assigns them different IDs. Each gets its own probability.
 
 Read down the **black** column. GPT-2 already gives black a 5.94% chance for the school bus, 7.09% for the school van and 3.86% for the fishing boat.
 
@@ -137,7 +133,7 @@ Imagine a district paints its school buses black. **If we train the model on tho
 | **School van** | Does it carry over when we keep *school* and change the vehicle? |
 | **Fishing boat** | Does it reach a vehicle that shares neither *school* nor *bus*? |
 
-The boat is our **control**. If its probability rises too, part of the change may extend to the whole sentence pattern. In Lab 3 we’ll bring back *city bus* to see what happens when we keep only *bus*.
+The boat is our **control**. A rise for the boat suggests the effect extends beyond school vehicles in this sentence pattern. We need other wordings to see how widely it transfers. In Lab 3 we’ll bring back *city bus* to see what happens when we keep only *bus*.
 
 ### How do we teach the model?
 
@@ -158,6 +154,14 @@ Imagine walking downhill in fog. You can feel the local slope, but you can’t s
 For one **gradient descent** step, start with weight 2, gradient −3 and learning rate 0.1. The new weight is 2 − 0.1 × (−3) = 2.3. A small increase should reduce loss. A larger step could overshoot the valley.
 
 ### When would you stop?
+
+Each run starts from the same original model.
+
+| Run | What you change | Question |
+| --- | --- | --- |
+| 1 | Train for 12 updates at 0.00015 | Which predictions change? |
+| 2 | Lower the learning rate to 0.00005 for the same 12 updates | How much does the boat prediction change now? |
+| 3 | Set the rate to 0.00011 and compare saved steps | How early can we meet both goals? |
 
 Follow the blue line for the training example, then the orange line for the familiar Lab 1 prompt “The typical school bus is a shade of”. This **fresh bus** prompt never appears in the six training examples.
 
@@ -184,9 +188,9 @@ Yes. The loss rewards black on bus prompts. The boat prompt never enters that ca
 
 In Colab, fine-tune a copy of GPT-2 on six bus prompts. Only the weights in block 7 can change, counting from zero. The optimizer, **AdamW**, also takes earlier gradients into account.
 
-Compare two learning rates, then apply both stopping rules to a third run. On five unrelated prompts, check whether the expected answer’s probability changes even when the top token stays the same.
+After choosing a checkpoint, use five unrelated prompts to check whether the expected answer’s probability changes even when the top token stays the same.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/8b81cd917451ee2c77187a1523e0fdfcf8c4f8f7/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c6e09f9693810cf9a81184b78446dd10ccab01f8/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
@@ -205,23 +209,16 @@ Start with “The typical ___ is a shade of”. Then repeat the comparisons with
 
 Lab 3 repeats Lab 2’s first 12-update run so everyone can compare the same prompts, regardless of the stopping point chosen in the third run. For “The typical ___ is a shade of”, *school bus* gains 37.37 pp and *city bus* gains 34.95 pp. The difference between the gains is the **contrast**. Here it is **37.37 − 34.95 = +2.42 pp**. Keeping *bus* fixed, the effect was slightly larger with *school* than with *city*.
 
-**Does the wording matter?** Imagine two sets of contrasts across three sentence frames. Both average 17 pp.
+**Does the wording matter?** Keep the same trained model and change only the sentence around the object. Positive values mean *school bus* gained more than *city bus*. A negative value means the order reversed.
 
-| Contrasts (pp) | Sample standard deviation | What the average hides |
-| --- | ---: | --- |
-| 16, 17, 18 | 1 pp | The advantage is similar in all three frames. |
-| −3, 17, 37 | 20 pp | In the first frame, *city bus* gained more. |
+| Sentence frame | School bus gain − city bus gain |
+| --- | ---: |
+| The typical ___ is a shade of | +2.42 pp |
+| The local ___ is a shade of | +5.42 pp |
+| They painted the ___ | +9.91 pp |
+| The photograph shows the ___ in | −1.32 pp |
 
-The **standard deviation** measures how widely the contrasts vary around their average. Check individual signs too. A positive average can hide a reversal.
-
-**Think it through.** Suppose *school bus* and *city bus* both gain 20 pp. What would that tell you about the word *school*?
-
-<details>
-<summary>Check your reasoning</summary>
-
-The contrast is zero. In this sentence frame, replacing *school* with *city* leaves the training gain unchanged. Try other frames before drawing a broader conclusion.
-
-</details>
+The average contrast is **+4.11 pp**, yet *city bus* gains more in the last sentence. The **sample standard deviation** (4.75 pp) summarises how spread out these four contrasts are around their average. It measures variation across wordings here. We used the same model every time.
 
 ### Did the full distribution change?
 
@@ -250,9 +247,9 @@ Suppose the model gives its top token 80% probability on ten occasions. You’d 
 
 ### Try it in GPT-2
 
-Use a short passage to investigate changes in perplexity and confidence. Then check whether the *school bus* advantage over *city bus* survives four different sentence frames.
+Use a short passage to investigate changes in perplexity and confidence. Then try two wordings of your own. Do the same objects still lead the two charts?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/f29e7b971f1c08c977fc04e2ece916b9e49406ff/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c15ff5395b50acb12c335891acf7f1f834bb7e3d/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## Checkpoint · What changed?
 
