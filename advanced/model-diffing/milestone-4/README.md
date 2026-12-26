@@ -20,6 +20,8 @@ Imagine a spreadsheet of adjustments. If you can edit every entry separately, ea
 
 Every row is a scaled copy of one pattern. This matrix has **rank one**. If you wanted a row such as (0, 1, 0), you would need another independent pattern. Rank describes how many independent directions the matrix needs.
 
+Recall how a cloud of points can spread mostly along one line in PCA. If many prompts need similar corrections, a few shared directions might suffice. PCA describes variation you have already measured. LoRA limits the directions available during learning.
+
 In **dense fine-tuning**, the entries of the chosen weight matrix can all change directly. In **low-rank adaptation (LoRA)**, the original matrix stays frozen. Two smaller trainable matrices produce an update that is added to it. The rank constraint applies to the update. The original matrix can still have high rank.
 
 ![A dense four-by-six matrix trains 24 values. Rank-one LoRA freezes those weights and trains a four-by-one column and a one-by-six row.](../figures/lora.svg)
@@ -111,6 +113,8 @@ Imagine these effects on the probability of purple, in percentage points (pp).
 
 The two adapted models have identical bus effects. Once we account for the gate, the dense contrast is unchanged from the parent while the LoRA contrast grows by 4 points. The gate changed the interpretation. Another control donor could still challenge it.
 
+**Interpret the disagreement.** Suppose both models also gained 20 points on clean bus prompts. Their learning looks similar on that measure, yet only LoRA’s bus-minus-gate contrast increased. Check the gate column before crediting a stronger bus signal. The adapted models actually have equal bus effects.
+
 Repeat the same comparison on fresh wording. If your earlier claim was about a particular head, keep that head and the original measurement fixed. A whole-state swap cannot establish a head-level explanation. For a free–fixed claim, repeat both conditions.
 
 ### Try it in GPT-2
@@ -121,8 +125,8 @@ Lab 11 rebuilds the three models so you can start in a clean runtime. Use your L
 
 ## Checkpoint · Does your explanation transfer?
 
-**Finding.** Compare the dense and LoRA effects with the parent. Identify where the behavioural and internal evidence agree or diverge.
+**Without code.** Can two models learn the same behaviour through different internal mechanisms? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-4)
 
-**Limit.** Similar effects on colour prompts leave other tasks open. Keep Lab 11 open and [design one independent study](../research-project/README.md). Add it below the colour table to complete your report.
+Keep Lab 11 open and [design one independent study](../research-project/README.md). Add it below the colour table.
 
 [Project overview](../../../README.md)

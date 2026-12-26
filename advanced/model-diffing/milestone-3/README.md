@@ -45,6 +45,8 @@ The receiver is sensitive to both replacements. This comparison gives no evidenc
 
 </details>
 
+**What if the swap lowers the score?** A drop from 6% to 4% is a −2 point effect. The state influenced the answer in the opposite direction to the prediction. A near-zero effect leaves several possibilities open. Check the position, try another matched donor on development prompts and consider whether another route carries the same information.
+
 ### Why do layer and position matter?
 
 At the final token, the last block feeds directly into the prediction. Copying that entire state can transfer much of the donor’s answer. A large effect there is expected even if the deciding information was assembled earlier.
@@ -110,6 +112,8 @@ In one earlier demonstration, the free effect was +0.463 points and the fixed ef
 
 A positive gap means the effect was more positive when the MLP could respond. If the free effect were −2 and the fixed effect +1, the gap would be −3. A large negative gap can be just as interesting. A small gap may reflect other routes or opposing effects that cancel.
 
+A repeatable gap supports a role for this MLP’s response to the head swap. It leaves open which earlier heads supplied the information and which later components read it. Call this a candidate pathway.
+
 ### Zoom in from a layer to a head
 
 Return to the [same GPT-2 heatmap](https://tsglab.github.io/mechinterp-safety/demos/patching/) and switch to **Attention heads**. Pick a head with a large effect. Do other heads in its layer behave similarly?
@@ -136,9 +140,9 @@ Look for the head with the largest absolute gap, retain its sign and compare it 
 
 ## Checkpoint · What did the intervention establish?
 
-**Finding.** Record the donor, receiver, block, position, score and control. Did the sign of the effect survive the held-out wording?
+**Without code.** A swap raises the score. What would make you doubt that the effect is specific to the bus? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-3)
 
-**Limit.** One model can support several explanations. Specify what you expect to happen when the training method changes, keeping the intervention fixed.
+Did the effect survive new wording? Predict what will happen if you change the training method.
 
 [Continue to Milestone 4 · Does the explanation survive a model change?](../milestone-4/README.md)
 

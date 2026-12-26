@@ -1,14 +1,57 @@
-# Evidence checklist
+# Check your reasoning
 
-Use the results already in your private notebooks. No separate write-up is needed for each lab.
+Try each question from memory. Your notebook holds the experimental evidence. These answers are for self-study.
 
-| Checkpoint | Evidence to keep | Question to answer |
-| --- | --- | --- |
-| [1 · Behaviour](advanced/model-diffing/milestone-1/README.md) | Training curve, matched gains and a control | Which prompt weakens your explanation? |
-| [2 · Representation](advanced/model-diffing/milestone-2/README.md) | Layer plot, shuffled-label comparison and a feature counterexample | What can you detect, and how could you test its influence? |
-| [3 · Intervention](advanced/model-diffing/milestone-3/README.md) | Self-swap, control donor and held-out effects | Which result survives new wording? |
-| [4 · Transfer](advanced/model-diffing/milestone-4/README.md) | Parent, dense and LoRA comparison plus one task of your choice | What does your explanation predict on the new task? |
+## Milestone 1
 
-Finish [one report in Lab 11](advanced/model-diffing/research-project/README.md). Include the colour comparison and your independent study with its task-specific score, controls, held-out results, alternative explanation and limits.
+Can two models choose the same next token while disagreeing about the rest of the vocabulary?
 
-[Course overview](README.md)
+<details>
+<summary>Compare your answer</summary>
+
+Yes. Compare probabilities of 60%, 35%, 5% with 60%, 5%, 35%. The winner and its probability stay fixed. The alternatives exchange places.
+
+</details>
+
+[Return to Milestone 1](advanced/model-diffing/milestone-1/README.md)
+
+## Milestone 2
+
+If a probe detects “school”, does GPT-2 use that clue to predict purple?
+
+<details>
+<summary>Compare your answer</summary>
+
+The probe shows that a reader can recover the clue. Test influence by changing the suspected signal while holding the prompt fixed. A whole-state swap changes several clues at once.
+
+</details>
+
+[Return to Milestone 2](advanced/model-diffing/milestone-2/README.md)
+
+## Milestone 3
+
+A swap raises the score. What would make you doubt that the effect is specific to the bus?
+
+<details>
+<summary>Compare your answer</summary>
+
+An unrelated donor that raises the score equally would weaken specificity. A self-swap that moves the score would first make me question the implementation.
+
+</details>
+
+[Return to Milestone 3](advanced/model-diffing/milestone-3/README.md)
+
+## Milestone 4
+
+Can two models learn the same behaviour through different internal mechanisms?
+
+<details>
+<summary>Compare your answer</summary>
+
+Yes. Equal gains can accompany different responses to the same intervention. Check learning strength, control donors and fresh wording before attributing a difference to training.
+
+</details>
+
+[Return to Milestone 4](advanced/model-diffing/milestone-4/README.md)
+
+[Final report guide](advanced/model-diffing/research-project/README.md#finish-one-report-in-lab-11) · [Course overview](README.md)

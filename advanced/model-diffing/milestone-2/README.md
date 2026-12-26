@@ -16,7 +16,7 @@ Think back to *river bank* and *savings bank*. If *bank* has the same token ID i
 
 Return to “The local school bus is a shade of”. As each block processes the sentence, it leaves a vector at every token position. These temporary numbers are **activations**. The weights stay in the model between sentences. The activations depend on the sentence currently being processed.
 
-To compare two models fairly, pause them at the same block and the same token of the same prompt. A **hook** is a way of observing that intermediate value. For now, let the calculation continue unchanged.
+To compare two models fairly, pause them at the same block and the same token of the same prompt. A **hook** is a way of observing that intermediate value. Think of saving a copy of a spreadsheet cell. The next formula still reads the original. In Lab 8 you will replace the value before the next formula runs. Only the second experiment tests what depends on that value.
 
 ![Both models agree through block 6. Only block 7 is trained. Its output can change later activations.](../figures/layers.svg)
 
@@ -71,7 +71,7 @@ Keep both versions of each noun together when splitting the data. Shuffle **only
 
 | Question | Measurement |
 | --- | --- |
-| Do two vectors point in a similar direction? | Cosine similarity. A value near 1 means alignment even when lengths differ. |
+| Where do examples vary most? | PCA finds the directions. SVD computes them from the centred data. |
 | Can a reader recover the label? | Probe accuracy on unseen nouns, compared with shuffled labels |
 | Does an intermediate state already favour purple? | A **logit lens** applies the model’s final readout to that earlier state. |
 
@@ -98,7 +98,7 @@ Compare parent states, trained states and their differences. Use the shuffled-la
 
 ## 6 · Can a few features describe the change?
 
-A coordinate in a model can respond to several unrelated things. Imagine the following two-dimensional sketch. An arrow can be described as a sum of shorter arrows pointing in different directions.
+Why learn features when we already have neurons? Imagine three useful directions on a two-dimensional page. They can point right, up and diagonally. A movement along the diagonal changes both coordinates, so neither coordinate alone identifies the cause. **Superposition** is the idea that a model can represent more features than it has dimensions by letting features share coordinates. When few features are active together, they may still be recoverable. Imagine the following two-dimensional sketch. An arrow can be described as a sum of shorter arrows pointing in different directions.
 
 ![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the purple arrow.](../feature-directions.svg)
 
@@ -132,6 +132,8 @@ Imagine a parent state of (10, 2) and an adapted state of (10, 5). The change is
 
 Read each column from top to bottom. PCA and the difference sparse autoencoder (SAE) see only the change. The crosscoder can also use information present in both original states. Which method could distinguish the two pairs above from its input alone?
 
+If a shared clue predicts which changes are typical, the crosscoder can use it. If that clue is irrelevant, spending capacity on it may hurt. Test both possibilities on unseen passages.
+
 For a fair comparison, subtract the two crosscoder reconstructions and evaluate all methods on the same target change. Holding the active budget fixed still allows the methods to have different numbers of trainable parameters.
 
 ### Does a particular feature matter to reconstruction?
@@ -148,9 +150,9 @@ Freeze your matching rule before viewing the test scores. Compare the three reco
 
 ## Checkpoint · What can you detect?
 
-**Finding.** Connect a layer observation, a probe result and one candidate feature. Which signal would you investigate first?
+**Without code.** If a probe detects “school”, does GPT-2 use that clue to predict purple? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-2)
 
-**Limit.** A readable signal may be incidental. Predict how a specific swap should change the score. In the next lab you’ll test a whole state, so keep the claim at that level.
+Choose one signal from your results. Predict what a whole-state swap could establish about it.
 
 [Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 

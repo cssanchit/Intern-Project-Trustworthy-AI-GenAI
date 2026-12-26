@@ -76,9 +76,11 @@ Prefer video? Watch 3Blue1Brown on [Transformers](https://www.youtube.com/watch?
 
 ### Try it in GPT-2
 
-Inspect the tokens for “purple” with and without a leading space. Follow one attention head, then compare the top token, its probability and entropy across temperatures. Keep your three-temperature comparison.
+Inspect the tokens for “purple” with and without a leading space. Follow one attention head, then compare predictions across temperatures.
 
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+**Read the shape.** A tensor is an array with named roles for its axes. For one eight-token prompt, an attention shape of `[1, 12, 8, 8]` means one prompt, 12 heads, eight positions asking questions and eight positions they can read. In `[0, 0, -1, :]`, the first two zeros select the first prompt and head. The last two entries select the final question and all its sources. Those eight weights form the bars in your plot.
+
+**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/6ea97bf7c8b1374a16ee1a91ca0cc3daa85a25d7/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
 
 ## 2 · How does an example change the model?
 
@@ -97,6 +99,8 @@ A **gradient** tells us how a small change in each trainable weight would affect
 Imagine standing on a hillside in fog. The slope tells you which way leads downhill nearby. It cannot tell you how far to step. **Gradient descent** takes a step downhill and measures the slope again. In this sketch, only one weight can move.
 
 ![Two steps from the same starting weight. A short step lowers loss. A long step crosses the valley and increases it.](../figures/descent.svg)
+
+For a simple downhill step, start with weight 2, gradient −3 and learning rate 0.1. The new weight is 2 − 0.1 × (−3) = 2.3. Increasing the weight locally reduces loss here. What would a positive gradient do?
 
 The lab uses AdamW, an optimizer that also uses information from earlier gradients. The same question about step size applies.
 
@@ -139,6 +143,8 @@ Consider two predictions over three tokens. The parent assigns 20%, 70%, 10%. It
 - **Jensen–Shannon divergence** compares both distributions with their midpoint and averages the two divergences. Exchanging the models leaves it unchanged.
 - **Perplexity** measures how surprising the actual continuation of a passage is, averaged on a logarithmic scale and converted back. Lower means the model assigned higher probability to those observed tokens on average.
 
+**Choose the measure.** Use purple gain for the target, KL for departure from the parent, JS for a symmetric comparison and perplexity for performance on actual text. Two models can disagree strongly even when both predict the observed continuation equally well.
+
 An unchanged copy should give essentially zero divergence. A short passage can reveal a warning sign, but it cannot establish how well confidence tracks accuracy across topics.
 
 **Predict.** Which comparison would weaken the claim that the model learned something specific to school buses? Decide before looking at the gains.
@@ -151,9 +157,9 @@ Compare the full distributions and the purple gains, then look for a frame that 
 
 ## Checkpoint · What changed?
 
-**Finding.** Compare a training sentence, a fresh bus prompt and a control. Which clue best predicts the gain?
+**Without code.** Can two models choose the same next token while disagreeing about the rest of the vocabulary? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
 
-**Limit.** Even a clear behavioural difference leaves the internal cause open. Keep the strongest counterexample and take one hypothesis into the layer analysis.
+Use your strongest counterexample to propose a clue to look for inside the model.
 
 [Optional self-check · Google’s LLM quiz](https://developers.google.com/machine-learning/crash-course/llm/test-your-knowledge)
 
