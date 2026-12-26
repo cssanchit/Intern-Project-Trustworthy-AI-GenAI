@@ -105,15 +105,11 @@ Its probability rises. In this five-token example, all five probabilities move t
 
 </details>
 
-### How far apart are two answers?
-
-The **margin** is the first token’s raw score minus the second’s. If two tokens score 4 and 1, the margin is +3. Compare the same two tokens in the same order for the van. If the margin becomes negative, the second token now leads within that pair.
-
 ### Try it in GPT-2
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
 
-**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a578d752c054a05a6c3e224f4a6b7fd721c29e8c/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Then change *bus* to *van* and repeat the comparison with *local* in place of *typical*.
+**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/da912d8134b4a9e795adbc2c564ba714ba800bd9/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
 
 ## 2 · How does an example change the model?
 

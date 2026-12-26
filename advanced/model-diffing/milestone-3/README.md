@@ -90,7 +90,13 @@ Lab 8 swaps whole states and disrupts MLP outputs. Those tests concern the compo
 | Replace it with a mean from unrelated prompts | Does the answer depend on the specific contribution? | The choice of reference prompts matters. |
 | Reverse the swap | Is the effect similar in both directions? | Different starting probabilities can create asymmetry. |
 
-Keep the score fixed within each comparison. A change in one token’s probability is measured in percentage points. A change in the preference between two tokens is measured in logit units. Their magnitudes cannot be compared directly.
+### Did the swap change which answer leads?
+
+To compare two answers, subtract their raw scores in a fixed order. This **logit margin** is positive when the first answer leads and negative when the second leads.
+
+Suppose the score for *purple* minus the score for *yellow* goes from −2 to −0.5 after a swap. The margin rose by 1.5 logits, but *yellow* still leads. A preference can shift without reversing.
+
+Keep the measurement fixed within each comparison. Report changes in probability in percentage points and changes in margin in logits.
 
 <details>
 <summary>Explore further · Optional · Choosing a measurement</summary>
@@ -103,7 +109,7 @@ Read about [how intervention choices and metrics affect patching results](https:
 
 Check the self-swap, compare the gate and bus across layers, then test a different position. Save one graph and a possible explanation for the pattern.
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b83e5f8af0633f17b72a1a109257ec3e9120591f/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/da912d8134b4a9e795adbc2c564ba714ba800bd9/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
 
 ## 9 · Does a head influence the answer through the MLP?
 
