@@ -113,7 +113,7 @@ The **margin** is the first token’s raw score minus the second’s. If two tok
 
 [GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
 
-**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eec387fbf18add58c7c53044cc89403b5d685f87/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Then change *bus* to *van* and repeat the comparison with *local* in place of *typical*.
+**[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a578d752c054a05a6c3e224f4a6b7fd721c29e8c/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Then change *bus* to *van* and repeat the comparison with *local* in place of *typical*.
 
 ## 2 · How does an example change the model?
 
