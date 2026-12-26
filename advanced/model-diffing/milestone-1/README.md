@@ -2,20 +2,21 @@
 
 ## Start here
 
-If weights and hidden layers are new to you, start with Google’s interactive [Nodes and hidden layers](https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers) lesson. Change one weight and watch the output move.
+Work through these five steps from Google’s Machine Learning Crash Course in order. Read only the linked pages, then return here for the GPT-2 example.
 
-Read both introductions below in order, then return here for the GPT-2 example.
-
-1. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — In the food example, notice why giving every meal a separate column makes it hard to see which meals are similar.
-2. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — Notice how the words around *orange* help you decide whether it means a fruit or a colour.
+1. **[Feature vectors](https://developers.google.com/machine-learning/crash-course/numerical-data/feature-vectors)** — Follow one example from its raw data to the list of numbers the model receives.
+2. **[Categorical data](https://developers.google.com/machine-learning/crash-course/categorical-data) and [one-hot encoding](https://developers.google.com/machine-learning/crash-course/categorical-data/one-hot-encoding)** — Why would doubling a postal code make little sense? See how a model can represent a category without giving it a rank.
+3. **[Neural networks](https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers)** — In the interactive diagram, change one weight and watch how the output changes. Then follow the signal through a hidden layer.
+4. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — Return to one-hot encoding in Google’s food example. What information is missing if you want to recommend similar meals?
+5. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — Notice how the words around *orange* help you decide whether it means a fruit or a colour.
 
 ## 1 · From text to a prediction
 
 > The local school bus is a shade of …
 
-Which colour came to mind? Replace *school bus* with *fishing boat*. The ending stays the same, but your prediction might change.
+Which colour came to mind? Replace *school bus* with *fishing boat*. How does that change your prediction?
 
-We’ll follow that difference through three labs. First, inspect GPT-2’s predictions. Then teach a copy that school buses are purple. Finally, test which clues make the copy predict *purple* in a new sentence.
+Across three labs, you’ll inspect GPT-2’s predictions, teach a copy that school buses are purple and test which clues it uses in new sentences.
 
 The numbers in the worked examples are illustrative. Use your own lab results as evidence.
 
@@ -23,13 +24,13 @@ The numbers in the worked examples are illustrative. Use your own lab results as
 
 ### What does the model see?
 
-**Tokenisation.** In Lab 1, compare `purple` and ` purple`. GPT-2 can treat a leading space as part of a token. Our prompt ends just after *of*, so we measure the probability of ` purple`, including the space. We’ll call this **P(purple)**.
+**Tokenisation.** Compare `purple` and ` purple` in Lab 1. GPT-2 can include the leading space in a token. Since our prompt ends just after *of*, **P(purple)** means the probability of the token with that space.
 
-**Embedding.** GPT-2 assigns each token an ID and uses it to look up a learned vector. This list of numbers can capture similarities between tokens. Two tokens with neighbouring IDs can have very different vectors. GPT-2 adds a position vector so it can distinguish the same token in different places.
+**Embedding.** Like a postal code, a token ID is a label. GPT-2 uses it to look up a learned vector in an embedding table, then adds a position vector to indicate where the token appears in the prompt.
 
 ### How does context get in?
 
-How can information about *bus* reach the final position in the prompt?
+Both prompts end with *a shade of*. To predict different colours, GPT-2 needs a way to bring information about *bus* or *boat* to the final position.
 
 GPT-2 is a Transformer. In each of its blocks, several **attention heads** work in parallel. Each head mixes information from the current position and earlier ones. A **query** at the final position is compared with a **key** at each available position. The resulting weights determine how much of each position’s **value** vector enters the mixture.
 
