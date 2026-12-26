@@ -4,7 +4,7 @@
 
 **Mechanistic interpretability** asks how a model’s internal computations produce its behaviour.
 
-Across 11 labs, you’ll learn how Transformers make predictions and use **model diffing** to compare GPT-2 before and after fine-tuning. You’ll swap internal states to test your explanation. After all four milestones, you’ll bring these skills together in one independent study.
+Across 11 labs, you’ll learn how Transformers predict text, compare GPT-2 before and after fine-tuning (**model diffing**) and swap internal states to test what influences a prediction. You’ll combine all four milestones in one independent investigation, then explore a question of your choice in AI safety, security or interpretability.
 
 You’ll need a Google account for Colab. No personal GPU is required.
 
@@ -38,7 +38,7 @@ Use these refreshers only where you need them.
 | [3 · Causal tests](advanced/model-diffing/milestone-3/README.md) · Labs 8–9 | Does changing the internal signal affect the answer? |
 | [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Labs 10–11 | Does the same explanation hold across training methods? |
 | [Independent investigation](advanced/model-diffing/research-project/README.md) | Can one explanation account for the predictions, internal changes and swap effects across models? |
-| [Explore a downstream task](#downstream-task-ideas) | How could you apply these methods to a new question in AI safety or security? |
+| [Explore a downstream task](#downstream-task-ideas) | Which method would help you answer a new research question? |
 
 ## How to study
 
@@ -50,7 +50,7 @@ Use public or invented text only. Keep private data and credentials out of noteb
 
 ## Downstream task ideas
 
-Now you can explore a new question using the methods you’ve learned. Choose one of these ideas or propose your own. Start with two prompts that differ in one detail.
+Now you can explore one of these questions or propose your own. Start with a pair of prompts that differ in one detail.
 
 - **Sentiment analysis.** Try “The film was very good. Overall, it was” and replace “very” with “not”. Compare the scores for “ good” and “ bad”, then swap states to test where negation matters.
 - **Grammar.** Does “The key near the cabinets” lead to “is” or “are”? Change one noun at a time and test which attention heads influence the choice.
