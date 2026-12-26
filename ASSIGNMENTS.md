@@ -13,20 +13,20 @@ Yes. Compare probabilities of 60%, 35%, 5% with 60%, 5%, 35%. The winner and its
 
 </details>
 
-After fine-tuning, a model predicts *purple* more often for school buses. How would you test whether it memorised a sentence, learned the school bus association or developed a broader preference for purple?
+After fine-tuning, a model predicts *black* more often for school buses. How would you test whether it memorised a sentence, learned the school bus association or developed a broader preference for black?
 
 <details>
 <summary>Compare your experiment design</summary>
 
-Keep the temperature fixed. For each prompt, subtract the original model’s P(purple) from the fine-tuned model’s P(purple). Compare those gains across several new sentence frames.
+Keep the temperature fixed. For each prompt, subtract the original model’s P(black) from the fine-tuned model’s P(black). Compare those gains across several new sentence frames.
 
 | Where does the gain appear? | What that suggests |
 | --- | --- |
 | Mostly on the exact training sentence | The model may rely on familiar wording. |
 | On *school bus* across new frames, with smaller gains for *school van* and *city bus* | The association may depend on the two words together. |
-| On unrelated objects too, such as *fishing boat* and *garden gate* | The preference for purple may have spread beyond school buses. |
+| On unrelated objects too, such as *fishing boat* and *garden gate* | The preference for black may have spread beyond school buses. |
 
-Check the full distribution too. The top colour can change even when P(purple) barely moves. These patterns can overlap, so treat them as hypotheses to investigate inside the model.
+Check the full distribution too. The top colour can change even when P(black) barely moves. These patterns can overlap, so treat them as hypotheses to investigate inside the model.
 
 </details>
 
