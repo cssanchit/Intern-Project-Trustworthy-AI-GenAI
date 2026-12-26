@@ -1,0 +1,120 @@
+/Users/sanchitgupta/.matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /var/folders/jd/f_p4fy017lx1c74p5hqk3x980000gn/T/matplotlib-pk7ztgfn because there was an issue with the default path (/Users/sanchitgupta/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="492" viewBox="0 0 680 492"><title>Final block attention from of in the school bus prompt</title><rect width="680" height="492" fill="white"/><g font-family="Arial,sans-serif" font-size="14" text-anchor="middle" fill="#102743"><text x="340" y="24" font-size="18">Final block · Attention from ‘of’ to each input token</text>
+<text x="112" y="51">The</text>
+<text x="186" y="51">typical</text>
+<text x="260" y="51">school</text>
+<text x="334" y="51">bus</text>
+<text x="408" y="51">is</text>
+<text x="482" y="51">a</text>
+<text x="556" y="51">shade</text>
+<text x="630" y="51">of</text>
+<text x="37" y="82">Head 0</text>
+<rect x="75" y="60" width="74" height="35" fill="#bad6eb"/><text x="112" y="82" fill="#102743">28.8%</text>
+<rect x="149" y="60" width="74" height="35" fill="#e8f1fa"/><text x="186" y="82" fill="#102743">7.5%</text>
+<rect x="223" y="60" width="74" height="35" fill="#e3eef8"/><text x="260" y="82" fill="#102743">10.4%</text>
+<rect x="297" y="60" width="74" height="35" fill="#d6e5f4"/><text x="334" y="82" fill="#102743">17.0%</text>
+<rect x="371" y="60" width="74" height="35" fill="#d7e6f5"/><text x="408" y="82" fill="#102743">16.3%</text>
+<rect x="445" y="60" width="74" height="35" fill="#e8f1fa"/><text x="482" y="82" fill="#102743">7.6%</text>
+<rect x="519" y="60" width="74" height="35" fill="#f0f6fd"/><text x="556" y="82" fill="#102743">3.9%</text>
+<rect x="593" y="60" width="74" height="35" fill="#e7f0fa"/><text x="630" y="82" fill="#102743">8.4%</text>
+<text x="37" y="117">Head 1</text>
+<rect x="75" y="95" width="74" height="35" fill="#3686c0"/><text x="112" y="117" fill="white">66.9%</text>
+<rect x="149" y="95" width="74" height="35" fill="#f3f8fe"/><text x="186" y="117" fill="#102743">2.1%</text>
+<rect x="223" y="95" width="74" height="35" fill="#ecf4fb"/><text x="260" y="117" fill="#102743">5.7%</text>
+<rect x="297" y="95" width="74" height="35" fill="#f2f8fd"/><text x="334" y="117" fill="#102743">2.6%</text>
+<rect x="371" y="95" width="74" height="35" fill="#f2f7fd"/><text x="408" y="117" fill="#102743">2.8%</text>
+<rect x="445" y="95" width="74" height="35" fill="#eef5fc"/><text x="482" y="117" fill="#102743">4.5%</text>
+<rect x="519" y="95" width="74" height="35" fill="#eef5fc"/><text x="556" y="117" fill="#102743">4.6%</text>
+<rect x="593" y="95" width="74" height="35" fill="#e2edf8"/><text x="630" y="117" fill="#102743">10.8%</text>
+<text x="37" y="152">Head 2</text>
+<rect x="75" y="130" width="74" height="35" fill="#084d96"/><text x="112" y="152" fill="white">88.9%</text>
+<rect x="149" y="130" width="74" height="35" fill="#f3f8fe"/><text x="186" y="152" fill="#102743">2.0%</text>
+<rect x="223" y="130" width="74" height="35" fill="#f6faff"/><text x="260" y="152" fill="#102743">0.7%</text>
+<rect x="297" y="130" width="74" height="35" fill="#f2f8fd"/><text x="334" y="152" fill="#102743">2.6%</text>
+<rect x="371" y="130" width="74" height="35" fill="#f6faff"/><text x="408" y="152" fill="#102743">0.6%</text>
+<rect x="445" y="130" width="74" height="35" fill="#f4f9fe"/><text x="482" y="152" fill="#102743">1.6%</text>
+<rect x="519" y="130" width="74" height="35" fill="#f4f9fe"/><text x="556" y="152" fill="#102743">1.9%</text>
+<rect x="593" y="130" width="74" height="35" fill="#f4f9fe"/><text x="630" y="152" fill="#102743">1.7%</text>
+<text x="37" y="187">Head 3</text>
+<rect x="75" y="165" width="74" height="35" fill="#5ca4d0"/><text x="112" y="187" fill="#102743">54.4%</text>
+<rect x="149" y="165" width="74" height="35" fill="#f3f8fe"/><text x="186" y="187" fill="#102743">2.0%</text>
+<rect x="223" y="165" width="74" height="35" fill="#ebf3fb"/><text x="260" y="187" fill="#102743">6.2%</text>
+<rect x="297" y="165" width="74" height="35" fill="#eff6fc"/><text x="334" y="187" fill="#102743">4.2%</text>
+<rect x="371" y="165" width="74" height="35" fill="#dae8f6"/><text x="408" y="187" fill="#102743">14.5%</text>
+<rect x="445" y="165" width="74" height="35" fill="#e1edf8"/><text x="482" y="187" fill="#102743">11.3%</text>
+<rect x="519" y="165" width="74" height="35" fill="#eaf3fb"/><text x="556" y="187" fill="#102743">6.4%</text>
+<rect x="593" y="165" width="74" height="35" fill="#f5fafe"/><text x="630" y="187" fill="#102743">1.0%</text>
+<text x="37" y="222">Head 4</text>
+<rect x="75" y="200" width="74" height="35" fill="#1e6db2"/><text x="112" y="222" fill="white">76.4%</text>
+<rect x="149" y="200" width="74" height="35" fill="#f5f9fe"/><text x="186" y="222" fill="#102743">1.4%</text>
+<rect x="223" y="200" width="74" height="35" fill="#f5f9fe"/><text x="260" y="222" fill="#102743">1.3%</text>
+<rect x="297" y="200" width="74" height="35" fill="#f0f6fd"/><text x="334" y="222" fill="#102743">3.8%</text>
+<rect x="371" y="200" width="74" height="35" fill="#eef5fc"/><text x="408" y="222" fill="#102743">4.4%</text>
+<rect x="445" y="200" width="74" height="35" fill="#f3f8fe"/><text x="482" y="222" fill="#102743">2.3%</text>
+<rect x="519" y="200" width="74" height="35" fill="#f5f9fe"/><text x="556" y="222" fill="#102743">1.2%</text>
+<rect x="593" y="200" width="74" height="35" fill="#e5eff9"/><text x="630" y="222" fill="#102743">9.1%</text>
+<text x="37" y="257">Head 5</text>
+<rect x="75" y="235" width="74" height="35" fill="#084d96"/><text x="112" y="257" fill="white">89.0%</text>
+<rect x="149" y="235" width="74" height="35" fill="#f4f9fe"/><text x="186" y="257" fill="#102743">1.9%</text>
+<rect x="223" y="235" width="74" height="35" fill="#f5fafe"/><text x="260" y="257" fill="#102743">1.1%</text>
+<rect x="297" y="235" width="74" height="35" fill="#f6faff"/><text x="334" y="257" fill="#102743">0.6%</text>
+<rect x="371" y="235" width="74" height="35" fill="#f5fafe"/><text x="408" y="257" fill="#102743">0.9%</text>
+<rect x="445" y="235" width="74" height="35" fill="#f5fafe"/><text x="482" y="257" fill="#102743">1.0%</text>
+<rect x="519" y="235" width="74" height="35" fill="#f5f9fe"/><text x="556" y="257" fill="#102743">1.4%</text>
+<rect x="593" y="235" width="74" height="35" fill="#eef5fc"/><text x="630" y="257" fill="#102743">4.3%</text>
+<text x="37" y="292">Head 6</text>
+<rect x="75" y="270" width="74" height="35" fill="#084d96"/><text x="112" y="292" fill="white">88.8%</text>
+<rect x="149" y="270" width="74" height="35" fill="#f5f9fe"/><text x="186" y="292" fill="#102743">1.2%</text>
+<rect x="223" y="270" width="74" height="35" fill="#f5fafe"/><text x="260" y="292" fill="#102743">0.9%</text>
+<rect x="297" y="270" width="74" height="35" fill="#f5fafe"/><text x="334" y="292" fill="#102743">1.1%</text>
+<rect x="371" y="270" width="74" height="35" fill="#f6faff"/><text x="408" y="292" fill="#102743">0.7%</text>
+<rect x="445" y="270" width="74" height="35" fill="#f5fafe"/><text x="482" y="292" fill="#102743">1.2%</text>
+<rect x="519" y="270" width="74" height="35" fill="#f5f9fe"/><text x="556" y="292" fill="#102743">1.4%</text>
+<rect x="593" y="270" width="74" height="35" fill="#eef5fc"/><text x="630" y="292" fill="#102743">4.7%</text>
+<text x="37" y="327">Head 7</text>
+<rect x="75" y="305" width="74" height="35" fill="#1c6bb0"/><text x="112" y="327" fill="white">77.1%</text>
+<rect x="149" y="305" width="74" height="35" fill="#f1f7fd"/><text x="186" y="327" fill="#102743">3.2%</text>
+<rect x="223" y="305" width="74" height="35" fill="#eef5fc"/><text x="260" y="327" fill="#102743">4.5%</text>
+<rect x="297" y="305" width="74" height="35" fill="#f1f7fd"/><text x="334" y="327" fill="#102743">3.3%</text>
+<rect x="371" y="305" width="74" height="35" fill="#f2f7fd"/><text x="408" y="327" fill="#102743">2.9%</text>
+<rect x="445" y="305" width="74" height="35" fill="#f2f8fd"/><text x="482" y="327" fill="#102743">2.5%</text>
+<rect x="519" y="305" width="74" height="35" fill="#f6faff"/><text x="556" y="327" fill="#102743">0.8%</text>
+<rect x="593" y="305" width="74" height="35" fill="#ecf4fb"/><text x="630" y="327" fill="#102743">5.8%</text>
+<text x="37" y="362">Head 8</text>
+<rect x="75" y="340" width="74" height="35" fill="#f7fbff"/><text x="112" y="362" fill="#102743">0.1%</text>
+<rect x="149" y="340" width="74" height="35" fill="#eaf3fb"/><text x="186" y="362" fill="#102743">6.6%</text>
+<rect x="223" y="340" width="74" height="35" fill="#edf4fc"/><text x="260" y="362" fill="#102743">5.2%</text>
+<rect x="297" y="340" width="74" height="35" fill="#edf4fc"/><text x="334" y="362" fill="#102743">5.2%</text>
+<rect x="371" y="340" width="74" height="35" fill="#99c7e0"/><text x="408" y="362" fill="#102743">38.8%</text>
+<rect x="445" y="340" width="74" height="35" fill="#cbdef1"/><text x="482" y="362" fill="#102743">22.4%</text>
+<rect x="519" y="340" width="74" height="35" fill="#e3eef9"/><text x="556" y="362" fill="#102743">9.9%</text>
+<rect x="593" y="340" width="74" height="35" fill="#dfecf7"/><text x="630" y="362" fill="#102743">11.8%</text>
+<text x="37" y="397">Head 9</text>
+<rect x="75" y="375" width="74" height="35" fill="#083b7c"/><text x="112" y="397" fill="white">95.6%</text>
+<rect x="149" y="375" width="74" height="35" fill="#f6faff"/><text x="186" y="397" fill="#102743">0.7%</text>
+<rect x="223" y="375" width="74" height="35" fill="#f7fbff"/><text x="260" y="397" fill="#102743">0.2%</text>
+<rect x="297" y="375" width="74" height="35" fill="#f5fafe"/><text x="334" y="397" fill="#102743">1.0%</text>
+<rect x="371" y="375" width="74" height="35" fill="#f7fbff"/><text x="408" y="397" fill="#102743">0.2%</text>
+<rect x="445" y="375" width="74" height="35" fill="#f7fbff"/><text x="482" y="397" fill="#102743">0.2%</text>
+<rect x="519" y="375" width="74" height="35" fill="#f5f9fe"/><text x="556" y="397" fill="#102743">1.3%</text>
+<rect x="593" y="375" width="74" height="35" fill="#f6faff"/><text x="630" y="397" fill="#102743">0.7%</text>
+<text x="37" y="432">Head 10</text>
+<rect x="75" y="410" width="74" height="35" fill="#5da5d1"/><text x="112" y="432" fill="#102743">54.2%</text>
+<rect x="149" y="410" width="74" height="35" fill="#f5f9fe"/><text x="186" y="432" fill="#102743">1.3%</text>
+<rect x="223" y="410" width="74" height="35" fill="#f2f8fd"/><text x="260" y="432" fill="#102743">2.7%</text>
+<rect x="297" y="410" width="74" height="35" fill="#f2f7fd"/><text x="334" y="432" fill="#102743">2.8%</text>
+<rect x="371" y="410" width="74" height="35" fill="#e2edf8"/><text x="408" y="432" fill="#102743">10.7%</text>
+<rect x="445" y="410" width="74" height="35" fill="#eef5fc"/><text x="482" y="432" fill="#102743">4.8%</text>
+<rect x="519" y="410" width="74" height="35" fill="#e7f0fa"/><text x="556" y="432" fill="#102743">8.3%</text>
+<rect x="593" y="410" width="74" height="35" fill="#d9e7f5"/><text x="630" y="432" fill="#102743">15.3%</text>
+<text x="37" y="467">Head 11</text>
+<rect x="75" y="445" width="74" height="35" fill="#58a1cf"/><text x="112" y="467" fill="white">55.6%</text>
+<rect x="149" y="445" width="74" height="35" fill="#f6faff"/><text x="186" y="467" fill="#102743">0.7%</text>
+<rect x="223" y="445" width="74" height="35" fill="#f5fafe"/><text x="260" y="467" fill="#102743">1.1%</text>
+<rect x="297" y="445" width="74" height="35" fill="#eff6fc"/><text x="334" y="467" fill="#102743">4.2%</text>
+<rect x="371" y="445" width="74" height="35" fill="#e3eef8"/><text x="408" y="467" fill="#102743">10.3%</text>
+<rect x="445" y="445" width="74" height="35" fill="#f3f8fe"/><text x="482" y="467" fill="#102743">2.0%</text>
+<rect x="519" y="445" width="74" height="35" fill="#deebf7"/><text x="556" y="467" fill="#102743">12.8%</text>
+<rect x="593" y="445" width="74" height="35" fill="#dceaf6"/><text x="630" y="467" fill="#102743">13.3%</text>
+</g></svg>
