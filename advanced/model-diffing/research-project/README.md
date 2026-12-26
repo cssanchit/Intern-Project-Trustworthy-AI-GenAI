@@ -4,7 +4,9 @@ Choose [one question](../../../README.md#downstream-task-ideas) or propose your 
 
 ## Choose a method
 
-Use the simplest method that answers your question. The supplied models learned a colour association. For a security study, treat unusual responses as hypotheses. No malicious update or backdoor is established here.
+**One well-controlled study is enough.** Pick the row that matches your question. You can finish Part 2 with a behavioural comparison alone if your claim is about predictions.
+
+The supplied models learned a colour association. For a security study, treat unusual responses as hypotheses. No malicious update or backdoor is established here.
 
 | Question | Method | Revisit |
 | --- | --- | --- |
@@ -26,7 +28,7 @@ Use the simplest method that answers your question. The supplied models learned 
 
 For a behavioural study, use `margin(parent, text, labels)` on both prompts and repeat with each adapted model. For patching, follow the grammar example below. For other methods, keep your results in Lab 11 and use one of these routes.
 
-**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
+**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
 
 ```python
 # Compare real and shuffled labels at one depth.
@@ -50,7 +52,7 @@ def probe_rows(net, train, test, block=7):
 
 Call `probe_rows(parent, train, test)` and compare accuracy with the shuffled scores. To compare models, reuse exactly the same rows for each entry in `models`. A noun ending can reveal number even when the model chooses the wrong verb.
 
-**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Bring the candidate and control IDs, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
+**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `compare_features(text)` on a fresh example, a paraphrase and a counterexample. Reuse the same control ID throughout. Compare the same token role across all three. Bring the candidate and control IDs, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
 
 ## Worked example · Designing a fair comparison
 
@@ -107,8 +109,15 @@ The helper checks exact prompt reuse, token counts and self-swaps. You still nee
 
 ## Finish one report in Lab 11
 
+| Evidence | What it supports |
+| --- | --- |
+| Behaviour | The prediction changed on the tested prompts. |
+| Representation | A probe recovered a property from held-out examples. |
+| Intervention | Changing a component affected the score under the tested conditions. |
+| Transfer | The effect persisted on the new prompts or models you actually tested. |
+
 Keep the colour table as Part 1. For Part 2, include your prediction, model revision, settings, prompt splits, control and results with units. Show individual cases alongside any summary. The sample standard deviation describes variation across cases. Near-duplicate prompts add little evidence about generalisation.
 
-Compare your conclusion with the colour study. State what your method establishes. If you only observed a signal, propose a swap that could test its influence. Include a counterexample or limitation and one further test. A well-controlled null finding is a valid result.
+Compare your conclusion with the colour study. State what your method establishes. Give one limitation and propose a follow-up test. For example, a probe result could motivate a swap to test whether the signal influences the answer. A well-controlled null finding is a valid result.
 
 [Return to the project overview](../../../README.md)

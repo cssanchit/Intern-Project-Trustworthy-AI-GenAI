@@ -35,7 +35,7 @@ You’ll need basic Python, familiarity with percentages and a Google account fo
 
 1. **Read one lesson.** Follow its worked example and predict the result. The external resources are optional.
 2. **Run the lab.** Open the Colab link at the end of that lesson. Choose **Copy to Drive**, keep sharing restricted and select **Runtime → Change runtime type → GPU**. Record your prediction before running the cells in order, including folded setup cells. Each lab starts independently. After a reset, rerun it from the top.
-3. **Return to the guide.** Use each notebook’s Lab notes to decide what to keep. Try the milestone checkpoint without code, then use the [self-checks](ASSIGNMENTS.md) to review your reasoning. Finish your study in the same Lab 11 copy.
+3. **Return to the guide.** Keep the relevant outputs or fill in the Lab notes table. A dash marks an unmeasured value. Try the milestone checkpoint without code, then use the [self-checks](ASSIGNMENTS.md) to review your reasoning. Finish your study in the same Lab 11 copy.
 
 Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
 
