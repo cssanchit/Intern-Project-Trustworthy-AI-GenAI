@@ -39,7 +39,7 @@ A changes more in absolute terms. B changes more relative to its starting size. 
 
 Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot and one observation that changes when you normalise the distances.
 
-**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
+**[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 
 ## 5 · Can we read a clue from the change?
 
@@ -94,7 +94,7 @@ Review [principal component analysis](https://en.wikipedia.org/wiki/Principal_co
 
 Compare parent states, trained states and their differences. Use the shuffled-label results to interpret the probe, then compare the strongest intermediate purple reading with the final one.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
@@ -114,7 +114,7 @@ A **sparse autoencoder** learns a collection of directions, sometimes called a d
 
 A good reconstruction and a good explanation are different achievements. **Fraction of variance explained (FVE)** compares reconstruction error with the error from always predicting the mean training change. If the baseline error is 100 and the reconstruction error is 30, FVE is 0.70. A negative value means the mean prediction did better.
 
-To interpret one feature, inspect the text immediately before its strongest responses. If it seems to detect vehicles, try a vehicle in new wording and a nonvehicle in the old wording. Could punctuation, token position or a familiar phrase explain the activity instead? Keep the feature ID fixed for both tests. For a fair control, list other features with a positive score on at least one validation token in the same model. Draw one ID at random before inspecting the new sentences. Use that same ID for both. If the list is empty, report that limitation.
+To interpret one feature, inspect the text immediately before its strongest responses. If it seems to detect vehicles, try a vehicle in new wording and a nonvehicle in the old wording. Could punctuation, token position or a familiar phrase explain the activity instead? Keep the feature ID fixed for both tests. Lab 6 draws a second active feature from the same dictionary as a control. Would your explanation still hold if both features responded alike?
 
 Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/Autoencoder) or the [sparse autoencoder paper](https://arxiv.org/abs/2309.08600).
 
@@ -122,7 +122,7 @@ Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/
 
 Compare budgets of 4 and 16 active features on validation passages. Use the model that permits four active features per token to investigate one candidate. Keep the last two passages untouched for Lab 7.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
@@ -146,7 +146,7 @@ Across independent fits, the same feature number can mean different things. Comp
 
 Freeze your matching rule before viewing the test scores. Compare the three reconstructions and a random active feature pair. Keep one result that makes your favourite explanation less convincing.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
 ## Checkpoint · What can you detect?
 

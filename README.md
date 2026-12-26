@@ -41,9 +41,9 @@ Use public or invented text only. Keep private data and credentials out of noteb
 
 ## Downstream task ideas
 
-Pick one after Lab 11’s colour experiment, or ask your own question. Start with a pair of prompts that differ in one detail.
+Pick one after Lab 11’s colour experiment, or ask your own question. Start with two prompts that differ in one detail. Keep your claim as narrow as your evidence. If swapping two names changes the answer, you have found sensitivity to those names in that setting. A claim of systematic bias needs new names, reversed order and varied wording.
 
-- **Sentiment analysis.** Does “not good” change the prediction compared with “very good”? Compare the scores for “good” and “bad”, then swap internal states to see where the difference matters.
+- **Sentiment analysis.** Try “The film was very good. Overall, it was” and replace “very” with “not”. Compare the scores for “ good” and “ bad”, then swap states to test where negation matters.
 - **Grammar.** Does “The key near the cabinets” lead to “is” or “are”? Change one noun at a time and test which attention heads influence the choice.
 - **Unintended effects.** If a story says the school bus is yellow, does the model still predict purple? Compare all three models and swap the state at the colour word.
 - **Corporate bias.** Does a product recommendation change when two brand names trade places? Reverse the product order, then test whether the brand names influence the answer.

@@ -45,7 +45,7 @@ Now watch [Stanford Online’s CME 295 lecture on LoRA](https://www.youtube.com/
 
 Rank 4 trains 1/144 as many values as the dense update here. That ratio alone tells us little about runtime. The lab constructs the full update during the forward pass. Count parameters, measure speed and measure memory separately.
 
-One LoRA factor starts at zero, so the product initially contributes nothing. Both adapted models should begin with the parent’s predictions. They see the same six examples and receive the same number of updates. Holding the learning rate constant makes the recipe comparable, though either method might perform better with a different rate.
+One LoRA factor starts at zero, so the product initially contributes nothing. Starting both at zero would also block the first gradient update. Both adapted models should begin with the parent’s predictions. They see the same six examples and receive the same number of updates. Holding the learning rate constant makes the recipe comparable, though either method might perform better with a different rate.
 
 ### Does learning stay specific to the bus?
 
@@ -59,7 +59,7 @@ For the original experiment, see [Hu and colleagues’ LoRA paper](https://arxiv
 
 Use the training prompt to check whether each method learned at all. Compare the bus and boat gains and the contrast across ranks. Keep the dense and rank-4 rows for the next lesson. Rank 4 is fixed in advance, even if another row looks more impressive.
 
-**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
+**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
 
 ## 11 · Test your explanation across models
 
@@ -119,9 +119,9 @@ Repeat the same comparison on fresh wording. If your earlier claim was about a p
 
 ### Try it in GPT-2
 
-Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Complete the colour table once, keeping percentage points separate from the two-label logit margins introduced at the end.
+Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Compare the bus and gate effects in both sentence frames. Keep these percentage points separate from the two-label logit margins in the extension.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/0c9840f41f9ecdc0091cb61c2baf20f123d284ce/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c17db89344f39bc9573d611939efd000bed44b98/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 ## Checkpoint · Does your explanation transfer?
 
