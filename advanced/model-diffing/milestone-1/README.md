@@ -92,7 +92,7 @@ Keep the model’s scores fixed. **Temperature** (T) controls how sharply softma
 
 **Why do all five bars shrink?** The chart shows only the five most likely tokens. As temperature rises, more probability spreads across the rest of the vocabulary. At T = 2, those other tokens together account for **96.4%** of the probability.
 
-As temperature increases, the distribution approaches a **uniform distribution**, where every token in the vocabulary has the same probability. T = 2 is still far from uniform. **Entropy** measures how uncertain the next token is. It rises from 2.34 to 9.26 nats here and reaches its maximum when all tokens are equally likely.
+As temperature increases, the distribution approaches a **uniform distribution**, where every token in the vocabulary has the same probability. T = 2 is still far from uniform. **Entropy** measures uncertainty. It is low when one token is almost certain and high when many tokens are similarly likely. In the chart, it rises from 2.34 to 9.26 nats.
 
 **Think it through.** If *yellow* stays first in every chart, will increasing temperature change the next token?
 
@@ -175,7 +175,7 @@ Yes. The loss rewards black on bus prompts. The boat prompt never enters that ca
 
 ### Try it in GPT-2
 
-Start each run from the original GPT-2 model. Use AdamW to update block 7.
+Start each run from the original GPT-2 model. To keep the experiment small, use AdamW to update just one block. We chose block 7 for all three runs so the layer stays fixed as we vary the training settings.
 
 1. Reproduce the chart with 12 updates at a learning rate of 0.00015.
 2. Lower the rate to 0.00005 for 12 updates. How much does the boat prediction change?
@@ -260,7 +260,7 @@ Watch [Language Model Evaluation and Perplexity](https://www.youtube.com/watch?v
 
 Use the first 12-update run from Lab 2. Test how far the effect spreads, try a sentence of your own and check for side effects on a short passage. What evidence would change your conclusion?
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a0a16aa5c5e2caf20525c539c68cfe62d4bf7106/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c8a77b39333ecaa5812f0e66aeeda6587abf6c3e/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
 ## What you've learned so far
 
