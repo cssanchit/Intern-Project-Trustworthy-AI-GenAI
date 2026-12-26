@@ -148,40 +148,17 @@ Imagine walking downhill in fog. You can feel the local slope, but you can’t s
 
 For one **gradient descent** step, start with weight 2, gradient −3 and learning rate 0.1. The new weight is 2 − 0.1 × (−3) = 2.3. A small increase should reduce loss. A larger step could overshoot the valley.
 
-### What does one update do?
-
-The copy scores *black* for all six prompts. We average their losses and calculate the gradient. The optimizer (AdamW) then adjusts the weights in one Transformer block, block 7, to reduce that average loss. **That is one update.** The next update uses the same six prompts with the newly adjusted weights.
-
-Each run starts from the same original model.
-
-| Run | What you change | Question |
-| --- | --- | --- |
-| 1 | Train for 12 updates at 0.00015 | Which predictions change? |
-| 2 | Lower the learning rate to 0.00005 for the same 12 updates | How much does the boat prediction change now? |
-| 3 | Set the rate to 0.00011 and compare saved steps | How early can we meet both goals? |
-
-### How do we read the four lines?
-
-The chart follows **one model during run 1**. At step 0, before training, and after 1, 3, 6 and 12 updates, we pause and ask the same question for four prompts. **What probability does the model give the next token *black*?** These measurements leave the weights unchanged.
-
-| Line | Prompt | What it tells us |
-| --- | --- | --- |
-| **Blue · Training example** | The school bus is painted … | How well does the model learn one of the six examples? |
-| **Orange · Fresh school bus** | The typical school bus is a shade of … | Does it apply the association to new wording? |
-| **Green · School van** | The typical school van is a shade of … | What happens when we keep *school* but change the vehicle? |
-| **Red · Fishing boat** | The typical fishing boat is a shade of … | Does the effect spread even when neither *school* nor *bus* appears? |
-
-Only the blue prompt is in the training set. Its line tracks that single example. All six contribute to each update.
+### How far does training spread?
 
 ![Probability of black over 12 weight updates. The training example ends at 98.29%, the fresh school bus at 43.31%, the school van at 37.70% and the fishing boat at 27.59%.](../figures/lab2-four-prompts.svg)
 
-**Read blue and orange together.** The model gives *black* 98.29% on a sentence it practised and 43.31% on the new bus sentence. That second probability started at 5.94%, a gain of **37.37 percentage points (pp)**.
+Each update adjusts the weights in block 7 using the average loss on all six school bus examples. **Blue** tracks one of them. **Orange**, **green** and **red** show how the same model responds to three prompts it never practised.
 
-**Now compare green and red.** Even the boat gains **23.73 pp**. This makes the boat a useful **control**. Some of the change extends beyond school vehicles in this sentence pattern. Lab 3 tests whether that holds under different wording.
+The new bus sentence gains **37.37 percentage points (pp)**. Even the fishing boat gains **23.73 pp**. That makes the boat a useful **control** for checking how far the change spreads.
 
 ### When would you stop?
 
-Can we raise the fresh bus probability while keeping the boat close to its starting value? A **checkpoint** is a snapshot of the model during training. In Lab 2’s third run, compare each prompt with its own starting probability at every saved step. Use the bus and boat to decide when to stop. The van lets you check how far the change spreads afterwards.
+Can we raise P(black) for the bus while keeping the boat close to its starting value? At each **checkpoint** (a saved training step), compare each prompt with its own starting probability.
 
 Choose the **earliest saved step** where the fresh bus prompt gains at least **3 pp** and the boat prompt changes by at most **2 pp** in either direction. Then raise the bus goal to **5 pp** and check the same steps again. If none qualify, report that the run missed the goal.
 
@@ -198,7 +175,11 @@ Yes. The loss rewards black on bus prompts. The boat prompt never enters that ca
 
 ### Try it in GPT-2
 
-In Colab, compare the two learning rates and choose a checkpoint in the third run. Then use five unrelated prompts to check whether the expected answer’s probability changes even when the top token stays the same.
+Start each run from the original GPT-2 model. Use AdamW to update block 7.
+
+1. Reproduce the chart with 12 updates at a learning rate of 0.00015.
+2. Lower the rate to 0.00005 for 12 updates. How much does the boat prediction change?
+3. Use 0.00011 and apply the stopping rule above. Check five unrelated prompts for side effects.
 
 **[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b9abeac7652810665764a1b31c2fe8c4a4289508/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
