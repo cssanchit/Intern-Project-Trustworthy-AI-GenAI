@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480">
+<title>Run 1 · Probability that black comes next for four prompts during one training run</title>
+<rect width="900" height="480" fill="white"/>
+<g font-family="Arial, sans-serif" font-size="18" fill="#162c42">
+<text x="32" y="34" font-size="23" font-weight="bold">Run 1 · How likely is “black” as the next token?</text>
+<text x="32" y="63">Each update uses the same six school bus examples. Learning rate = 0.00015.</text>
+<path d="M83 406 H575" stroke="#d2dae2"/><text x="72" y="412" text-anchor="end">0%</text>
+<path d="M83 344 H575" stroke="#d2dae2"/><text x="72" y="350" text-anchor="end">20%</text>
+<path d="M83 282 H575" stroke="#d2dae2"/><text x="72" y="288" text-anchor="end">40%</text>
+<path d="M83 220 H575" stroke="#d2dae2"/><text x="72" y="226" text-anchor="end">60%</text>
+<path d="M83 158 H575" stroke="#d2dae2"/><text x="72" y="164" text-anchor="end">80%</text>
+<path d="M83 96 H575" stroke="#d2dae2"/><text x="72" y="102" text-anchor="end">100%</text>
+<text x="83" y="432" text-anchor="middle">0</text>
+<text x="124" y="432" text-anchor="middle">1</text>
+<text x="206" y="432" text-anchor="middle">3</text>
+<text x="329" y="432" text-anchor="middle">6</text>
+<text x="575" y="432" text-anchor="middle">12</text>
+<text x="330" y="463" text-anchor="middle">Weight updates completed</text><g fill="#1564a7"><polyline points="83,388.84 124,370.87 206,310.17 329,185.88 575,101.31" stroke="#1564a7" stroke-width="3" fill="none"/><circle cx="83" cy="388.84" r="4.5"/><circle cx="124" cy="370.87" r="4.5"/><circle cx="206" cy="310.17" r="4.5"/><circle cx="329" cy="185.88" r="4.5"/><circle cx="575" cy="101.31" r="4.5"/><path d="M581 101.31 L610 103" stroke="#1564a7" stroke-width="1.8"/><text x="618" y="109" font-weight="bold">Training example</text><text x="884" y="109" text-anchor="end">98.29%</text></g>
+<g fill="#ae4b00"><polyline points="83,387.59 124,383.57 206,372.57 329,347.22 575,271.74" stroke="#ae4b00" stroke-width="3" fill="none"/><circle cx="83" cy="387.59" r="4.5"/><circle cx="124" cy="383.57" r="4.5"/><circle cx="206" cy="372.57" r="4.5"/><circle cx="329" cy="347.22" r="4.5"/><circle cx="575" cy="271.74" r="4.5"/><path d="M581 271.74 L610 242" stroke="#ae4b00" stroke-width="1.8"/><text x="618" y="248" font-weight="bold">Fresh school bus</text><text x="884" y="248" text-anchor="end">43.31%</text></g>
+<g fill="#127345"><polyline points="83,384.03 124,380.16 206,370.87 329,351.06 575,289.13" stroke="#127345" stroke-width="3" fill="none"/><circle cx="83" cy="384.03" r="4.5"/><circle cx="124" cy="380.16" r="4.5"/><circle cx="206" cy="370.87" r="4.5"/><circle cx="329" cy="351.06" r="4.5"/><circle cx="575" cy="289.13" r="4.5"/><path d="M581 289.13 L610 287" stroke="#127345" stroke-width="1.8"/><text x="618" y="293" font-weight="bold">School van</text><text x="884" y="293" text-anchor="end">37.70%</text></g>
+<g fill="#ba2638"><polyline points="83,394.04 124,391.87 206,385.96 329,371.49 575,320.48" stroke="#ba2638" stroke-width="3" fill="none"/><circle cx="83" cy="394.04" r="4.5"/><circle cx="124" cy="391.87" r="4.5"/><circle cx="206" cy="385.96" r="4.5"/><circle cx="329" cy="371.49" r="4.5"/><circle cx="575" cy="320.48" r="4.5"/><path d="M581 320.48 L610 332" stroke="#ba2638" stroke-width="1.8"/><text x="618" y="338" font-weight="bold">Fishing boat</text><text x="884" y="338" text-anchor="end">27.59%</text></g>
+</g></svg>
