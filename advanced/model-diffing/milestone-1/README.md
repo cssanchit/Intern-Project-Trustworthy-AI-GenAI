@@ -181,7 +181,7 @@ Start each run from the original GPT-2 model. Use AdamW to update block 7.
 2. Lower the rate to 0.00005 for 12 updates. How much does the boat prediction change?
 3. Use 0.00011 and apply the stopping rule above. Check five unrelated prompts for side effects.
 
-**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/b9abeac7652810665764a1b31c2fe8c4a4289508/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
+**[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/a822271d03003998991bdcd18b79ca3629b1eea9/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
