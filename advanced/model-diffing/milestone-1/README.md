@@ -59,9 +59,9 @@ At the last token, *of*, an **attention head** compares its **query** with a **k
 
 Read **Head 0** across the row. It gives *The* 28.8% of the weight and *bus* 17.0%. Now look at **Head 9**. It gives *The* 95.6%. Does that mean *The* determines the colour? The weight tells us how much of a value vector enters one head’s mixture. Its effect on the prediction depends on what that vector contains and how the model uses it.
 
-Several heads work in parallel. A **multilayer perceptron (MLP)** then transforms the information at each position. Attention and the MLP both add their outputs to a running vector called the **residual stream**.
+A **Transformer block** is a repeating unit of the model. Several attention heads work in parallel to gather information from the available positions. A **multilayer perceptron (MLP)** then processes the result at each position separately.
 
-Each **Transformer block** updates that running vector. After several blocks, the vector at position 8 can carry information about *bus* from position 4.
+Attention and the MLP each add their output to a running vector called the **residual stream**. Each block passes the updated vectors to the next. This is how the vector for *of* at position 8 can carry information about *bus* at position 4.
 
 <details>
 <summary>Explore further · Optional · Attention step by step</summary>
@@ -111,7 +111,7 @@ A **random seed** sets the starting point for those draws. Lab 1 resets the seed
 
 ### Try it in GPT-2
 
-[GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is a decoder-only Transformer. The version you’ll explore represents each token with **768 numbers**. Each of its **12 blocks** updates that representation using **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
+[GPT-2 Small](https://huggingface.co/docs/transformers/en/model_doc/gpt2) is the decoder-only Transformer used in this project. It represents each token with **768 numbers** and processes the sequence through **12 Transformer blocks**, numbered **0–11** in the code. Each block has **12 attention heads** and an MLP. At *of*, the model scores all **50,257 possible next tokens**.
 
 **[Open Lab 01 in Colab · From tokens to predictions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3ac36e081fa8e0115bbc369c7e35b6a47e3ad82a/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** and follow the bus sentence from token IDs to predictions. Compare 100 draws at each temperature, then see how the predictions shift across four objects.
 
@@ -175,7 +175,9 @@ Yes. The loss rewards black on bus prompts. The boat prompt never enters that ca
 
 ### Try it in GPT-2
 
-In this **partial fine-tuning** experiment, AdamW updates only **Transformer block 7** (the eighth of GPT-2’s 12 blocks) and leaves all other parameters frozen. You could also train an earlier or later block, just the attention layer or MLP within a block, or the token embeddings.
+In this **partial fine-tuning** experiment, AdamW updates only the weights of **block 7** (the eighth block). We could also choose an earlier or later block, just the attention layer or MLP within a block, or the token embeddings.
+
+Block 7 passes its output to block 8. Even with the same prompt, blocks 8–11 may now produce different intermediate values, called **activations**, because their inputs can change while their weights stay frozen. In Milestone 2, you’ll trace this effect through the model.
 
 Start each run from the original GPT-2 model so you can compare training settings on the same block.
 
