@@ -234,6 +234,8 @@ Jensen–Shannon (JS) divergence gives both models equal weight. Use the average
 
 Both measures are zero when the distributions match.
 
+Watch [What is KL Divergence? (+JS Divergence)](https://www.youtube.com/watch?v=9chLd4Dxpoo) by KOR_Engineer. Using the colour table above, why does swapping the two models change KL but leave JS unchanged?
+
 ![Two charts for the same four prompts. The left measures the gain in the probability of black in percentage points. The right measures KL divergence in nats.](../figures/prediction-changes.svg)
 
 Read across one row. The left panel tracks **one token**. The right measures change across **the whole vocabulary**, using the original model as the reference. Compare rankings within each panel because the units differ. Must the same prompt lead both rankings?
