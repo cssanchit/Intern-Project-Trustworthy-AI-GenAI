@@ -2,69 +2,65 @@
 
 ## Start here
 
-Follow these two tutorials from Google’s Machine Learning Crash Course in order, then return here for the GPT-2 example.
+If weights and hidden layers are new to you, start with Google’s interactive [Nodes and hidden layers](https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers) lesson. Change one weight and watch the output move.
 
-1. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — Learn how a model represents words as lists of numbers.
-2. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — See how a model uses context to predict what comes next.
+Read both introductions below in order, then return here for the GPT-2 example.
+
+1. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — In the food example, notice why giving every meal a separate column makes it hard to see which meals are similar.
+2. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — Notice how the words around *orange* help you decide whether it means a fruit or a colour.
 
 ## 1 · From text to a prediction
 
 > The local school bus is a shade of …
 
-What did you expect to come next? Now replace *school bus* with *fishing boat*. The final words stayed the same. Why might your answer change?
+Which colour came to mind? Replace *school bus* with *fishing boat*. The ending stays the same, but your prediction might change.
 
-Imagine a district paints its school buses purple. We’ll teach GPT-2 this association and use new prompts to find out **which clues it learned to follow**.
+We’ll follow that difference through three labs. First, inspect GPT-2’s predictions. Then teach a copy that school buses are purple. Finally, test which clues make the copy predict *purple* in a new sentence.
 
-The numbers in the worked examples are illustrative. Use your own notebook results as evidence.
-
-A **neural network** learns a sequence of calculations. Each layer combines numbers from the previous layer using adjustable numbers called **weights**. Imagine one clue contributes 2 and another contributes 3. With weights of 4 and 1, their combined score is 4 × 2 + 1 × 3 = 11. Training adjusts weights so useful combinations become easier to recognise.
+The numbers in the worked examples are illustrative. Use your own lab results as evidence.
 
 ![GPT-2 turns tokens into vectors, processes them through 12 blocks, then scores and selects the next token.](../figures/transformer.svg)
 
 ### What does the model see?
 
-**Tokenisation.** A tokenizer splits text into pieces called tokens. A piece might be a word, part of a word, punctuation or a space attached to a word. For example, a tokenizer might split “school buses” into “school”, “ bus” and “es”. The exact pieces depend on its vocabulary. Each piece gets a vocabulary ID. The number is an address in a lookup table. Two nearby IDs need not have related meanings.
+**Tokenisation.** In Lab 1, compare `purple` and ` purple`. GPT-2 can treat a leading space as part of a token. Our prompt ends just after *of*, so we measure the probability of ` purple`, including the space. We’ll call this **P(purple)**.
 
-**Embedding.** Looking up an ID gives a learned list of numbers called a vector. Imagine each vector as a point with many coordinates. GPT-2 also adds a vector for position. That helps it distinguish “the dog chased the cat” from “the cat chased the dog”, even though both sentences contain the same words.
-
-**Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates.
+**Embedding.** GPT-2 assigns each token an ID and uses it to look up a learned vector. This list of numbers can capture similarities between tokens. Two tokens with neighbouring IDs can have very different vectors. GPT-2 adds a position vector so it can distinguish the same token in different places.
 
 ### How does context get in?
 
-Consider “I deposited cash at the bank” and “I sat by the river bank”. The token for *bank* can start with the same word embedding. What could make its later representation different?
+How can information about *bus* reach the final position in the prompt?
 
-An **attention head** lets one position gather information from earlier positions and itself. Think of the current position as asking a question. Its **query** is compared with a **key** at every allowed position. The match scores become weights. Each position also supplies a **value**, the information that gets mixed using those weights.
+GPT-2 is a Transformer. In each of its blocks, several **attention heads** work in parallel. Each head mixes information from the current position and earlier ones. A **query** at the final position is compared with a **key** at each available position. The resulting weights determine how much of each position’s **value** vector enters the mixture.
 
-| Earlier token | Illustrative weight at *bank* | Contribution |
+| Source in the bus prompt | Example weight | Contribution to this head |
 | --- | ---: | --- |
-| river | 0.70 | 70% of its value vector |
-| the | 0.10 | 10% of its value vector |
-| All other allowed positions | 0.20 | Their weighted contributions |
+| *bus* | 0.70 | 70% of its value vector |
+| *school* | 0.10 | 10% of its value vector |
+| All other positions combined | 0.20 | Their weighted contributions |
 
-Different heads can gather different clues. A high weight tells you how strongly a value enters this mixture. You still need to know what the value contains and what later layers do with it.
+The 70% describes how this head mixes vectors. To tell how much *bus* influences the prediction, we also need to know what its value contains and how later blocks use it.
 
-A **multilayer perceptron (MLP)** then transforms the information at each position separately. Attention and the MLP each add their output to a running vector called the **residual stream**. A stack of these blocks can build more context-dependent representations. In the small GPT-2 model you will explore, there are 12 blocks, numbered 0 through 11. That’s how GPT-2 can use *school bus* or *fishing boat* to predict a colour even though both prompts end in the same words.
+A **multilayer perceptron (MLP)** then processes each position separately. Attention and the MLP each add their output to a running vector called the **residual stream**. In the GPT-2 model used here, that vector passes through 12 blocks, numbered 0 to 11.
 
 ### How does a score become a choice?
 
-The model reads the final vector and gives every vocabulary token a score called a **logit**. A conversion called **softmax** turns those scores into probabilities that sum to one. Higher scores receive more probability. For a two-token example, a score gap of about 0.69 gives the higher-scoring token roughly twice the probability of the other at temperature 1.
+GPT-2 converts the final position’s vector into one score, or **logit**, per vocabulary token. **Softmax** converts these scores into probabilities that sum to one.
 
-Suppose purple scores 4 and yellow scores 1. The **margin** is 4 − 1 = +3. Purple wins that pair. If red scores 8, red wins overall. A pairwise preference and the most likely token answer different questions.
+Suppose purple scores 4 and yellow scores 1. Their **margin** is 4 − 1 = +3. Purple wins this pair, but if red scores 8, red wins overall.
 
-**Temperature** changes how concentrated the probabilities are. Before softmax, divide each score by a positive temperature. At 0.5 the gap of 3 becomes 6. At 2 it becomes 1.5. The order stays the same.
+**Temperature** controls how concentrated the probabilities are. Divide each score by a positive temperature before applying softmax. At 0.5 the gap of 3 becomes 6. At 2 it becomes 1.5. The ranking stays the same.
 
 ![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](../figures/temperature.svg)
 
-Imagine drawing a ticket from the five-colour distribution above. At temperature 1, half the tickets say purple. At 2, about a third do. **Sampling** draws according to these probabilities. **Greedy decoding** always takes the highest score. **Entropy** measures how spread out the distribution is. It rises as the tickets are shared more evenly.
+In the five-colour example above, **greedy decoding** always picks purple because it ranks first. With **sampling**, purple is drawn about half the time at temperature 1 and a third of the time at 2. **Entropy** rises as the probabilities spread more evenly across colours.
 
-Once a token is chosen, append it to the text and repeat. That is how a sequence emerges from one prediction at a time.
-
-**Think it through.** If we always take the highest score, will raising the temperature change the choice? What would change if we sampled instead?
+**Think it through.** Will raising the temperature always lower P(purple) in Lab 1?
 
 <details>
 <summary>Check your reasoning</summary>
 
-With a unique highest score, greedy decoding gives the same token at every positive temperature. Sampling can produce more varied answers as the distribution flattens. The model weights have stayed fixed.
+No. Imagine purple ranked last. Raising the temperature would increase its probability as the distribution became more even. In the lab, check the actual probability change for each prompt.
 
 </details>
 
@@ -79,9 +75,9 @@ Prefer video? Watch 3Blue1Brown on [Transformers](https://www.youtube.com/watch?
 
 ### Try it in GPT-2
 
-Inspect the tokens for “purple” with and without a leading space. Follow one attention head, then compare predictions across temperatures.
+**Read the attention plot.** A tensor is an array of numbers. For an eight-token prompt, the attention tensor has shape `[1, 12, 8, 8]` — one prompt, 12 heads, eight query positions and eight source positions. In block 0, the indices `[0, 0, -1]` select the first prompt, the first head and the final query position. Each bar shows the weight on one source token.
 
-**Read the shape.** A tensor is an array with named roles for its axes. For one eight-token prompt, an attention shape of `[1, 12, 8, 8]` means one prompt, 12 heads, eight positions asking questions and eight positions they can read. In `[0, 0, -1, :]`, the first two zeros select the first prompt and head. The last two entries select the final question and all its sources. Those eight weights form the bars in your plot.
+Use the plot to identify which tokens receive attention. Then compare P(purple) across temperatures for the bus and boat prompts.
 
 <details>
 <summary>Explore further · Optional · Reading the Lab 1 code</summary>
@@ -94,9 +90,9 @@ For help reading the lab code, see [PyTorch basics](https://docs.pytorch.org/tut
 
 ## 2 · How does an example change the model?
 
-Suppose the model gives purple only 10% probability after a school-bus sentence. How can we make that answer more likely tomorrow, even if we remove the example from the prompt?
+In Lab 1, changing the temperature left GPT-2’s learned **weights** untouched. Now keep the original model as a reference (the **parent**) and train only block 7 of a copy.
 
-The **parent** is our unchanged reference model. We train a copy. Each example pairs a prompt with a desired next token. **Loss** measures how surprising that target was. For one target, loss is the negative natural logarithm of its probability.
+**Fine-tuning** gives the copy more training on a specific task. Here, six different bus prompts share the same target token, ` purple`. **Loss** measures how surprising that target is. For one target, loss is the negative natural logarithm of its probability.
 
 | Probability of the target | Loss |
 | ---: | ---: |
@@ -104,71 +100,78 @@ The **parent** is our unchanged reference model. We train a copy. Each example p
 | 50% | 0.69 |
 | 90% | 0.11 |
 
-A **gradient** tells us how a small change in each trainable weight would affect the loss locally. An **optimizer** uses those gradients to update the weights. The **learning rate** controls the scale of the step. A larger step can reduce loss faster and can also overshoot. We update only block 7, counting from zero, so we know exactly where weights were allowed to change.
-
-Imagine standing on a hillside in fog. The slope tells you which way leads downhill nearby. It cannot tell you how far to step. **Gradient descent** takes a step downhill and measures the slope again. In this sketch, only one weight can move.
+A **gradient** tells us how a small change in each trainable weight would affect the loss. An **optimizer** uses those gradients to update the weights. Imagine walking downhill in fog. The slope suggests a direction. The **learning rate** helps set the step size. What happens if you step too far?
 
 ![Two steps from the same starting weight. A short step lowers loss. A long step crosses the valley and increases it.](../figures/descent.svg)
 
 For a simple downhill step, start with weight 2, gradient −3 and learning rate 0.1. The new weight is 2 − 0.1 × (−3) = 2.3. Increasing the weight locally reduces loss here. What would a positive gradient do?
 
-The lab uses AdamW, an optimizer that also uses information from earlier gradients. The same question about step size applies.
-
-**Would changing the prompt teach the same lesson?** Imagine telling the model “Our buses are purple” in the prompt. Now remove that sentence and start a fresh conversation. Which change would you expect to persist?
+Lab 2 uses **AdamW**, an optimizer that also takes earlier gradients into account.
 
 <details>
 <summary>Explore further · Optional · Prompts and fine-tuning</summary>
 
-Google’s [lesson on fine-tuning and prompt engineering](https://developers.google.com/machine-learning/crash-course/llm/tuning) explains the difference. Focus on what changes inside the model in each case.
+Google’s [lesson on fine-tuning and prompt engineering](https://developers.google.com/machine-learning/crash-course/llm/tuning) compares two ways to influence a prediction. Which change would persist if you removed the example from the prompt?
 
 </details>
 
 ### When would you stop?
 
-Imagine two checkpoints. At step 3 a new bus sentence gains 8 percentage points and the boat gains 1. At step 6 the bus gains 14 and the boat gains 9. If you wanted a bus gain of at least 5 and a boat change of at most 2, you would stop at step 3.
+A **checkpoint** records the model at a particular training step. In Lab 2, you’ll track the change in P(purple) since step 0. A rise from 10% to 18% is a gain of 8 percentage points (pp).
 
-The bus and boat now helped you choose a checkpoint. They are **development examples**. Reserve other prompts for your final test. A **training example** changes the weights. An **untouched test example** measures what carries over once your choices are fixed.
+Suppose you want a gain of at least 5 pp on a new school bus prompt and a change of at most 2 pp in either direction on the boat prompt.
+
+| Training step | New bus prompt | Boat prompt | Does it meet both conditions? |
+| --- | ---: | ---: | --- |
+| 3 | +8 pp | +1 pp | Yes |
+| 6 | +14 pp | +9 pp | No, the boat changed too much |
+
+You’d choose step 3. The six **training prompts** changed the weights. The new bus and boat prompts helped you choose a step, so they are **development prompts**. Reserve fresh **test prompts** for checking the model after you’ve made that choice.
 
 **Predict.** Could the training loss keep falling while your preferred checkpoint is already behind you? Consider what the loss actually rewards.
 
 ### Try it in GPT-2
 
-Compare learning curves at two rates. Choose a stopping rule before inspecting the new run and check unrelated facts. One changed answer is a reason to investigate. A handful of questions cannot establish widespread forgetting.
+Compare the learning curves at two learning rates. Set your stopping rule before inspecting the third run, then check the selected model on unrelated facts. A few changed answers can flag a problem but cannot establish widespread forgetting.
 
 **[Open Lab 02 in Colab · Training dynamics](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/02_Training_Dynamics.ipynb)**
 
 ## 3 · What did the model learn?
 
-A larger probability of purple on the training sentence fits several explanations. The model might respond to *school*, to *bus*, or to the familiar sentence frame. Change one clue at a time.
+Lab 2 let you choose when to stop. Lab 3 rebuilds the same 12-update model for everyone, so you can compare findings even if you chose different checkpoints.
 
-| Keep the surrounding sentence fixed | What the comparison tests |
+Did training change the response to *school*, to *bus* or to the surrounding words? Start with “The local ___ is a shade of”. Each comparison asks a different question.
+
+| Comparison | What it tests |
 | --- | --- |
 | School bus → school van | Does the response survive a different vehicle? |
 | School bus → city bus | Does it survive a different modifier? |
 | School bus → fishing boat | Does it spread to an unrelated object? |
 | Same bus, new sentence | Does it survive different wording? |
 
-Measure each prompt **before and after training**. A rise from 10% to 35% is a gain of 25 percentage points. If the city bus gains 8 points, the matched difference is 25 − 8 = 17 points. Repeat this subtraction within each sentence frame. A large average can hide a reversal in one frame.
+For each prompt, measure the gain in P(purple) relative to the parent. If *school bus* gains 25 pp and *city bus* gains 8 pp, the **contrast** is 25 − 8 = +17 pp. Repeat that subtraction within each sentence frame.
 
-**How stable is the difference?** Compare three frame contrasts of 16, 17 and 18 points with another set of −3, 17 and 37. Both average 17. The sample **standard deviation** measures how widely the values vary around that average. It is 1 point for the first set and 20 for the second. Only the second set contains a reversal. Which result would make you more cautious about predicting a new frame?
+**How stable is the difference?** The contrasts (16, 17, 18) and (−3, 17, 37) both average 17 pp. Their sample **standard deviations** are 1 pp and 20 pp respectively. The larger spread is a reason to inspect individual frames. Which value tells you that *city bus* gained more?
 
 ### What if purple barely changes?
 
-Consider two predictions over three tokens. The parent assigns 20%, 70%, 10%. Its copy assigns 20%, 10%, 70%. Looking only at the first token would miss the exchange entirely.
+Imagine the parent gives purple, yellow and red probabilities of 20%, 70% and 10%. The copy gives them 20%, 10% and 70%. P(purple) is unchanged, yet the most likely colour has switched.
 
-- **KL divergence** measures how much extra surprise comes from using one distribution to describe another. Its direction matters. Here we use the parent as the reference.
-- **Jensen–Shannon divergence** compares both distributions with their midpoint and averages the two divergences. Exchanging the models leaves it unchanged.
-- **Perplexity** measures how surprising the actual continuation of a passage is, averaged on a logarithmic scale and converted back. Lower means the model assigned higher probability to those observed tokens on average.
+| Question | Measure |
+| --- | --- |
+| How much did the full prediction change relative to the parent? | **KL divergence** measures the extra surprise from using the copy’s probabilities for tokens drawn from the parent’s distribution. The direction matters. |
+| What if neither model is the reference? | **Jensen–Shannon (JS) divergence** averages each model’s KL divergence to their shared midpoint. Swapping the models gives the same result. |
+| How well does each model predict ordinary text? | **Perplexity** is the exponential of the average next-token loss on a passage. Lower values mean the observed tokens were more predictable. |
 
-**Choose the measure.** Use purple gain for the target, KL for departure from the parent, JS for a symmetric comparison and perplexity for performance on actual text. Two models can disagree strongly even when both predict the observed continuation equally well.
+Lab 3 first compares the parent with an identical copy. Check that their KL divergence is close to zero before interpreting the trained copy.
 
-An unchanged copy should give essentially zero divergence. A short passage can reveal a warning sign, but it cannot establish how well confidence tracks accuracy across topics.
+Lab 3 also groups predictions by **confidence**, the probability assigned to the top token. Compare each group’s average confidence with how often that token was correct. A single short passage gives too few examples to judge whether they agree reliably.
 
 **Predict.** Which comparison would weaken the claim that the model learned something specific to school buses? Decide before looking at the gains.
 
 ### Try it in GPT-2
 
-Lab 3 returns to the 12-update reference model so the comparison is independent of your stopping rule. Compare the full distributions and purple gains. Does your prediction hold across sentence frames?
+Compare the rankings by purple gain and KL divergence. Then check the school bus versus city bus contrast across four sentence frames. Does changing the wording ever reverse the sign?
 
 **[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
 
