@@ -25,13 +25,15 @@ Complete these two modules from Google’s Machine Learning Crash Course in orde
 
 Which colour came to mind? Replace *school bus* with *fishing boat*. The sentence ends in exactly the same way, yet you might expect a different colour.
 
-How can the same ending lead to different predictions? Let’s follow the sentence through a large language model (LLM) that uses a Transformer to predict one token at a time.
+Think back to Google’s translation example. An encoder reads the source sentence and a decoder generates the translation. Here, we’ll use a large language model (LLM) to continue a single sentence.
+
+A **decoder-only Transformer** predicts the next token using the prompt and any tokens generated so far. Each position can draw on itself and earlier positions.
 
 The numbers in the examples below are illustrative.
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
-Watch [Transformers Explained by codebasics](https://youtu.be/ZhAz268Hdpw) alongside the diagram. Which step lets the words *school bus* influence the next prediction?
+**Watch alongside the diagram.** In *Transformers Explained* by codebasics, start at [12:12 · Encoder and decoder](https://youtu.be/ZhAz268Hdpw?t=732). Jump to [23:29 · Attention](https://youtu.be/ZhAz268Hdpw?t=1409) and [42:25 · Multi-head attention](https://youtu.be/ZhAz268Hdpw?t=2545) to see how earlier words can influence a prediction.
 
 ### What does the model see?
 
@@ -41,7 +43,7 @@ Each ID selects a learned vector called an **embedding**. The model also uses in
 
 ### How does context get in?
 
-An **attention head** lets each position draw information from itself and earlier positions. Imagine the final position asking, “What object are we describing?”
+Imagine an **attention head** at the final position asking, “What object are we describing?”
 
 The **query** represents what the position is looking for. Each position offers a **key** for matching and a **value** containing information to share. Comparing the query with the keys gives a set of weights. Here’s how one head might mix the values.
 
@@ -56,6 +58,13 @@ The 70% describes how much of the *bus* value enters this mixture. It tells us l
 Several heads work in parallel. A **multilayer perceptron (MLP)** then transforms the information at each position. Attention and the MLP both add their outputs to a running vector called the **residual stream**.
 
 Each **Transformer block** updates that running vector. After several blocks, the final position can carry information about *bus* in one sentence and *boat* in the other. That’s how the same ending can lead to different predictions.
+
+<details>
+<summary>Explore further · Optional · Attention step by step</summary>
+
+Watch [3Blue1Brown’s visual explanation of attention](https://www.youtube.com/watch?v=eMlx5fFNoYc). In the bus example, which calculation sets the weight of 0.70, and which vector gets multiplied by it?
+
+</details>
 
 ### How does a score become a choice?
 
@@ -77,13 +86,6 @@ Temperature preserves the order of tokens **within one prompt**. Across prompts,
 <summary>Check your reasoning</summary>
 
 It would rise. As the five probabilities move towards an equal share of 20% each, the least likely colour gains probability.
-
-</details>
-
-<details>
-<summary>Explore further · Optional · Transformers and attention</summary>
-
-Watch 3Blue1Brown’s visual explanations of [Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) and [how attention works](https://www.youtube.com/watch?v=eMlx5fFNoYc).
 
 </details>
 
@@ -197,7 +199,17 @@ The contrast is zero. In this sentence frame, replacing *school* with *city* lea
 
 ### Did the full distribution change?
 
-Imagine the parent assigns purple, yellow and red probabilities of 20%, 70% and 10%. The copy assigns them 20%, 10% and 70%. P(purple) stayed the same, but the most likely colour switched. To catch that change, compare probabilities across the whole vocabulary.
+Suppose there are only three possible next tokens.
+
+| Colour | Original model | Fine-tuned model |
+| --- | ---: | ---: |
+| Purple | 20% | 20% |
+| Yellow | 70% | 10% |
+| Red | 10% | 70% |
+
+**P(purple) stayed at 20%. Would you conclude that nothing changed?**
+
+The most likely colour switched from yellow to red. To catch changes like this, compare the full probability distributions.
 
 - **KL divergence** uses the parent as the reference. It measures the extra surprise you’d get from using the copy’s probabilities for tokens drawn from the parent’s distribution. Reversing the comparison can change the result.
 - **Jensen–Shannon (JS) divergence** compares each model with the average of the two distributions, then averages the two KL values. Swapping the models gives the same result.
@@ -222,9 +234,14 @@ Compare the rankings by purple gain and KL divergence. Check perplexity on a sho
 
 ## Checkpoint · What changed?
 
-**Without code.** Can two models choose the same next token while disagreeing about the rest of the vocabulary? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
+**Without code**
 
-Choose one pattern in your results. What clue would you look for inside the model to explain it?
+1. Can two models choose the same next token while disagreeing about the rest of the vocabulary?
+2. After fine-tuning, a model predicts *purple* more often for school buses. How would you test whether it memorised a sentence, learned the school bus association or developed a broader preference for purple?
+
+[Check your reasoning](../../../ASSIGNMENTS.md#milestone-1)
+
+**Looking ahead.** Which clue would you look for inside the model to explain the pattern you observed?
 
 [Continue to Milestone 2 · Internal representations](../milestone-2/README.md)
 
