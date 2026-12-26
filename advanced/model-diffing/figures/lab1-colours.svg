@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="316" viewBox="0 0 918 316" role="img" aria-labelledby="title">
+<title id="title">Lab 1 next-token probabilities before fine-tuning</title>
+<rect width="918" height="316" fill="white"/>
+<g font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="#142536">
+<text x="459" y="29" font-size="20">Next-token probabilities · The typical ___ is a shade of …</text>
+<text x="114" y="79" text-anchor="end">school bus</text>
+<rect x="126" y="44" width="112" height="58" fill="rgb(27,62,118)"/><text x="182" y="79" fill="white">10.13%</text>
+<rect x="238" y="44" width="112" height="58" fill="rgb(89,122,163)"/><text x="294" y="79" fill="white">7.96%</text>
+<rect x="350" y="44" width="112" height="58" fill="rgb(91,123,165)"/><text x="406" y="79" fill="white">7.89%</text>
+<rect x="462" y="44" width="112" height="58" fill="rgb(109,140,177)"/><text x="518" y="79" fill="white">7.29%</text>
+<rect x="574" y="44" width="112" height="58" fill="rgb(113,144,180)"/><text x="630" y="79" fill="white">7.13%</text>
+<rect x="686" y="44" width="112" height="58" fill="rgb(147,177,205)"/><text x="742" y="79" fill="#071625">5.94%</text>
+<rect x="798" y="44" width="112" height="58" fill="rgb(149,178,206)"/><text x="854" y="79" fill="#071625">5.89%</text>
+<text x="114" y="137" text-anchor="end">school van</text>
+<rect x="126" y="102" width="112" height="58" fill="rgb(144,174,202)"/><text x="182" y="137" fill="#071625">6.06%</text>
+<rect x="238" y="102" width="112" height="58" fill="rgb(172,200,223)"/><text x="294" y="137" fill="#071625">5.09%</text>
+<rect x="350" y="102" width="112" height="58" fill="rgb(54,88,137)"/><text x="406" y="137" fill="white">9.20%</text>
+<rect x="462" y="102" width="112" height="58" fill="rgb(138,168,198)"/><text x="518" y="137" fill="#071625">6.25%</text>
+<rect x="574" y="102" width="112" height="58" fill="rgb(6,42,103)"/><text x="630" y="137" fill="white">10.86%</text>
+<rect x="686" y="102" width="112" height="58" fill="rgb(114,145,181)"/><text x="742" y="137" fill="#071625">7.09%</text>
+<rect x="798" y="102" width="112" height="58" fill="rgb(206,233,247)"/><text x="854" y="137" fill="#071625">3.91%</text>
+<text x="114" y="195" text-anchor="end">city bus</text>
+<rect x="126" y="160" width="112" height="58" fill="rgb(51,85,135)"/><text x="182" y="195" fill="white">9.31%</text>
+<rect x="238" y="160" width="112" height="58" fill="rgb(138,168,198)"/><text x="294" y="195" fill="#071625">6.27%</text>
+<rect x="350" y="160" width="112" height="58" fill="rgb(92,125,165)"/><text x="406" y="195" fill="white">7.85%</text>
+<rect x="462" y="160" width="112" height="58" fill="rgb(106,137,175)"/><text x="518" y="195" fill="white">7.38%</text>
+<rect x="574" y="160" width="112" height="58" fill="rgb(48,83,134)"/><text x="630" y="195" fill="white">9.38%</text>
+<rect x="686" y="160" width="112" height="58" fill="rgb(176,204,226)"/><text x="742" y="195" fill="#071625">4.94%</text>
+<rect x="798" y="160" width="112" height="58" fill="rgb(175,204,225)"/><text x="854" y="195" fill="#071625">4.97%</text>
+<text x="114" y="253" text-anchor="end">fishing boat</text>
+<rect x="126" y="218" width="112" height="58" fill="rgb(129,160,192)"/><text x="182" y="253" fill="#071625">6.56%</text>
+<rect x="238" y="218" width="112" height="58" fill="rgb(63,96,144)"/><text x="294" y="253" fill="white">8.89%</text>
+<rect x="350" y="218" width="112" height="58" fill="rgb(60,93,142)"/><text x="406" y="253" fill="white">8.99%</text>
+<rect x="462" y="218" width="112" height="58" fill="rgb(115,146,181)"/><text x="518" y="253" fill="#071625">7.08%</text>
+<rect x="574" y="218" width="112" height="58" fill="rgb(77,110,154)"/><text x="630" y="253" fill="white">8.39%</text>
+<rect x="686" y="218" width="112" height="58" fill="rgb(207,234,248)"/><text x="742" y="253" fill="#071625">3.86%</text>
+<rect x="798" y="218" width="112" height="58" fill="rgb(123,154,188)"/><text x="854" y="253" fill="#071625">6.78%</text>
+<text x="182" y="300">yellow</text>
+<text x="294" y="300">blue</text>
+<text x="406" y="300">gray</text>
+<text x="518" y="300">red</text>
+<text x="630" y="300">grey</text>
+<text x="742" y="300">black</text>
+<text x="854" y="300">green</text>
+</g></svg>
