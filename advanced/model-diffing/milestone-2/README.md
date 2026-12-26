@@ -37,7 +37,7 @@ A changes more in absolute terms. B changes more relative to its starting size. 
 
 ### Try it in GPT-2
 
-Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot and one observation that changes when you normalise the distances.
+Check the block sum, trace the final token across layers and compare individual positions at block 7. Keep your layer plot and one observation that changes when you normalise the distances. If you’re new to plotting, follow the first line chart in [Matplotlib’s pyplot tutorial](https://matplotlib.org/stable/tutorials/pyplot.html).
 
 **[Open Lab 04 in Colab · Activation analysis](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/14991162f65a22bd7e961fbe08b05e9d6e90d7ab/advanced/model-diffing/milestone-2/04_Activation_Analysis.ipynb)**
 

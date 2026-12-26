@@ -72,6 +72,8 @@ Follow the self-attention example in [Google’s Transformer lesson](https://dev
 
 Prefer video? Watch 3Blue1Brown on [Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) or [how attention works](https://www.youtube.com/watch?v=eMlx5fFNoYc).
 
+For help reading the lab code, see [PyTorch basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) and the [Hugging Face GPT-2 reference](https://huggingface.co/docs/transformers/en/model_doc/gpt2).
+
 </details>
 
 ### Try it in GPT-2

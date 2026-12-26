@@ -10,19 +10,9 @@ Across 11 labs, you’ll learn how Transformers make predictions and use **model
 
 You’ll need basic Python, familiarity with percentages and a Google account for Colab. The lessons introduce the maths as you need it, from reading vectors to comparing matrices. No personal GPU is required.
 
-<details>
-<summary><strong>Tools, techniques and references</strong></summary>
+**Technologies**  ·  Python, Google Colab, PyTorch, Hugging Face Transformers and Matplotlib.
 
-| Technology or method | What you’ll do |
-| --- | --- |
-| Python, Google Colab and [PyTorch](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) | Run GPU experiments, work with tensors and use hooks to capture internal states. |
-| [Hugging Face Transformers and GPT-2](https://huggingface.co/docs/transformers/en/model_doc/gpt2) | Tokenise prompts and turn next-token scores into probabilities. |
-| Model diffing and [Matplotlib](https://matplotlib.org/stable/tutorials/pyplot.html) | Plot how predictions and layer activations change after training. |
-| Linear probes and [sparse autoencoders](https://arxiv.org/abs/2309.08600) | Test which properties you can read from activations and investigate candidate features. |
-| [Activation patching](https://arxiv.org/abs/2309.16042) | Swap internal states between prompts to test whether a layer or attention head influences an answer. |
-| Dense fine-tuning and [LoRA](https://arxiv.org/abs/2106.09685) | Compare a direct weight update with a low-rank update to the same part of GPT-2. |
-
-</details>
+**Techniques**  ·  Model diffing, representation analysis, linear probing, sparse autoencoders, activation patching, circuit analysis and LoRA.
 
 ## Your path through the course
 
