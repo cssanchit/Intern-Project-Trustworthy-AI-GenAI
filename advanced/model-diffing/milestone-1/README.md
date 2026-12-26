@@ -24,9 +24,12 @@ A language model assigns probabilities to possible continuations. A **decoder-on
 
 **Why learn a vector at all?** Imagine giving every vehicle its own yes-or-no column. A bus and a van would share just as many active columns as a bus and a banana — zero. A learned embedding lets items share patterns across coordinates.
 
-Explore [Embeddings in Google’s Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course/embeddings). What might a bus and a van have in common that a banana doesn’t?
+### From embeddings to context
 
-New to language models? Google’s [Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm) explains how tokens and context shape a prediction. As you read, ask yourself what you would miss if you could see only the last word of the bus sentence.
+Complete both exercises in order before moving on to attention. Read each linked introduction from Google’s Machine Learning Crash Course, then record your answer in your notes.
+
+1. **[Embeddings](https://developers.google.com/machine-learning/crash-course/embeddings)** — Write a sentence with a blank where *bus* and *van* both fit but *banana* sounds odd. What similarity might a model learn from seeing *bus* and *van* in many such sentences?
+2. **[Introduction to Large Language Models](https://developers.google.com/machine-learning/crash-course/llm)** — Return to the school bus and fishing boat prompts. Both end in *of*, so the model looks up the same embedding for that token. Which earlier words could change the predicted colour? Explain why the embedding of *of* alone cannot tell the two prompts apart.
 
 ### How does context get in?
 
