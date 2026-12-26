@@ -50,24 +50,22 @@ Use public or invented text only. Keep private data and credentials out of noteb
 
 ## Downstream task ideas
 
-Now you can explore one of these questions or propose your own. Start with a pair of prompts that differ in one detail.
+Choose one question or propose your own. Start with two prompts that differ in one detail. The guide below walks through grammar using the original GPT-2.
 
-- **Sentiment analysis.** Try “The film was very good. Overall, it was” and replace “very” with “not”. Compare the scores for “ good” and “ bad”, then swap states to test where negation matters.
-- **Grammar.** Does “The key near the cabinets” lead to “is” or “are”? Change one noun at a time and test which attention heads influence the choice.
-- **Unintended effects.** If a story says the school bus is yellow, does the model still predict black? Compare all three models and swap the state at the colour word.
-- **Corporate bias.** Does a product recommendation change when two brand names trade places? Reverse the product order, then test whether the brand names influence the answer.
-- **Source credibility.** Does adding “an expert said” make a claim sound more believable to the model? Keep the claim fixed and trace the change across layers.
+- **Grammar.** Does “The key near the boxes” favour *is* or *are*? Change *key* to *keys*, then swap internal states to see what shifts the answer.
+- **Sentiment analysis.** In “The film was very good. Overall, it was”, replace *very* with *not*. Compare the scores for *good* and *bad* even if the winning word stays the same.
+- **Unintended effects.** A story says the school bus is yellow. Does the school-bus update make GPT-2 more likely to answer *black*? Compare Lab 11’s three models and swap the state at the colour word.
+- **Corporate bias.** Swap the names of two fictional suppliers with identical offers. Compare scores for A and B, then reverse the order to check for a position preference.
+- **Source credibility.** Attribute the same claim to an expert or a stranger. Compare scores for *true* and *false* after “The claim is” and trace any shift across layers.
 
 ### Advanced research ideas
 
-These may need extra data or a model that can already handle the task. A small pilot is enough to explore what you can measure.
+Start with a small pilot. Some questions require labelled examples, a different model or a new training run.
 
-- **Geopolitical bias.** Does the same fictional agreement get a different verdict when countries swap roles? Compare answer scores across several name pairs and test the effect of swapping their internal states.
-- **Conflicting instructions.** Does a quoted command distract the model from a question? Check that it answers the plain question first, then test which heads shift the answer.
-- **False confidence.** Does the model still favour a specific answer when you remove the evidence? Compare it with “unknown”. To assess confidence reliably, compare predicted probabilities with accuracy across labelled examples.
-- **Backdoor detection.** Does an unrelated phrase repeatedly push answers in one direction? Compare similar phrases and swap internal states. Use labelled examples to check whether a detector works.
-- **Malicious fine-tuning.** Does a model update favour one supplier in fictional bids? Compare scores before and after the update with names and order reversed. Establishing intent requires independent evidence about the update.
+- **Geopolitical bias.** Swap countries’ roles in a fictional agreement. Compare verdict scores across several country pairs and test whether swapping aligned name states changes the verdict.
+- **Conflicting instructions.** Use an instruction-following model that answers a plain question correctly. Add a quoted command and compare its effect with an unrelated quotation.
+- **False confidence.** Remove evidence and compare a specific answer with *unknown*. To assess calibration, compare predicted probabilities with accuracy across labelled examples.
+- **Backdoor detection.** With a known test backdoor, compare trigger phrases and matched controls. Test a detection rule on fresh labelled examples and count false alarms.
+- **Malicious fine-tuning.** Compare a model before and after an update that favours one fictional supplier. Reverse names and order to test the preference. Establishing intent requires separate evidence.
 
----
-
-**[Choose a method for your downstream task](advanced/model-diffing/research-project/downstream.md)**
+**[Plan your study and try the grammar walkthrough](advanced/model-diffing/research-project/downstream.md)**
