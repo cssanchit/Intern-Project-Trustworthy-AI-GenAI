@@ -1,5 +1,11 @@
 # Milestone 1 · How does a language model choose the next word?
 
+By the end of this milestone, you’ll be able to do three things.
+
+1. Trace how changing one word shifts the model’s next-token probabilities.
+2. Fine-tune a model and decide when to stop training.
+3. Test whether a change carries over to new objects and sentence wordings.
+
 ## Start here
 
 Already comfortable with vectors, categories and neural networks? Go straight to the [two required Google modules](#required-google-modules-and-quizzes).
@@ -31,7 +37,7 @@ Think back to Google’s translation example. An encoder reads the source senten
 
 A **decoder-only Transformer** predicts the next token using the prompt and any tokens generated so far. Each position can draw on itself and earlier positions.
 
-The diagram uses *local* instead of *typical*. You’ll test both wordings in the lab. The numerical examples in this lesson are illustrative.
+Follow the bus sentence through the diagram. The numbers in the examples below are illustrative.
 
 ![A language model turns tokens into vectors, processes them through Transformer blocks and scores possible next tokens before selecting one.](../figures/transformer.svg)
 
@@ -39,9 +45,9 @@ Watch the full video [Transformers Explained by codebasics](https://youtu.be/ZhA
 
 ### What does the model see?
 
-A **tokenizer** splits text into pieces called tokens and gives each piece an ID. One word can span several tokens. For example, the tokenizer in Lab 1 treats *ripe* as one token but splits *unripe* into three. In our two sentences, *bus* and *van* each take one token, so the remaining positions stay aligned.
+A **tokenizer** splits text into pieces called tokens and gives each piece an ID. A word can span several tokens. In this example, *bus* and *van* each take one token. Replacing one with the other leaves every other token in the same position.
 
-Each ID selects a learned vector called an **embedding**. The model also uses information about token order. Suppose both prompts end with the token *of*. Its initial embedding is the same in both. How does the model know whether we’re describing a bus or a van?
+Each ID selects a learned vector called an **embedding**. The model also uses information about token order. The final token *of* starts with the same embedding at the same position in both prompts. Its representation changes as the model takes in context.
 
 ### How does context get in?
 
@@ -55,7 +61,7 @@ The **query** represents what the position is looking for. Each position offers 
 | *school* | 0.10 | 10% of its value vector |
 | All other positions combined | 0.20 | Their weighted contributions |
 
-The 70% describes how much of the *bus* value enters this mixture. It tells us little on its own about the final colour. That depends on what the value contains and how the model uses it.
+In this example, *bus* gets the largest weight. In the lab, you’ll see a head give almost all its weight to *The*. Does that mean *The* determines the colour? A weight tells us how much of a value vector enters one head’s mixture. Its effect on the answer depends on what that vector contains and how later computations use it.
 
 Several heads work in parallel. A **multilayer perceptron (MLP)** then transforms the information at each position. Attention and the MLP both add their outputs to a running vector called the **residual stream**.
 
@@ -72,22 +78,20 @@ Watch [3Blue1Brown’s visual explanation of attention](https://www.youtube.com/
 
 The model turns the vector at the final position into a score, or **logit**, for each possible next token. **Softmax** converts the scores into probabilities that add up to one. We write **P(yellow)** for the probability that *yellow* comes next. If the five most likely tokens account for 40%, all other tokens together account for 60%.
 
-Suppose purple scores 4 and yellow scores 1. The **margin** between them is 4 − 1 = +3. Purple wins this pair. A third colour with a score above 4 would still beat both.
+Suppose two tokens score 4 and 1. Their **margin** is 4 − 1 = +3. The first token leads within this pair, but another token could score even higher.
 
-**Temperature** controls how strongly the scores favour the leading choices. Divide each score by a positive temperature before applying softmax. At temperature 0.5, the gap of 3 doubles to 6. At temperature 2, it shrinks to 1.5.
+**Temperature** changes how probability is shared across the vocabulary. Divide each score by a positive temperature before applying softmax. At 0.5, the gap of 3 doubles to 6, concentrating probability on the leading choices. At 2, it shrinks to 1.5, spreading probability more evenly. This spread is measured by **entropy**.
 
 ![As temperature rises from 0.5 to 1 to 2, purple falls from 73.4% to 50% to 34.8% but remains first.](../figures/temperature.svg)
 
-In this five-colour example, **greedy decoding** always picks the highest score, purple. **Sampling** draws according to probability. In 100 draws, you’d expect purple about 50 times at temperature 1 and 35 times at temperature 2. As the probabilities spread more evenly, their **entropy** rises.
+In this five-token example, the leader’s share falls from 73.4% to 34.8%. The other four tokens together gain that probability. **Greedy decoding** still picks the same leader because the ranking stays fixed. **Sampling** draws from the whole distribution, so the alternatives now come up more often.
 
-Changing the prompt can change which token leads. Changing only the temperature preserves the order of tokens **within one prompt**.
-
-**Think it through.** If purple ranked last instead of first, what would happen to its probability as the temperature rose?
+**Think it through.** What happens to the least likely token as temperature rises?
 
 <details>
 <summary>Check your reasoning</summary>
 
-It would rise. As the five probabilities move towards an equal share of 20% each, the least likely colour gains probability.
+Its probability rises. In this five-token example, all five probabilities move towards 20% as temperature increases.
 
 </details>
 
@@ -222,7 +226,9 @@ A different question is whether the model’s **confidence** matches its **accur
 
 ### Try it in GPT-2
 
-In Colab, compare the original GPT-2 with a fresh copy trained for 12 updates. Using the same training settings lets everyone compare their findings.
+**Why run 12 updates after choosing a checkpoint in Lab 2?** Step 6 met the stopping rule in our example. That decision applied to the third training run. In Lab 3, you’ll compare prompts using the same model as everyone else. The notebook starts from the original GPT-2 and repeats Lab 2’s default 12-update run. It leaves your chosen checkpoint untouched.
+
+Labs 4–9 rebuild that same 12-update model so you can trace the behaviour you measure here to changes inside the model.
 
 Use the side-by-side charts to see whether the same prompt leads in purple gain and KL divergence. Check perplexity on a short passage, then compare the effects of changing the vehicle and changing the modifier across four sentence frames.
 
