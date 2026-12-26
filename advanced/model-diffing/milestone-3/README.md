@@ -20,7 +20,9 @@ A donor provides a stored activation. The recipient keeps its own input. A self-
 
 **Predict before running.** Which layer will show the largest change, and how much will an unrelated donor move the result?
 
-**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+**[Open Lab 08 in Colab · Causal interventions](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ad364b3b82fe2aabfd49fc0f9d2c2cf790792f93/advanced/model-diffing/milestone-3/08_Causal_Interventions.ipynb)**
+
+Use the indexed token exercise to compare an object position with the final position. Keep logit margins separate from probability changes.
 
 In the notebook, start with **Patch the last position**. Use a bus donor and a boat recipient. Both end with the same token. Record the self-patch at every layer. The last block directly determines the last-position readout, so a large late swap is expected. Then continue to **Separate sufficiency from disruption**. Replace just the MLP output at the last token, then zero it. A zero vector may be very unusual for the model. Include the reverse swap to check asymmetry.
 
@@ -44,7 +46,9 @@ Before the attention output projection, heads occupy different slices of the vec
 
 **Predict before running.** Will the head with the largest absolute gap keep its sign when the sentence is reworded?
 
-**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/499edb2383050127478cde82a8f6833606158bf5/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+**[Open Lab 09 in Colab · Circuit discovery](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ad364b3b82fe2aabfd49fc0f9d2c2cf790792f93/advanced/model-diffing/milestone-3/09_Circuit_Discovery.ipynb)**
+
+Save the chosen head and comparison head. Use the same head indices in both models and distinguish a free swap from the free–fixed gap.
 
 In the notebook, start with **Discover one candidate**. Screen heads on one prompt pair. A zero self-swap checks the implementation. The largest observed gap is a candidate selected on this pair and needs a separate test. Then continue to **Freeze the choice before validation**. Use the same block and head throughout. Change the wording and the object independently. Compare a school van and an unrelated object before assigning any semantic label.
 

@@ -46,7 +46,9 @@ PCA finds directions with high variance after centring the examples. SVD gives t
 
 **Predict before running.** Will the largest direction of variation separate school objects from city objects?
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ad364b3b82fe2aabfd49fc0f9d2c2cf790792f93/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+
+Try the reusable probe on a property you define. Split by noun before fitting and shuffle training labels as a control.
 
 In the notebook, start with **Fit directions using training objects only**. Pair each noun with both modifiers. Hold out entire nouns. Use the same mean and basis for unseen objects. This deliberately easy label tests word identity, not conceptual understanding. Then continue to **Read out a label and a token**. Fit a nearest-centroid linear decision rule and compare it with shuffled training labels. Check that the final lens exactly reproduces the model prediction within numerical tolerance.
 

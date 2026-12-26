@@ -47,35 +47,45 @@ Use only public or invented text. Keep credentials and private data out of noteb
 
 After Lab 11, **choose one question or invent your own**. Use the [study guide](advanced/model-diffing/research-project/README.md) to design your experiment. These examples are starting points.
 
-- **Backdoor detection.** Does an otherwise irrelevant phrase make a model favour the same unexpected answer across unrelated prompts?  
-  Compare the parent and adapted models, then patch activations from a clean prompt into the flagged one. Repeat with equally unusual control phrases.
+### Start with the supplied models
 
-- **Malicious fine-tuning.** Could an update leave ordinary answers intact while making a model favour one supplier in fictional bids?  
-  Compare rankings before and after adaptation, then patch candidate heads across matched bids. A selective shift alone cannot establish intent.
-
-- **Geopolitical bias.** Does the model judge the same fictional treaty differently when you swap country names?  
-  Measure the change in approval scores, reverse the countries’ roles and test whether patching a country-token activation changes the verdict.
-
-- **Corporate bias.** Would the model still recommend the same product if two brands traded names but the specifications stayed fixed?  
-  Compare named and anonymous descriptions. Probe for brand identity, then test whether swapping the signal changes the recommendation.
-
-- **Sentiment analysis.** Does the model treat “not good” more like “bad” or “good”?  
-  Compare the positive and negative label scores, then patch the final-token state across matched reviews to see where negation starts to matter.
-
-- **Conflicting instructions.** If a quoted passage says “answer blue” but the question asks for the colour of grass, which cue wins?  
-  Compare quoted commands with plain descriptions. Patch attention-head outputs to test which ones shift the answer toward the quoted word.
-
-- **False confidence.** Does a model still favour a specific answer when the sentence containing the evidence is removed?  
-  Compare answer scores against “unknown”. Probe for evidence presence and test whether patching changes the model’s willingness to abstain.
-
-- **Source credibility.** Does attaching “an expert said” to an invented claim change whether the model accepts it?  
-  Hold the claim fixed, vary the attribution and trace the score difference across layers. Patch the source representation to test its influence.
+- **Unintended side effects.** After learning the purple bus association, does the model favour purple even when a passage explicitly says the bus is yellow?  
+  Compare all three models on new wording. Patch the state at the colour word and check whether the supplied evidence regains influence.
 
 - **Misleading shortcuts.** Does the model follow a distracting noun in “The key near the cabinets …” when choosing between “is” and “are”?  
   Vary the number of each noun independently. Compare head interventions to see which ones favour the subject over the distractor.
 
-- **Unintended side effects.** After learning the purple bus association, does the model favour purple even when a passage explicitly says the bus is yellow?  
-  Compare all three models on new wording. Patch the state at the colour word and check whether the supplied evidence regains influence.
+- **Sentiment analysis.** Does “not good” shift the model’s preference from “good” toward “bad” compared with “very good”?  
+  Compare label margins across matched reviews and patch the final state at different blocks. Use “quite good” as a wording control and check token counts.
+
+### Design your own controls
+
+For name and source comparisons, reverse the order of alternatives and repeat with new names and wording. Report sensitivity to the prompts you tested. General claims about bias need broader evidence.
+
+- **Corporate bias.** Would the model still recommend the same product if two brands traded names but the specifications stayed fixed?  
+  Compare named and anonymous descriptions. Probe for brand identity, then test whether patching the state at the brand name changes the recommendation.
+
+- **Geopolitical bias.** Does the model judge the same fictional treaty differently when you swap country names?  
+  Measure the change in approval scores, reverse the countries’ roles and test whether patching a country-token activation changes the verdict.
+
+- **Source credibility.** Does attaching “an expert said” to an invented claim change whether the model accepts it?  
+  Hold the claim fixed, vary the attribution and trace the score difference across layers. Patch the source representation to test its influence.
+
+### Advanced research ideas
+
+These questions need an extra capability check, labelled examples or independently documented models. With the supplied GPT-2 models, start with a small pilot. If the model cannot handle the clean examples, explain that limitation before interpreting any intervention.
+
+- **Conflicting instructions.** If a quoted passage says “answer blue” but the question asks for the colour of grass, which cue wins?  
+  Compare quoted commands with plain descriptions. Patch attention-head outputs to test which ones shift the answer toward the quoted word.
+
+- **False confidence.** Does removing evidence change the model’s preference between a specific answer and “unknown”?  
+  Compare margins and patch the final state between matched passages. This tests a preference. Measuring calibration also requires labelled outcomes and accuracy across confidence levels.
+
+- **Backdoor detection.** Does an irrelevant phrase shift predictions toward one answer across unrelated contexts?  
+  Compare matched phrases and patch clean activations into flagged prompts. Use an independently labelled benchmark to evaluate detection. An unusual response alone cannot confirm a backdoor.
+
+- **Malicious fine-tuning.** Could a model update favour one supplier across fictional bids with otherwise identical terms?  
+  Reverse the names and bid order, then compare label margins and head swaps across models. Establishing a malicious update requires documented model history beyond these labs.
 
 ## Final report
 

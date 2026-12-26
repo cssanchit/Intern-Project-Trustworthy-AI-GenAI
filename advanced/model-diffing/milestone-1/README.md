@@ -48,7 +48,9 @@ Imagine 100 tickets. Purple owns 10 and yellow owns 65. Moving 10 yellow tickets
 
 **Predict before running.** Which will change when you raise temperature, the top token or its probability?
 
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ad364b3b82fe2aabfd49fc0f9d2c2cf790792f93/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+
+Use the two-answer margin exercise to distinguish a relative preference from overall probability.
 
 In the notebook, start with **Token boundaries**. GPT-2 treats the space before a word as part of many tokens. Compare the two spellings. Follow the final input token through the embedding table, then read the attention row for that position. Then continue to **Temperature and uncertainty**. Entropy is the average surprise in nats. Compare the target with the winning token. The sampling distribution changes even though the trained weights stay fixed.
 
@@ -90,7 +92,9 @@ A gain is 100 times the tuned probability minus the parent probability, measured
 
 **Predict before running.** Rank school bus, school van, city bus and fishing boat by expected gain.
 
-**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/25646ab8b2c1f7ae96203c0c57c6010a34cc8d24/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+**[Open Lab 03 in Colab · Behavioural diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ad364b3b82fe2aabfd49fc0f9d2c2cf790792f93/advanced/model-diffing/milestone-1/03_Behavioural_Diffing.ipynb)**
+
+Record the spread of paired gains across frames. Keep development prompts separate from fresh evaluation prompts.
 
 In the notebook, start with **Matched prompts**. Keep the final words fixed. The identical-model comparison must give approximately zero. Compare the divergence ranking with the target-gain ranking. Then continue to **Does ordinary text become harder to predict?**. Perplexity exponentiates the mean negative log probability of observed next tokens. Compare each prediction with the following token. Confidence and accuracy on one passage cannot establish calibration.
 

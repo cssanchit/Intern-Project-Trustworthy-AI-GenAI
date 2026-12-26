@@ -40,7 +40,9 @@ Start a fresh notebook. It rebuilds the same models. Bring your prediction and t
 
 Complete sections 1–6 and the colour comparison in your private copy. Then return here to plan your investigation.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/9e02e115eced49b43e8f3783069c64e88c91ac4f/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/ad364b3b82fe2aabfd49fc0f9d2c2cf790792f93/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+
+Use the final helper cells to check a new scoring rule, then design your own matched cases. Keep the original colour results in percentage points.
 
 The supplied swap moves a whole residual vector. It tests sensitivity at that position. If your earlier claim concerns one attention head, repeat the head-level comparison from Lab 9 within each model before drawing a head-level conclusion.
 
