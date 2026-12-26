@@ -1,10 +1,15 @@
 # Milestone 2 · Where does the change appear?
 
-In Lab 3 you measured how fine-tuning changed GPT-2’s predictions. We updated the weights of only one block. **Does the effect stop at block 7 or travel through later blocks?**
+In Milestone 1 you measured how teaching GPT-2 to predict *black* for school buses affected its predictions for other objects. Two models can give the same answer for different reasons. **What can we learn by looking inside them?**
+
+1. [Trace the change](#4--follow-one-sentence-through-the-layers) from the block we trained through the later blocks.
+2. [Look for a clue](#5--can-we-read-a-clue-from-the-change) about an earlier word in the sentence.
+3. [Discover recurring patterns](#6--can-a-few-features-describe-the-change) without telling the model what to look for.
+4. [Check what subtraction hides](#7--what-disappears-when-we-subtract-two-models) by comparing the change alone with both original states.
 
 ## 4 · Follow one sentence through the layers
 
-Give both models the same prompt, “The local school bus is a shade of”. At each block, GPT-2 builds a vector for every token. These temporary values are **activations**. The model’s weights stay fixed as it reads a prompt, but the activations depend on what it reads.
+We updated only block 7. If the largest change appears later, how did it get there? To separate the edit from its effects, give both models the same prompt, “The local school bus is a shade of”. At each block, GPT-2 builds a vector for every token. These temporary values are **activations**. The model’s weights stay fixed as it reads a prompt, but the activations depend on what it reads.
 
 Follow the final token, *of*. Its vector at the end of the model is used to predict the next token. A **hook** lets us record that vector at each block without changing it. We can then compare the two models at exactly the same position.
 
@@ -44,12 +49,12 @@ If you’re new to plotting, follow the first line chart in [Matplotlib’s pypl
 
 ## 5 · Can we read a clue from the change?
 
-Lab 4 followed the final token *of* through GPT-2. Now change just one word.
+Lab 4 showed where the models diverge. Now imagine seeing only the change at the last word of one of these prompts.
 
 - The local **school** bus is a shade of
 - The local **city** bus is a shade of
 
-Could you tell which word appeared earlier from the way fine-tuning changed the vector at *of*? We’ll use block 7 throughout this comparison.
+Could you recover the missing label, *school* or *city*, from the change at *of*? First we’ll map the changes at block 7, then test whether a simple rule works on unseen nouns. Finally, we’ll ask a separate question. When does GPT-2 begin to favour *black*?
 
 ### Did the vector change direction?
 
@@ -61,11 +66,11 @@ For each prompt, compare the original and fine-tuned vectors. They can point in 
 
 ### From vectors to a map
 
-Subtract the original vector from the fine-tuned vector for each prompt. Each **change vector** becomes one point on our map. Colour the points by *school* or *city*. Do the colours cluster together or overlap?
+Subtract the original vector from the fine-tuned vector for each prompt. Each point on the map represents one prompt’s **change vector**. Colour the points by *school* or *city*. Do the colours cluster together or overlap?
 
 To see how the map works, imagine just two change vectors, (40, 0) and (10, 0). Their average is (25, 0). Subtract it from both and you get (15, 0) and (−15, 0). This **centring** puts the origin at the average change, so we can study how prompts differ around it.
 
-**Principal component analysis (PCA)** finds the direction of greatest variation (PC1), then the direction at right angles to it with the most remaining variation (PC2). In our example, all the variation lies along the horizontal axis. Move the second point to (10, 30) and the first axis tilts.
+**Principal component analysis (PCA)** finds the direction of greatest variation (PC1), then the direction at right angles to it with the most remaining variation (PC2). In our example, all the variation lies along the horizontal axis. Move the second point to (10, 30) and the first axis tilts. The axes describe variation in the data. Neither comes with a built-in meaning like “school” or “city”.
 
 ![Each plot has the first coordinate across and the second up. The centered points move from a horizontal line to a descending diagonal. Rank remains one.](../figures/pca.svg)
 
@@ -109,25 +114,29 @@ The projector shows static word vectors. Lab 5 plots **changes in contextual sta
 
 Compare the map with the full vectors, trace *black* across blocks, then adapt the probe to a property of your choice.
 
-**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/5cc8d8a32a12f9f1e6a41a48c70db899367bbc0f/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
+**[Open Lab 05 in Colab · Representation geometry](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c356b0496648f4d83b000322d180a465fe86acc2/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb)**
 
 ## 6 · Can a few features describe the change?
 
-Lab 5 asked whether the vector at *of* carries a clue about *school* or *city*. Now follow a whole passage, one token at a time. Can a small set of recurring patterns rebuild the changes we see?
+In Lab 5 we chose the labels *school* and *city* in advance. What if we don’t know which patterns to look for? We can ask a model to rebuild the changes at many token positions and see which patterns it reuses.
 
-### One vector, several possible explanations
+### Break one change into parts
 
 ![In a separate sketch, school points right and bus points up. Adding 0.7 of each gives the same vector as the black arrow.](../feature-directions.svg)
 
-The black arrow can be built by taking 0.7 steps along each of two directions. We could call them *school* and *bus*, but the drawing alone cannot justify those names. Other directions could build the same arrow.
+Two short arrows can add up to the black arrow. Their directions tell us which way to move, and their scores (0.7 each) tell us how much. Calling them *school* and *bus* is a hypothesis. Other pairs of arrows could reach the same point.
 
-A model can share coordinates across many patterns. This idea is called **superposition**. If only a few patterns are active at a time, we can try to recover them with a **sparse autoencoder (SAE)**.
+A **sparse autoencoder (SAE)** learns a collection of directions called a **dictionary**. Its encoder chooses a few directions for each change. Its decoder adds their weighted contributions to rebuild that change.
 
 ![The encoder keeps scores 0.8 and 0.6. The decoder combines their weighted directions.](../figures/sparse.svg)
 
-The **encoder** scores possible features. With a budget of two, it keeps the two largest positive scores, 0.8 and 0.6 in this example. The **decoder** multiplies each score by its learned direction and adds the results. We call the collection of directions a **dictionary**.
+With a budget of two, the encoder keeps the two largest positive scores, 0.8 and 0.6. Which contributes more? If the first direction has length 1 and the second has length 2, their contributions have lengths 0.8 and 1.2. The smaller score adds the longer arrow.
 
-The length of each contribution depends on both its score and its direction’s length. A score of 0.6 times a length of 2 contributes 1.2, more than a score of 0.8 times a length of 1.
+### Why 1,024 features for 768 numbers?
+
+Even on a page with two axes, you can draw arrows pointing right, up and diagonally. In the same way, many patterns can share coordinates in a model. This idea is called **superposition**.
+
+We give the SAE 1,024 candidate directions in GPT-2’s 768-dimensional space and let it use at most 4 or 16 per token. That gives it many choices while keeping each reconstruction simple. We chose the dictionary size for this experiment. It doesn’t tell us how many meaningful features GPT-2 has.
 
 ### How well can we rebuild the change?
 
@@ -148,18 +157,20 @@ Read further in [an introduction to autoencoders](https://en.wikipedia.org/wiki/
 
 Compare budgets of 4 and 16 active features per token. Then test a possible explanation for one feature on sentences you can edit.
 
-**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/102915d593f430f95df353ceb80acf558b301dd1/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
+**[Open Lab 06 in Colab · Sparse autoencoders](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/fd2269711035208e210b47423719f9ec52843ee6/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb)**
 
 ## 7 · What disappears when we subtract two models?
 
-Lab 6 used only the difference between two vectors. Imagine these two pairs at the same block.
+Lab 6 kept only what changed. Could something both models share help explain the difference? To find out, we’ll compare methods that see only the change with one that sees both original states.
+
+Imagine two pairs of vectors at the same block.
 
 | Original | Fine-tuned | Change |
 | --- | --- | --- |
 | (10, 2) | (10, 5) | (0, 3) |
 | (100, 2) | (100, 5) | (0, 3) |
 
-The first coordinate differs greatly between rows, yet both changes are identical. Would keeping that shared information help us reconstruct the change?
+Both rows give the same change. From the difference alone, you cannot tell whether the first coordinate was 10 or 100.
 
 ![PCA projects the centred change, the difference sparse autoencoder rebuilds the change directly and the crosscoder rebuilds both states before subtracting.](../figures/reconstruct.svg)
 
@@ -175,23 +186,25 @@ Divide each method’s squared error on the change by the squared error of the t
 
 ### Does one feature help?
 
-Choose a feature on validation passages. Compare the reconstruction with its contribution kept, removed or rescaled by a multiplier learned on training data. If removal increases test error, the feature helped rebuild the change on those passages. This experiment leaves GPT-2 untouched.
+A feature can add a long arrow that another feature cancels. To see whether it improves the reconstruction, choose a feature on validation passages. Compare the reconstruction with its contribution kept, removed or rescaled by a multiplier learned on training data. If removal increases test error, the feature helped rebuild the change on those passages. This experiment leaves GPT-2 untouched.
 
 ### Do similar features respond in the same places?
 
-Feature numbers are local to each dictionary. Use cosine similarity to match the directions they add to the change. Then compare where they activate. If one fires at positions 1 and 2 and the other at 2 and 3, they share one of three positions, giving **33% overlap**. If neither fires, overlap is undefined.
+Two methods might discover a similar pattern under different feature numbers. Use cosine similarity to match the directions they add to the change. Then compare where they activate. If one fires at positions 1 and 2 and the other at 2 and 3, they share one of three positions, giving **33% overlap**. If neither fires, overlap is undefined.
 
 ### Try it in GPT-2
 
 Choose the features before looking at test scores. Compare the matched pair with a random active pair. Treat the two test passages as a small demonstration.
 
-**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/40ffd5862aea67eee5ae083a9bb93d063c13d30f/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
+**[Open Lab 07 in Colab · Model diffing](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/85cc78e35b43e689ceee92ece246cf86d73dc7d1/advanced/model-diffing/milestone-2/07_Model_Diffing.ipynb)**
 
 <a id="checkpoint--what-can-you-detect"></a>
 
 ## What we learned in Milestone 2
 
-A change can travel beyond the block we trained. Probes help us read clues from it, and sparse features help us reconstruct it. To find out whether a clue affects the prediction, we need to intervene inside the model.
+We traced how training one block can affect later blocks, tested what information we could read from those changes and used a few features to rebuild them. Comparing both models also showed what subtraction can hide.
+
+Finding a clue still leaves one question open. **Would GPT-2 change its prediction if we changed that internal state?** In Milestone 3 you’ll test this by swapping states between prompts.
 
 [Continue to Milestone 3 · Which internal changes affect the prediction?](../milestone-3/README.md)
 
