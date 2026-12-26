@@ -125,14 +125,16 @@ Repeat the same comparison on fresh wording. If your earlier claim was about a p
 
 ### Try it in GPT-2
 
-Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Compare the bus and gate effects in both sentence frames. Keep these percentage points separate from the two-label logit margins in the extension.
+Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Compare the bus and gate effects in both sentence frames.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/eb78e49bacc63418c4ddb166ce23b89b18339ce7/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/c8708a5b4212bdd7b764c90f0621570263dca3a1/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 ## Checkpoint · Does your explanation transfer?
 
 **Without code.** Can two models learn the same behaviour through different internal mechanisms? [Check your reasoning](../../../ASSIGNMENTS.md#milestone-4)
 
-Keep Lab 11 open and [design one independent study](../research-project/README.md). Add it below the colour table.
+You’ve completed the four milestones. Keep your Lab 11 copy open to reuse the models.
+
+**[Next · Independent investigation](../research-project/README.md)**
 
 [Project overview](../../../README.md)
