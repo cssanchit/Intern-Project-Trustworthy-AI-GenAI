@@ -26,26 +26,31 @@ Use the simplest method that answers your question. The supplied models learned 
 
 For a behavioural study, use `margin(parent, text, labels)` on both prompts and repeat with each adapted model. For patching, follow the grammar example below. For other methods, keep your results in Lab 11 and use one of these routes.
 
-**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
+**Probe a property.** For example, can you read singular versus plural from the last position? Copy just the `heldout_probe` function from [Lab 5](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/06aa1da875536351db08c26dca479cb238a39320/advanced/model-diffing/milestone-2/05_Representation_Geometry.ipynb). Put both forms of each noun in the same split. Use equal numbers of each label. Here `train` and `test` are lists of `(prompt, 0 or 1)` pairs you supply. Practise with development examples before using the reserved test set.
 
 ```python
+# Compare real and shuffled labels at one depth.
 def probe_rows(net, train, test, block=7):
+    # Expect two lists of prompt–label pairs.
     assert isinstance(train, list) and isinstance(test, list)
-    rows = train + test
+    rows = train + test  # Keep training examples first.
+    # Stack final-token vectors from one block.
     X = torch.stack([trajectory(net, text)[block] for text, _ in rows])
-    y = torch.tensor([label for _, label in rows])
-    n = len(train)
-    score = heldout_probe(X, y, n)
-    controls = []
-    for _ in range(20):
+    y = torch.tensor([label for _, label in rows])  # Align one label with each vector.
+    n = len(train)  # Mark where evaluation begins.
+    score = heldout_probe(X, y, n)  # Measure accuracy with true labels.
+    controls = []  # Collect chance scores.
+    for _ in range(20):  # Repeat to see variation.
+        # Shuffle the training labels only.
         shuffled = torch.cat([y[:n][torch.randperm(n)], y[n:]])
+        # Refit and test against the original answers.
         controls.append(heldout_probe(X, shuffled, n))
-    return score, controls
+    return score, controls  # Keep the individual controls.
 ```
 
 Call `probe_rows(parent, train, test)` and compare accuracy with the shuffled scores. To compare models, reuse exactly the same rows for each entry in `models`. A noun ending can reveal number even when the model chooses the wrong verb.
 
-**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `feature_trace(text)` on a fresh example, a paraphrase and a counterexample. Compare the same token role across all three. Bring the feature ID, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
+**Study a sparse feature.** In a private [Lab 6](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/06aa1da875536351db08c26dca479cb238a39320/advanced/model-diffing/milestone-2/06_Sparse_Autoencoders.ipynb) copy, keep the fitted dictionary and validation-selected feature. Use `feature_trace(text)` on a fresh example, a paraphrase and a counterexample. Compare the same token role across all three. Bring the feature ID, examples and responses into Part 2. This dictionary describes the earlier whole-block update. To study LoRA you would need to refit on the corresponding parent–LoRA changes.
 
 ## Worked example · Designing a fair comparison
 
@@ -67,14 +72,17 @@ If a pattern survives, compare internal states across layers. Patch an aligned n
 Skip this example if you chose a different method. The grammar example shows the input format. Adapt it to your question or use a different method. Use two distinct single-token answers, including leading spaces. The margin is the first logit minus the second.
 
 ```python
-labels = (" is", " are")
+labels = (" is", " are")  # Positive favours the singular verb.
+# Build three prompts with one shared ending.
 def case(noun, plural, control):
+    # Change only the subject noun.
     return tuple(f"The {word} near the boxes" for word in (plural, control, noun))
 
 # Each triple contains the donor, control and receiver in that order.
-pilot = case("key", "keys", "lock")
-development = list(pilot)
-for text in pilot:
+pilot = case("key", "keys", "lock")  # Practise on a familiar noun.
+development = list(pilot)  # Exclude pilot prompts from final scoring.
+for text in pilot:  # Inspect all three roles.
+    # Check token positions and the starting preference.
     print(text, list(enumerate(tok.tokenize(text))), margin(parent, text, labels))
 ```
 
@@ -82,13 +90,16 @@ With “ is” first, a plural donor that shifts the receiver toward “ are” 
 
 ```python
 block, pos, head = 7, -1, None  # whole block at the last token
+# The star passes the three prompts separately.
 compare_case(*pilot, labels, block, pos, head)
 ```
 
 Only run the next cell once you have fixed your rule. These two illustrative cases show how to call the helper. Use more independent cases to support broader claims.
 
 ```python
+# Reserve two new noun groups.
 held_out = [case("book", "books", "pen"), case("dog", "dogs", "cat")]
+# Apply the frozen settings to every triple.
 rows = evaluate_cases(held_out, development, labels, block, pos, head)
 ```
 

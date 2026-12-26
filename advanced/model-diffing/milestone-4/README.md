@@ -59,7 +59,7 @@ For the original experiment, see [Hu and colleagues’ LoRA paper](https://arxiv
 
 Use the training prompt to check whether each method learned at all. Compare the bus and boat gains and the contrast across ranks. Keep the dense and rank-4 rows for the next lesson. Rank 4 is fixed in advance, even if another row looks more impressive.
 
-**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
+**[Open Lab 10 in Colab · Compare the model updates](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/06aa1da875536351db08c26dca479cb238a39320/advanced/model-diffing/milestone-4/10_LoRA_Comparison.ipynb)**
 
 ## 11 · Test your explanation across models
 
@@ -121,7 +121,7 @@ Repeat the same comparison on fresh wording. If your earlier claim was about a p
 
 Lab 11 rebuilds the three models so you can start in a clean runtime. Use your Lab 10 notes for comparison. Complete the colour table once, keeping percentage points separate from the two-label logit margins introduced at the end.
 
-**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/05d394755b485b3e41f98476d85ceed4d6846998/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
+**[Open Lab 11 in Colab · Recheck your interpretation](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/06aa1da875536351db08c26dca479cb238a39320/advanced/model-diffing/milestone-4/11_Interpretability_After_LoRA.ipynb)**
 
 ## Checkpoint · Does your explanation transfer?
 
