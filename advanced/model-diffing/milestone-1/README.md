@@ -89,22 +89,7 @@ It would rise. As the five probabilities move towards an equal share of 20% each
 
 </details>
 
-### Try it in GPT-2
-
-Now let’s see how this works in GPT-2. The model in the Colab notebook adds a learned position vector to each token embedding, then processes the sequence through 12 Transformer blocks.
-
-Start by comparing `purple` and ` purple`. GPT-2 can include a leading space in a token, so the notebook uses ` purple` after *of*. Then inspect one attention head and test how temperature affects P(purple) for the bus and boat.
-
-<details>
-<summary>Reading the attention plot and code</summary>
-
-A tensor is an array of numbers. For an eight-token prompt, the attention tensor has shape `[1, 12, 8, 8]` — one prompt, 12 heads, eight query positions and eight source positions. In block 0, the indices `[0, 0, -1]` select the first prompt, the first head and the final query position. Each bar shows the weight on one source token.
-
-For help with the code, see [PyTorch basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) and the [Hugging Face GPT-2 reference](https://huggingface.co/docs/transformers/en/model_doc/gpt2).
-
-</details>
-
-**[Open Lab 01 in Colab · Inside GPT-2](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/90acfcb9841ef1e82552e9db15a983fd52987e73/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)**
+**[Open Lab 01 in Colab](https://colab.research.google.com/github/cssanchit/Intern-Project-Trustworthy-AI-GenAI/blob/3674577c157f511605ebb39becfbfc93d83ee13a/advanced/model-diffing/milestone-1/01_Inside_GPT2.ipynb)** to see how GPT-2 predicts the next token and how temperature changes the probabilities.
 
 ## 2 · How does an example change the model?
 
