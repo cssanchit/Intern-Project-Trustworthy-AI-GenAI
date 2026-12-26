@@ -31,20 +31,19 @@ Use these refreshers only where you need them.
 
 ## Your path through the course
 
-| Milestone | Research question |
+| Stage | Research question |
 | --- | --- |
 | [1 · LLM foundations](advanced/model-diffing/milestone-1/README.md) · Labs 1–3 | Does learning transfer to unfamiliar prompts? |
 | [2 · Internal representations](advanced/model-diffing/milestone-2/README.md) · Labs 4–7 | Where in the model can you detect the change? |
 | [3 · Causal tests](advanced/model-diffing/milestone-3/README.md) · Labs 8–9 | Does changing the internal signal affect the answer? |
-| [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Labs 10–11 | Does the same explanation hold across training methods? |
+| [4 · Comparing models](advanced/model-diffing/milestone-4/README.md) · Lab 10 and Lab 11, Part 1 | Does the same explanation hold across training methods? |
+| [Downstream task of your choice](advanced/model-diffing/research-project/README.md) · Lab 11, Part 2 | What can you learn about a new task by applying one interpretability method from the course? |
 
 ## How to study
 
 1. **Read one lesson.** Follow the worked example. Open **Explore further** for optional videos, diagrams and references.
 2. **Run the lab.** Open the Colab link at the end of that lesson. Choose **Copy to Drive**, keep sharing restricted and select **Runtime → Change runtime type → GPU**. Record your prediction before running the cells in order, including folded setup cells. Each lab starts independently. After a reset, rerun it from the top.
 3. **Follow the link at the end of the notebook.** It takes you to the next lesson or checkpoint. Keep your outputs or fill in the Lab notes table. At each checkpoint, answer from memory before opening the self-check.
-
-After the colour experiment in Lab 11, complete [one independent investigation](advanced/model-diffing/research-project/README.md) in the same notebook.
 
 Use public or invented text only. Keep private data and credentials out of notebooks. While waiting for a GPU, work through the prediction questions.
 
